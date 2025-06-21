@@ -1,0 +1,1 @@
+<template><div>Chi tiết sản phẩm</div></template>

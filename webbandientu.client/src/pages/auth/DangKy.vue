@@ -1,0 +1,1 @@
+<template><div>Đăng ký</div></template>

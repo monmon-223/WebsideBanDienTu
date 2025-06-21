@@ -1,0 +1,1 @@
+<template><div>Quản lý sản phẩm</div></template>
