@@ -1,0 +1,20 @@
+# --- Spring Boot ---
+webbandientu.server/target/
+*.class
+*.log
+
+# --- Vue / Node ---
+webbandientu.client/node_modules/
+webbandientu.client/dist/
+
+# --- IDE ---
+.vscode/
+.idea/
+
+# --- Hệ thống ---
+.DS_Store
+Thumbs.db
+
+# --- Biến môi trường ---
+.env
+.env.*
