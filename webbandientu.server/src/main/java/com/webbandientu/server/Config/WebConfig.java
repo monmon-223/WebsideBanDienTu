@@ -25,15 +25,15 @@ public class WebConfig implements WebMvcConfigurer {
     }
 
     // Cấu hình mặc định chuyển về index.html (SPA support cho React/Vue Router)
-    @Override
-    public void addViewControllers(ViewControllerRegistry registry) {
-        registry.addViewController("/{spring:\\w+}")
-            .setViewName("forward:/index.html");
-        registry.addViewController("/**/{spring:\\w+}")
-            .setViewName("forward:/index.html");
-        registry.addViewController("/{spring:\\w+}/**{spring:?!(\\.js|\\.css)$}")
-            .setViewName("forward:/index.html");
-    }
+//    @Override
+//    public void addViewControllers(ViewControllerRegistry registry) {
+//        registry.addViewController("/{spring:\\w+}")
+//            .setViewName("forward:/index.html");
+//        registry.addViewController("/**/{spring:\\w+}")
+//            .setViewName("forward:/index.html");
+//        registry.addViewController("/{spring:\\w+}/**{spring:?!(\\.js|\\.css)$}")
+//            .setViewName("forward:/index.html");
+//    }
 
     // Nếu bạn muốn thêm Interceptor (vd: kiểm tra token, log request)
     // @Override

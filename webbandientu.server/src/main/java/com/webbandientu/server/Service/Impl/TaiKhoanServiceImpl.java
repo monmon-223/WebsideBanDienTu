@@ -44,4 +44,10 @@ public class TaiKhoanServiceImpl implements TaiKhoanService {
     public void delete(String id) {
         taiKhoanDao.deleteById(id);
     }
+    
+    @Override
+    public Optional<TaiKhoanEntity> getByEmail(String email) {
+        return taiKhoanDao.findByEmailAndDaXoaFalse(email); // chỉ lấy nếu chưa bị xóa mềm
+    }
+
 }

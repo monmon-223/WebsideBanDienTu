@@ -13,4 +13,6 @@ public interface TaiKhoanService {
     TaiKhoanEntity save(TaiKhoanEntity taiKhoan);
 
     void delete(String id);
+    
+    Optional<TaiKhoanEntity> getByEmail(String email);
 }
