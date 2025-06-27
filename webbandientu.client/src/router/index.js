@@ -1,4 +1,5 @@
-
+import { createRouter, createWebHistory } from 'vue-router';
+import axios from 'axios';
 
 
 import TrangChu from '../pages/public/TrangChu.vue'
@@ -43,7 +44,7 @@ const routes = [
 ]
 
 const router = createRouter({
-  history: createWebHistory(),
+  history: createWebHistory(import.meta.env.BASE_URL),
   routes,
 })
 

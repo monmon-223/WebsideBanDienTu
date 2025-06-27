@@ -1,4 +1,4 @@
-import axios, { AxiosError, AxiosRequestConfig } from "axios";
+import axios from "axios";
 
 // 🔍 Xác định môi trường theo domain
 const isLocalhost = window.location.hostname.includes("localhost");
