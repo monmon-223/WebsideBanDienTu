@@ -54,6 +54,8 @@ public class TaiKhoanServiceImpl implements TaiKhoanService {
     }
     
     
+
+    
     
     @Autowired
     private ThongTinNguoiDungRepository thongTinRepo;
@@ -61,6 +63,11 @@ public class TaiKhoanServiceImpl implements TaiKhoanService {
     @Override
     public void saveThongTin(ThongTinNguoiDungEntity thongTin) {
         thongTinRepo.save(thongTin);
+    }
+    
+    @Override
+    public Optional<ThongTinNguoiDungEntity> getThongTinByTaiKhoanId(String maTaiKhoan) {
+        return thongTinRepo.findByTaiKhoan_MaTaiKhoan(maTaiKhoan);
     }
 
 

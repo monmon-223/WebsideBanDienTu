@@ -1,0 +1,225 @@
+<template>
+  <header class="shop-navbar">
+    <!-- Top bar -->
+    <div class="top-bar">
+      <div class="container d-flex justify-content-between sanphamnav p-2">
+        <div>
+          <a href="#"><i class="fas fa-shield-alt"></i> Bảo vệ máy tính của bạn</a>
+        </div>
+        <div>
+          <a href="#" class="mx-2"><i class="fas fa-book"></i> Hướng dẫn mua hàng</a>
+          <a href="#" class="mx-2"><i class="fas fa-gift"></i> Ưu đãi khách hàng</a>
+          <a href="#" class="mx-2"><i class="fas fa-phone"></i> Thông tin liên hệ</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main nav -->
+    <nav class="navbar navbar-expand-lg">
+      <div class="container d-flex justify-content-between sanphamnav p-2">
+        <RouterLink to="/" class="navbar-brand">
+          <!-- <img src="/images/logo.svg" alt="Divine Shop"> -->
+          <span class="fw-bold">Tech Store</span>
+        </RouterLink>
+
+        <form class="search-bar mx-auto d-flex">
+          <input type="text" class="form-control" placeholder="Tìm kiếm sản phẩm..." required>
+          <button type="submit"><i class="fas fa-search"></i></button>
+        </form>
+
+        <div class="user-options d-flex align-items-center">
+          <div v-if="user" class="dropdown">
+            
+              <button type="button" id="userMenu" data-bs-toggle="dropdown" aria-expanded="false"
+					        style="background: none; border: none; padding-right:50px;">
+                
+                  <!-- <img src="/images/logo.svg" alt="Avatar" class="rounded-circle" width="35" height="35" /> -->
+                  <span class="fw-bold ms-2">{{ user.username }}</span>
+                </button>
+              
+            <ul class="dropdown-menu dropdown-menu-end text-dark sanphamnav">
+                <li>
+                    <RouterLink class="dropdown-item text-dark" to="/tai-khoan">
+                    <i class="fas fa-user-cog text-dark"></i> <span>Quản lý tài khoản</span>
+                    </RouterLink>
+                </li>
+                <li>
+                    <RouterLink class="dropdown-item text-dark" to="/don-hang/my-orders">
+                    <i class="fas fa-history text-dark"></i> <span>Lịch sử đơn hàng</span>
+                    </RouterLink>
+                </li>
+                <li v-if="user.role === 'QuanTri' || user.role === 'NhanVien'">
+                    <RouterLink class="dropdown-item text-dark" to="/admin">
+                    <i class="fas fa-user-shield text-dark"></i> <span>Trang quản trị</span>
+                    </RouterLink>
+                </li>
+                <li><hr class="dropdown-divider" /></li>
+                <li>
+                    <a @click="logout" class="dropdown-item text-danger cursor-pointer" style="cursor: pointer;">
+                        <i class="fas fa-sign-out-alt text-danger"></i>
+                        <span class="text-danger">Đăng xuất</span>
+                    </a>
+                </li>
+
+            </ul>
+
+          </div>
+          
+          
+
+          <div v-else class="d-flex align-items-center mx-2">
+            <button type="button" class="btn btn-light d-flex align-items-center">
+              <i class="fa-solid fa-user-large"></i>
+            </button>
+            <RouterLink :to="{ path: '/auth', query: { tab: 'login' } }">Đăng nhập</RouterLink>
+
+            <span class="mx-1">/</span>
+            
+            <RouterLink :to="{ path: '/auth', query: { tab: 'register' } }">Đăng ký</RouterLink>
+            
+          </div>
+
+
+
+          <RouterLink to="/giohang" class="cart-btn text-decoration-none">
+            <i class="fas fa-shopping-cart"></i>
+            <span class="fw-bold">Giỏ hàng</span>
+            <transition name="bounce">
+              <div class="cart-badge" v-if="cartCount > 0">{{ cartCount }}</div>
+            </transition>
+          </RouterLink>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Link bar -->
+    <div class="container d-flex justify-content-between shorter-spacing sanphamnav">
+      <a href="#"><i class="fas fa-eye"></i> Sản phẩm bạn vừa xem</a>
+      <a href="#"><i class="fas fa-fire"></i> Sản phẩm mua nhiều</a>
+      <a href="#"><i class="fas fa-percent"></i> Sản phẩm khuyến mại</a>
+      <a href="#"><i class="fas fa-briefcase"></i> Tuyển dụng</a>
+      <a href="#"><i class="fas fa-credit-card"></i> Hình thức thanh toán</a>
+    </div>
+
+    <!-- Danh mục -->
+    <div class="d-flex category-section">
+      <div class="container d-flex align-items-center justify-content-between w-100">
+        <div class="dropdown">
+          <button class="category-btn" type="button" id="dropdownMenuButton">
+            <i class="fas fa-bars"></i>
+            <span>Danh mục sản phẩm</span>
+          </button>
+          <ul class="dropdown-menu">
+            <li v-for="category in categories" :key="category.maDanhMuc">
+              <RouterLink class="dropdown-item" :to="`/category/${category.maDanhMuc}`">
+                <span v-html="category.icon"></span>
+                <span>{{ category.tenDanhMuc }}</span>
+              </RouterLink>
+            </li>
+          </ul>
+        </div>
+
+        <div class="category-links d-flex">
+          <a href="https://divineshop.vn/tin-tuc" target="_blank">
+            <img src="https://cdn.divineshop.vn/image/catalog/Anh/Icon svg/Nap-thesvg-30724.svg" alt="">
+            <span>Thủ thuật & Tin Tức</span>
+          </a>
+          <a href="https://help.divineshop.vn/huong-dan-mua-hang/huong-dan-tao-tai-khoan" target="_blank">
+            <img src="https://cdn.divineshop.vn/image/catalog/Anh/Icon svg/Gioi-thieu-ban-be-87652.svg" alt="">
+            <span>Hướng dẫn mua hàng</span>
+          </a>
+          <a href="https://docs.google.com/forms/u/1/d/e/1FAIpQLSdsN84o3rQhofXqLY9MxTkyeWGq7-7PRDldNu5w59LGCgnndg/viewform" target="_blank">
+            <img src="https://cdn.divineshop.vn/image/catalog/Anh/Icon svg/Lien-he-hop-tac-33199.svg" alt="">
+            <span>Liên hệ hợp tác</span>
+          </a>
+          <a href="https://t.me/divineshopsale" target="_blank">
+            <img src="https://cdn.divineshop.vn/image/catalog/Anh/14.03.2022/sale-80749.svg" alt="">
+            <span>GA - Sale Divine</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+</template>
+
+<script setup>
+import { useRouter, useRoute } from 'vue-router';
+import { ref } from 'vue';
+import { useAuth } from '@/context/useAuth'; // composable xử lý auth
+
+const router = useRouter();
+const route = useRoute();
+const { user, logout } = useAuth();
+
+const goHome = () => {
+  if (route.path === '/') {
+    location.reload();
+  } else {
+    router.push('/');
+  }
+};
+
+const goRegister = () => {
+  router.push({ path: '/auth', query: { tab: 'register' } });
+};
+
+// Dữ liệu danh mục mẫu (mock)
+const categories = ref([
+  {
+    maDanhMuc: 1,
+    tenDanhMuc: 'Laptop Gaming',
+    icon: '<i class="fas fa-laptop-code"></i>'
+  },
+  {
+    maDanhMuc: 2,
+    tenDanhMuc: 'PC Văn Phòng',
+    icon: '<i class="fas fa-desktop"></i>'
+  },
+  {
+    maDanhMuc: 3,
+    tenDanhMuc: 'Màn hình',
+    icon: '<i class="fas fa-tv"></i>'
+  },
+  {
+    maDanhMuc: 4,
+    tenDanhMuc: 'Linh kiện',
+    icon: '<i class="fas fa-microchip"></i>'
+  },
+  {
+    maDanhMuc: 5,
+    tenDanhMuc: 'Thiết bị mạng',
+    icon: '<i class="fas fa-wifi"></i>'
+  }
+]);
+</script>
+
+
+<style scoped>
+
+.containere {
+		    max-width: 1250px; 
+        margin: 0 auto;
+		    
+		}
+
+@keyframes pop {
+  0% {
+    transform: scale(0.8);
+  }
+  50% {
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.bounce-enter-active, .bounce-leave-active {
+  transition: transform 0.3s;
+}
+.bounce-enter-from, .bounce-leave-to {
+  transform: scale(0.8);
+}
+  
+
+</style>

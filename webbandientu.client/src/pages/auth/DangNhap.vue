@@ -1,33 +1,81 @@
 <template>
-  <div class="login-wrapper">
-    <div class="login-card">
-      <h2>🔐 Đăng nhập hệ thống</h2>
-
-      <form @submit.prevent="handleLogin" class="login-form">
-        <div class="form-group">
-          <label>Email</label>
-          <input type="email" v-model="email" placeholder="Nhập email" required />
-        </div>
-
-        <div class="form-group">
-          <label>Mật khẩu</label>
-          <input type="password" v-model="matKhau" placeholder="Nhập mật khẩu" required />
-        </div>
-
-        <button type="submit" :disabled="loading">
-          {{ loading ? "⏳ Đang đăng nhập..." : "🔓 Đăng nhập" }}
-        </button>
-
-        <p v-if="errorMessage" class="error-message">⚠️ {{ errorMessage }}</p>
-      </form>
+  <form class="auth-form" @submit.prevent="handleLogin">
+    <div v-if="errorMessage" class="alert alert-danger text-center">
+      ⚠️ {{ errorMessage }}
     </div>
-  </div>
+
+    <!-- Email -->
+    <div class="mb-3">
+      <label for="email" class="form-label">Email</label>
+      <input
+        type="email"
+        id="email"
+        class="form-control"
+        v-model="email"
+        placeholder="Nhập email"
+        required
+      />
+    </div>
+
+    <!-- Mật khẩu -->
+    <div class="mb-3">
+      <label for="matKhau" class="form-label">Mật khẩu</label>
+      <input
+        type="password"
+        id="matKhau"
+        class="form-control"
+        v-model="matKhau"
+        placeholder="Nhập mật khẩu"
+        required
+      />
+    </div>
+
+    <!-- Ghi nhớ + Quên mật khẩu -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div class="form-check">
+        <input type="checkbox" class="form-check-input" id="rememberMe" />
+        <label class="form-check-label" for="rememberMe">Ghi nhớ đăng nhập</label>
+      </div>
+      <router-link to="/quen-mat-khau" class="text-decoration-none">
+        Quên mật khẩu?
+      </router-link>
+    </div>
+
+    <!-- Nút đăng nhập -->
+    <button type="submit" class="btn btn-primary w-100" :disabled="loading">
+      {{ loading ? "⏳ Đang xử lý..." : "Đăng nhập" }}
+    </button>
+
+    <!-- Gợi ý đăng ký -->
+    <div class="text-center mt-3">
+      Chưa có tài khoản?
+      <button type="button" class="btn btn-link p-0" @click="$emit('switch-tab', 'register')">
+        Đăng ký ngay
+      </button>
+    </div>
+
+    <!-- Tính năng nổi bật -->
+    <ul class="list-group list-group-flush mt-4">
+        <li class="list-group-item d-flex align-items-center">
+            <span class="me-2 text-success">✔</span> Sản phẩm điện tử chính hãng, bảo hành đầy đủ
+        </li>
+        <li class="list-group-item d-flex align-items-center">
+            <span class="me-2 text-success">✔</span> Giao hàng toàn quốc – thanh toán linh hoạt
+        </li>
+        <li class="list-group-item d-flex align-items-center">
+            <span class="me-2 text-success">✔</span> Ưu đãi hấp dẫn mỗi tuần
+        </li>
+    </ul>
+
+  </form>
 </template>
 
 <script setup>
 import { ref } from "vue";
-import { api } from "../../services/api";
 import { useRouter } from "vue-router";
+import { api } from "../../services/api";
+import { useAuth } from "@/context/useAuth"; // ✅ Thêm dòng này
+import './auth.css';
 
 const email = ref("");
 const matKhau = ref("");
@@ -35,6 +83,10 @@ const loading = ref(false);
 const errorMessage = ref("");
 
 const router = useRouter();
+const { login } = useAuth(); // ✅ Gọi login từ context
+const emit = defineEmits(["switch-tab", "loading"]);
+emit("loading", true); // khi bắt đầu login
+emit("loading", false); // khi kết thúc login
 
 const handleLogin = async () => {
   errorMessage.value = "";
@@ -46,114 +98,39 @@ const handleLogin = async () => {
       matKhau: matKhau.value,
     });
 
+    // ✅ Lưu token vào localStorage (nếu muốn dùng cho request backend)
     localStorage.setItem("token", res.token);
     localStorage.setItem("role", res.role);
     localStorage.setItem("maTaiKhoan", res.maTaiKhoan);
 
-    if (res.role === "ADMIN") {
-      router.push("/admin");
-    } else {
-      router.push("/");
-    }
+    // ✅ Cập nhật context user
+    login({
+      username: res.hoTen,
+      role: res.role,
+      maTaiKhoan: res.maTaiKhoan,
+      gioiTinh: res.gioiTinh,
+    });
+
+    // ✅ Chuyển trang sau đăng nhập
+    router.push(res.role === "ADMIN" ? "/admin" : "/");
   } catch (err) {
-    errorMessage.value = err?.data || "Đăng nhập thất bại. Vui lòng thử lại.";
+    errorMessage.value =
+      err?.data?.message || "Đăng nhập thất bại. Vui lòng thử lại.";
   } finally {
     loading.value = false;
   }
 };
 </script>
 
+
 <style scoped>
-.login-wrapper {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 100vh;
-  background: linear-gradient(135deg, #3498db, #8e44ad);
+.auth-form {
+  animation: fadeIn 0.4s ease;
 }
-
-.login-card {
-  background-color: #fff;
-  padding: 32px 40px;
-  border-radius: 16px;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
-  width: 100%;
-  max-width: 400px;
-  animation: fadeIn 0.5s ease;
-}
-
-h2 {
-  margin-bottom: 24px;
-  text-align: center;
-  color: #333;
-}
-
-.login-form {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.form-group {
-  display: flex;
-  flex-direction: column;
-}
-
-label {
-  font-weight: 600;
-  margin-bottom: 6px;
-  color: #444;
-}
-
-input {
-  padding: 12px;
-  font-size: 15px;
-  border: 1px solid #ccc;
-  border-radius: 8px;
-  transition: border 0.3s;
-}
-
-input:focus {
-  outline: none;
-  border-color: #3498db;
-  box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
-}
-
-button {
-  padding: 12px;
-  font-size: 16px;
-  background-color: #3498db;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  font-weight: bold;
-  transition: background-color 0.3s ease;
-}
-
-button:hover {
-  background-color: #2980b9;
-}
-
-button:disabled {
-  background-color: #95a5a6;
-  cursor: not-allowed;
-}
-
-.error-message {
-  color: #e74c3c;
-  background: #fceae9;
-  padding: 10px;
-  border-radius: 6px;
-  font-size: 14px;
-  margin-top: 8px;
-  text-align: center;
-}
-
 @keyframes fadeIn {
   from {
     opacity: 0;
-    transform: translateY(-15px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;

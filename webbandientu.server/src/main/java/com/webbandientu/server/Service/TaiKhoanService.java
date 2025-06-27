@@ -18,4 +18,7 @@ public interface TaiKhoanService {
     Optional<TaiKhoanEntity> getByEmail(String email);
     
     void saveThongTin(ThongTinNguoiDungEntity thongTin);
+    
+    Optional<ThongTinNguoiDungEntity> getThongTinByTaiKhoanId(String string);
+
 }

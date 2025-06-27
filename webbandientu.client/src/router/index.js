@@ -8,6 +8,8 @@ import LienHe from '../pages/public/LienHe.vue'
 
 import DangNhap from '../pages/auth/DangNhap.vue'
 import DangKy from '../pages/auth/DangKy.vue'
+import Auth from '../pages/auth/Auth.vue'
+
 
 
 import BangDieuKhien from '../pages/admin/BangDieuKhien.vue'
@@ -27,8 +29,8 @@ const routes = [
   { path: '/san-pham/:id', component: ChiTietSanPham },
   { path: '/lien-he', component: LienHe },
 
-  { path: '/dang-nhap', component: DangNhap },
-  { path: '/dang-ky', component: DangKy },
+ 
+  { path: '/auth', component: Auth },
 
   { path: '/admin', component: BangDieuKhien },
   { path: '/admin/san-pham', component: QuanLySanPham },

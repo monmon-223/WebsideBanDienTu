@@ -59,13 +59,20 @@ public class AuthController {
         tk.setToken(token);
         taiKhoanService.save(tk);
 
+        // ✅ Lấy thông tin người dùng (hoTen, gioiTinh)
+        ThongTinNguoiDungEntity thongTin = taiKhoanService.getThongTinByTaiKhoanId(tk.getMaTaiKhoan())
+            .orElse(null);
+
         return ResponseEntity.ok(Map.of(
-            "status", "success",
-            "message", "Đăng nhập thành công",
-            "token", token,
-            "role", tk.getVaiTro(),
-            "maTaiKhoan", tk.getMaTaiKhoan()
-        ));
+        	    "status", "success",
+        	    "message", "Đăng nhập thành công",
+        	    "token", token,
+        	    "role", tk.getVaiTro(),
+        	    "maTaiKhoan", tk.getMaTaiKhoan(),
+        	    "hoTen", thongTin != null ? thongTin.getHoTen() : "",
+        	    "gioiTinh", thongTin != null ? thongTin.getGioiTinh() : ""
+        	));
+
     }
     
     
