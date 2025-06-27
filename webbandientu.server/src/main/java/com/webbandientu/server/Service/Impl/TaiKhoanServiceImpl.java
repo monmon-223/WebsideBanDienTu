@@ -1,7 +1,10 @@
 package com.webbandientu.server.Service.Impl;
 
-import com.webbandientu.server.Dao.TaiKhoanDao;
+
 import com.webbandientu.server.Entity.TaiKhoanEntity;
+import com.webbandientu.server.Entity.ThongTinNguoiDungEntity;
+import com.webbandientu.server.Repository.TaiKhoanRepository;
+import com.webbandientu.server.Repository.ThongTinNguoiDungRepository;
 import com.webbandientu.server.Service.TaiKhoanService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -14,19 +17,19 @@ import java.util.Optional;
 public class TaiKhoanServiceImpl implements TaiKhoanService {
 
     @Autowired
-    private TaiKhoanDao taiKhoanDao;
+    private TaiKhoanRepository taiKhoanRepository;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
 
     @Override
     public List<TaiKhoanEntity> getAll() {
-        return taiKhoanDao.findAll();
+        return taiKhoanRepository.findAll();
     }
 
     @Override
     public Optional<TaiKhoanEntity> getById(String id) {
-        return taiKhoanDao.findById(id);
+        return taiKhoanRepository.findById(id);
     }
 
     @Override
@@ -37,17 +40,28 @@ public class TaiKhoanServiceImpl implements TaiKhoanService {
             taiKhoan.setMatKhau(encoded);
         }
 
-        return taiKhoanDao.save(taiKhoan);
+        return taiKhoanRepository.save(taiKhoan);
     }
 
     @Override
     public void delete(String id) {
-        taiKhoanDao.deleteById(id);
+    	taiKhoanRepository.deleteById(id);
     }
     
     @Override
     public Optional<TaiKhoanEntity> getByEmail(String email) {
-        return taiKhoanDao.findByEmailAndDaXoaFalse(email); // chỉ lấy nếu chưa bị xóa mềm
+        return taiKhoanRepository.findByEmailAndDaXoaFalse(email); // chỉ lấy nếu chưa bị xóa mềm
     }
+    
+    
+    
+    @Autowired
+    private ThongTinNguoiDungRepository thongTinRepo;
+
+    @Override
+    public void saveThongTin(ThongTinNguoiDungEntity thongTin) {
+        thongTinRepo.save(thongTin);
+    }
+
 
 }

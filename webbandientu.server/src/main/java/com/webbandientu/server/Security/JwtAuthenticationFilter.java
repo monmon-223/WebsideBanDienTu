@@ -1,7 +1,7 @@
 package com.webbandientu.server.Security;
 
-import com.webbandientu.server.Dao.TaiKhoanDao;
 import com.webbandientu.server.Entity.TaiKhoanEntity;
+import com.webbandientu.server.Repository.TaiKhoanRepository;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -18,9 +18,9 @@ import java.util.List;
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtTokenUtil jwtTokenUtil;
-    private final TaiKhoanDao taiKhoanRepository;
+    private final TaiKhoanRepository taiKhoanRepository;
 
-    public JwtAuthenticationFilter(JwtTokenUtil jwtTokenUtil, TaiKhoanDao taiKhoanRepository) {
+    public JwtAuthenticationFilter(JwtTokenUtil jwtTokenUtil, TaiKhoanRepository taiKhoanRepository) {
         this.jwtTokenUtil = jwtTokenUtil;
         this.taiKhoanRepository = taiKhoanRepository;
     }

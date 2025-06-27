@@ -1,6 +1,7 @@
 package com.webbandientu.server.Config;
 
-import com.webbandientu.server.Dao.TaiKhoanDao;
+
+import com.webbandientu.server.Repository.TaiKhoanRepository;
 import com.webbandientu.server.Security.JwtAuthenticationFilter;
 import com.webbandientu.server.Security.JwtTokenUtil;
 import lombok.RequiredArgsConstructor;
@@ -23,7 +24,7 @@ public class SecurityConfig {
 
     // ✅ Inject các class cần thiết
     private final JwtTokenUtil jwtTokenUtil; // Xử lý JWT
-    private final TaiKhoanDao taiKhoanRepository; // Truy vấn người dùng từ DB
+    private final TaiKhoanRepository taiKhoanRepository; // Truy vấn người dùng từ DB
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {

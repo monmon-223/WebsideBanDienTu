@@ -1,4 +1,4 @@
-package com.webbandientu.server.Dao;
+package com.webbandientu.server.Repository;
 
 import java.util.Optional;
 
@@ -8,7 +8,9 @@ import com.webbandientu.server.Entity.TaiKhoanEntity;
 
 
 
-public interface TaiKhoanDao extends JpaRepository<TaiKhoanEntity, String> {
+
+
+public interface TaiKhoanRepository extends JpaRepository<TaiKhoanEntity, String> {
 	
 	Optional<TaiKhoanEntity> findByEmailAndDaXoaFalse(String email);
 

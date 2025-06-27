@@ -1,33 +1,33 @@
 <template>
-  <div class="login-container">
-    <h2>Đăng nhập hệ thống</h2>
+  <div class="login-wrapper">
+    <div class="login-card">
+      <h2>🔐 Đăng nhập hệ thống</h2>
 
-    <form @submit.prevent="handleLogin" class="login-form">
-      <div>
-        <label>Email:</label>
-        <input type="email" v-model="email" required />
-      </div>
+      <form @submit.prevent="handleLogin" class="login-form">
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" v-model="email" placeholder="Nhập email" required />
+        </div>
 
-      <div>
-        <label>Mật khẩu:</label>
-        <input type="password" v-model="matKhau" required />
-      </div>
+        <div class="form-group">
+          <label>Mật khẩu</label>
+          <input type="password" v-model="matKhau" placeholder="Nhập mật khẩu" required />
+        </div>
 
-      <button type="submit" :disabled="loading">
-        {{ loading ? "Đang đăng nhập..." : "Đăng nhập" }}
-      </button>
-    </form>
+        <button type="submit" :disabled="loading">
+          {{ loading ? "⏳ Đang đăng nhập..." : "🔓 Đăng nhập" }}
+        </button>
 
-    <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
+        <p v-if="errorMessage" class="error-message">⚠️ {{ errorMessage }}</p>
+      </form>
+    </div>
   </div>
 </template>
 
 <script setup>
 import { ref } from "vue";
-import { api } from "../../services/api"; // đường dẫn tới file api.js
+import { api } from "../../services/api";
 import { useRouter } from "vue-router";
-
-console.log("Trang Đăng Nhập đã được tải");
 
 const email = ref("");
 const matKhau = ref("");
@@ -46,20 +46,17 @@ const handleLogin = async () => {
       matKhau: matKhau.value,
     });
 
-    // ✅ Lưu token vào localStorage
     localStorage.setItem("token", res.token);
     localStorage.setItem("role", res.role);
     localStorage.setItem("maTaiKhoan", res.maTaiKhoan);
 
-    // 👉 Chuyển hướng theo vai trò
     if (res.role === "ADMIN") {
-      router.push("/admin/dashboard");
+      router.push("/admin");
     } else {
-      router.push("/trang-chu");
+      router.push("/");
     }
   } catch (err) {
-    errorMessage.value =
-      err?.data || "Đăng nhập thất bại. Vui lòng thử lại.";
+    errorMessage.value = err?.data || "Đăng nhập thất bại. Vui lòng thử lại.";
   } finally {
     loading.value = false;
   }
@@ -67,39 +64,100 @@ const handleLogin = async () => {
 </script>
 
 <style scoped>
-.login-container {
+.login-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #3498db, #8e44ad);
+}
+
+.login-card {
+  background-color: #fff;
+  padding: 32px 40px;
+  border-radius: 16px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+  width: 100%;
   max-width: 400px;
-  margin: 60px auto;
-  padding: 20px;
-  border: 1px solid #ddd;
-  border-radius: 12px;
-  background: #fff;
+  animation: fadeIn 0.5s ease;
+}
+
+h2 {
+  margin-bottom: 24px;
+  text-align: center;
+  color: #333;
 }
 
 .login-form {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+}
+
+label {
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: #444;
 }
 
 input {
-  padding: 10px;
-  border-radius: 6px;
+  padding: 12px;
+  font-size: 15px;
   border: 1px solid #ccc;
-  font-size: 16px;
+  border-radius: 8px;
+  transition: border 0.3s;
+}
+
+input:focus {
+  outline: none;
+  border-color: #3498db;
+  box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
 }
 
 button {
-  padding: 10px;
+  padding: 12px;
+  font-size: 16px;
   background-color: #3498db;
   color: white;
   border: none;
-  border-radius: 6px;
+  border-radius: 8px;
   cursor: pointer;
+  font-weight: bold;
+  transition: background-color 0.3s ease;
 }
 
-.error {
-  color: red;
-  margin-top: 10px;
+button:hover {
+  background-color: #2980b9;
+}
+
+button:disabled {
+  background-color: #95a5a6;
+  cursor: not-allowed;
+}
+
+.error-message {
+  color: #e74c3c;
+  background: #fceae9;
+  padding: 10px;
+  border-radius: 6px;
+  font-size: 14px;
+  margin-top: 8px;
+  text-align: center;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 </style>

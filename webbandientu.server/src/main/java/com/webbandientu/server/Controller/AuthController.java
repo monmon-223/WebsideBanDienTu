@@ -1,6 +1,8 @@
 package com.webbandientu.server.Controller;
 
 import com.webbandientu.server.Entity.TaiKhoanEntity;
+import com.webbandientu.server.Entity.ThongTinNguoiDungEntity;
+import com.webbandientu.server.Request.DangKyRequest;
 import com.webbandientu.server.Security.JwtTokenUtil;
 import com.webbandientu.server.Service.TaiKhoanService;
 
@@ -65,4 +67,45 @@ public class AuthController {
             "maTaiKhoan", tk.getMaTaiKhoan()
         ));
     }
+    
+    
+    
+    @PostMapping("/register")
+    public ResponseEntity<?> register(@RequestBody DangKyRequest request) {
+        // ✅ Kiểm tra email đã tồn tại chưa
+        if (taiKhoanService.getByEmail(request.getEmail()).isPresent()) {
+            return ResponseEntity.badRequest().body(Map.of(
+                "status", "fail",
+                "message", "Email đã tồn tại trong hệ thống"
+            ));
+        }
+
+        // ✅ Mã hoá mật khẩu
+        String encodedPassword = passwordEncoder.encode(request.getMatKhau());
+
+        // ✅ Tạo tài khoản
+        TaiKhoanEntity taiKhoan = TaiKhoanEntity.builder()
+            .email(request.getEmail())
+            .matKhau(encodedPassword)
+            .vaiTro("KhachHang")
+            .build();
+
+        taiKhoanService.save(taiKhoan);
+
+        // ✅ Tạo thông tin người dùng
+        ThongTinNguoiDungEntity thongTin = ThongTinNguoiDungEntity.builder()
+            .taiKhoan(taiKhoan)
+            .hoTen(request.getHoTen())
+            .dienThoai(request.getDienThoai())
+            .gioiTinh(request.getGioiTinh())
+            .build();
+
+        taiKhoanService.saveThongTin(thongTin); // ❗Hàm này bạn cần thêm vào `TaiKhoanService`
+
+        return ResponseEntity.ok(Map.of(
+            "status", "success",
+            "message", "Đăng ký thành công"
+        ));
+    }
+
 }

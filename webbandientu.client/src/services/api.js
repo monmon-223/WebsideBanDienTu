@@ -43,7 +43,7 @@ axiosInstance.interceptors.response.use(
   (response) => {
     // Nếu response trả về định dạng đặc biệt từ .NET Core
     if (response.data && response.data.$values) {
-      console.log("🧩 Phát hiện định dạng .NET – trích mảng từ $values");
+      console.log("🧩 Phát hiện định dạng – trích mảng từ $values");
       return response.data;
     }
     return response.data; // Trả lại data bình thường
