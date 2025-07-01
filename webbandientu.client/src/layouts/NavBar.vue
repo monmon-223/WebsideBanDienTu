@@ -1,7 +1,8 @@
 <template>
   <header class="shop-navbar">
-    <!-- Top bar -->
-    <div class="top-bar">
+    
+    <!-- Top bar desktop -->
+    <div class="top-bar d-none d-md-block">
       <div class="container d-flex justify-content-between sanphamnav p-2">
         <div>
           <a href="#"><i class="fas fa-shield-alt"></i> Bảo vệ máy tính của bạn</a>
@@ -29,14 +30,30 @@
 
         <div class="user-options d-flex align-items-center">
           <div v-if="user" class="dropdown">
-            
-              <button type="button" id="userMenu" data-bs-toggle="dropdown" aria-expanded="false"
-					        style="background: none; border: none; padding-right:50px;">
-                
-                  <!-- <img src="/images/logo.svg" alt="Avatar" class="rounded-circle" width="35" height="35" /> -->
-                  <span class="fw-bold ms-2">{{ user.username }}</span>
-                </button>
-              
+          
+            <button
+              type="button"
+              id="userMenu"
+              data-bs-toggle="dropdown"
+              aria-expanded="false"
+              style="background: none; border: none; padding-right: 50px; display: flex; align-items: center;"
+            >
+              <div
+                style="
+                  width: 35px;
+                  height: 35px;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  border-radius: 50%;
+                  border: 2px solid #ccc; /* hoặc border màu bạn muốn */
+                "
+              >
+                <i class="fa-solid fa-user-large" style="font-size: 15px;"></i>
+              </div>
+              <span class="fw-bold ms-2">{{ user.username }}</span>
+            </button>
+
             <ul class="dropdown-menu dropdown-menu-end text-dark sanphamnav">
                 <li>
                     <RouterLink class="dropdown-item text-dark" to="/tai-khoan">
@@ -81,7 +98,7 @@
 
 
 
-          <RouterLink to="/giohang" class="cart-btn text-decoration-none">
+          <RouterLink to="/gio-hang" class="cart-btn text-decoration-none">
             <i class="fas fa-shopping-cart"></i>
             <span class="fw-bold">Giỏ hàng</span>
             <transition name="bounce">
@@ -101,6 +118,8 @@
       <a href="#"><i class="fas fa-credit-card"></i> Hình thức thanh toán</a>
     </div>
 
+    
+
     <!-- Danh mục -->
     <div class="d-flex category-section">
       <div class="container d-flex align-items-center justify-content-between w-100">
@@ -111,11 +130,12 @@
           </button>
           <ul class="dropdown-menu">
             <li v-for="category in categories" :key="category.maDanhMuc">
-              <RouterLink class="dropdown-item" :to="`/category/${category.maDanhMuc}`">
-                <span v-html="category.icon"></span>
+              <RouterLink class="dropdown-item" :to="`/danh-muc/${category.maDanhMuc}`">
+                <span v-html="category.icon" class="me-2"></span>
                 <span>{{ category.tenDanhMuc }}</span>
               </RouterLink>
             </li>
+
           </ul>
         </div>
 
@@ -139,17 +159,58 @@
         </div>
       </div>
     </div>
+
+    <!-- Chỉ hiển thị trên mobile -->
+    <div class="mobile-header d-flex d-md-none flex-column p-2">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <button class="btn btn-light px-2 py-1">
+          <i class="fas fa-bars"></i> MENU
+        </button>
+        
+        <RouterLink to="/auth?tab=login" class="btn btn-light px-2 py-1">Đăng nhập</RouterLink>
+      </div>
+
+      <div class="d-flex align-items-center">
+        <input type="text" class="form-control flex-grow-1 me-2" placeholder="Bạn tìm gì..." />
+        <RouterLink to="/giohang" class="btn btn-light px-2 py-1">
+          <i class="fas fa-shopping-cart"></i>
+        </RouterLink>
+      </div>
+    </div>
+
   </header>
 </template>
 
 <script setup>
+import { ref, onMounted } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
-import { ref } from 'vue';
-import { useAuth } from '@/context/useAuth'; // composable xử lý auth
+import { useAuth } from '@/context/useAuth';
+import { api } from '@/services/api'; // sửa path đúng nếu cần
+
+const categories = ref([]);
+const isLoadingCategories = ref(false);
 
 const router = useRouter();
 const route = useRoute();
 const { user, logout } = useAuth();
+
+// 🔥 Lấy danh mục từ API
+onMounted(async () => {
+  isLoadingCategories.value = true;
+  try {
+    const res = await api.get('/public/danh-muc');
+    if (res.status === 200) {
+      categories.value = res.data;
+    } else {
+      console.warn("⚠ Không tìm thấy danh mục:", res.message);
+      categories.value = [];
+    }
+  } catch (err) {
+    console.error("❌ Lỗi lấy danh mục:", err.data?.message || err.message);
+  } finally {
+    isLoadingCategories.value = false;
+  }
+});
 
 const goHome = () => {
   if (route.path === '/') {
@@ -162,36 +223,8 @@ const goHome = () => {
 const goRegister = () => {
   router.push({ path: '/auth', query: { tab: 'register' } });
 };
-
-// Dữ liệu danh mục mẫu (mock)
-const categories = ref([
-  {
-    maDanhMuc: 1,
-    tenDanhMuc: 'Laptop Gaming',
-    icon: '<i class="fas fa-laptop-code"></i>'
-  },
-  {
-    maDanhMuc: 2,
-    tenDanhMuc: 'PC Văn Phòng',
-    icon: '<i class="fas fa-desktop"></i>'
-  },
-  {
-    maDanhMuc: 3,
-    tenDanhMuc: 'Màn hình',
-    icon: '<i class="fas fa-tv"></i>'
-  },
-  {
-    maDanhMuc: 4,
-    tenDanhMuc: 'Linh kiện',
-    icon: '<i class="fas fa-microchip"></i>'
-  },
-  {
-    maDanhMuc: 5,
-    tenDanhMuc: 'Thiết bị mạng',
-    icon: '<i class="fas fa-wifi"></i>'
-  }
-]);
 </script>
+
 
 
 <style scoped>

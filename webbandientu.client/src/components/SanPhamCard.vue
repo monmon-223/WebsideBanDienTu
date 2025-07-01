@@ -1,0 +1,167 @@
+<template>
+  <RouterLink :to="`/san-pham/${product.maSanPham}`" class="text-decoration-none">
+    <div class="card h-100 border-0 rounded-4 position-relative hover-effect product-card">
+      <!-- Badge giảm giá & trả góp -->
+      <div class="d-flex justify-content-between">
+        <div class="px-0">
+          <div
+            v-if="product.giaKhuyenMai && product.gia > product.giaKhuyenMai"
+            class="product__price--percent"
+          >
+            Giảm {{ Math.round((1 - product.giaKhuyenMai / product.gia) * 100) }}%
+          </div>
+        </div>
+        <div class="px-1 pt-0">
+          <div class="installment-badge">Trả góp 0%</div>
+        </div>
+      </div>
+
+      <!-- Ảnh -->
+      <img
+        :src="product.anhChinh || 'https://via.placeholder.com/300x200?text=No+Image'"
+        class="card-img-top rounded-top-4 product-img-small"
+        :alt="product.tenSanPham"
+      />
+
+      <div class="card-body d-flex flex-column">
+        <h5 class="card-title text-dark fw-semibold" style="min-height: 48px;">
+          {{ product.tenSanPham }}
+        </h5>
+        <p class="card-text text-danger fw-bold mb-1">
+          {{ formatPrice(product.giaKhuyenMai || product.gia) }}₫
+          <span
+            v-if="product.giaKhuyenMai && product.gia > product.giaKhuyenMai"
+            class="text-muted text-decoration-line-through ms-2"
+          >
+            {{ formatPrice(product.gia) }}₫
+          </span>
+        </p>
+        <div class="info-box bg-light p-1 rounded mb-2 small text-muted">
+          Không phí chuyển đổi khi trả góp 0% qua thẻ tín dụng kỳ hạn 3–6 tháng
+        </div>
+        <div class="d-flex justify-content-between align-items-center mt-auto">
+            <span class="text-secondary small">
+                <i class="fa-solid fa-star text-warning"></i>
+                {{ product.danhGia || 0 }} / 5
+            </span>
+
+            <span class="text-secondary small heart-container d-flex align-items-center gap-1">
+                Yêu thích
+                <i
+                    :class="['heart-icon', isHover ? 'fa-solid' : 'fa-regular', 'fa-heart']"
+                    @mouseenter="isHover = true"
+                    @mouseleave="isHover = false"
+                ></i>
+            </span>
+
+
+          
+        </div>
+      </div>
+    </div>
+  </RouterLink>
+</template>
+
+<script setup>
+import { defineProps,ref } from "vue";
+
+
+const isHover = ref(false);
+
+const props = defineProps({
+  product: {
+    type: Object,
+    required: true,
+  },
+});
+
+const formatPrice = (price) => {
+  return new Intl.NumberFormat("vi-VN").format(price);
+};
+</script>
+
+<style scoped>
+.product-card {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+.product-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+}
+.product-img-small {
+  width: 100%;
+  height: 170px;
+  object-fit: contain;
+  padding: 10px;
+}
+.product__price--percent {
+  background-color: #d70018;
+  color: #fff;
+  padding: 2px 10px;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.installment-badge {
+  background-color: #fff;
+  color: #007bff;
+  padding: 2px 10px;
+  border: 1px solid #007bff;
+  border-radius: 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.info-box {
+  font-size: 0.85rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+
+.heart-container {
+  font-size: 0.9rem;
+}
+
+.heart-icon {
+  transition: transform 0.3s ease, color 0.3s ease;
+  color: #6c757d; /* Xám mặc định */
+  font-size: 1.2rem;
+}
+
+.product-card:hover .heart-icon {
+  animation: heartbeatColor 2s infinite;
+}
+
+@keyframes heartbeatColor {
+  0% {
+    transform: scale(1);
+    color: #ffffff00; 
+  }
+  20% {
+    transform: scale(1.3);
+    color: #ff0000; /* Đỏ */
+  }
+  40% {
+    transform: scale(1);
+    color: #ffffff00;
+  }
+  60% {
+    transform: scale(1.3);
+    color: #ff0000;
+  }
+  80% {
+    transform: scale(1);
+    color: #ffffff00;
+  }
+  100% {
+    transform: scale(1);
+    color: #ffffff00;
+  }
+}
+
+
+</style>

@@ -5,6 +5,7 @@ import axios from 'axios';
 import TrangChu from '../pages/public/TrangChu.vue'
 import ChiTietSanPham from '../pages/public/ChiTietSanPham.vue'
 import LienHe from '../pages/public/LienHe.vue'
+import DanhMuc from '../pages/public/DanhMuc.vue'
 
 import DangNhap from '../pages/auth/DangNhap.vue'
 import DangKy from '../pages/auth/DangKy.vue'
@@ -23,11 +24,13 @@ import HoTroKhachHang from '../pages/nhanvien/HoTroKhachHang.vue'
 
 import DonHangCuaToi from '../pages/khachhang/DonHangCuaToi.vue'
 import ThongTinCaNhan from '../pages/khachhang/ThongTinCaNhan.vue'
+import GioHang from '../pages/khachhang/GioHang.vue'
 
 const routes = [
   { path: '/', component: TrangChu },
   { path: '/san-pham/:id', component: ChiTietSanPham },
   { path: '/lien-he', component: LienHe },
+  { path: '/danh-muc', component: DanhMuc },
 
  
   { path: '/auth', component: Auth },
@@ -39,8 +42,10 @@ const routes = [
   { path: '/nhan-vien/xu-ly-don-hang', component: XuLyDonHang },
   { path: '/nhan-vien/ho-tro', component: HoTroKhachHang },
 
-  { path: '/khach-hang/don-hang', component: DonHangCuaToi },
-  { path: '/khach-hang/thong-tin', component: ThongTinCaNhan },
+  { path: '/don-hang', component: DonHangCuaToi },
+  { path: '/thong-tin', component: ThongTinCaNhan },
+  { path: '/gio-hang', component: GioHang },
+  
 
   { path: '/:pathMatch(.*)*', redirect: '/' }, // fallback
 ]
