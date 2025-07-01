@@ -99,10 +99,11 @@ const getCart = async () => {
         cart.value = [];
         return;
     }
-    const res = await api.get(`/gio-hang/${maTaiKhoan}`);
+        const res = await api.get(`/gio-hang/${maTaiKhoan}`);
+    console.log("✅ Giỏ hàng đã được tải:", res.data);
     
     // Dữ liệu trả về nằm trong res.data.data
-    cart.value = res.data?.data || [];
+    cart.value = res.data || [];
   } catch (error) {
     console.error("❌ Lỗi lấy giỏ hàng:", error);
     cart.value = [];

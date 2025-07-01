@@ -28,7 +28,6 @@ import Banner from "./Banner.vue";
 import { api } from "../../services/api";
 import SanPhamCard from "@/components/SanPhamCard.vue";
 
-
 const productsHot = ref([]);
 const productsByCategory = ref({});
 const categories = ref([]);
@@ -41,24 +40,25 @@ onMounted(async () => {
   try {
     // Lấy sản phẩm nổi bật
     const resHot = await api.get("/public/san-pham/moi-nhat?limit=8");
-    productsHot.value = resHot.data;
+    productsHot.value = resHot || [];
 
     // Lấy danh mục
     const resCat = await api.get("/public/danh-muc");
-    categories.value = resCat.data;
+    categories.value = resCat || [];
 
     // Lấy sản phẩm theo danh mục
     const productsMap = {};
-    for (const cat of resCat.data) {
+    for (const cat of categories.value) {
       const resProds = await api.get(`/public/san-pham/theo-danh-muc/${cat.maDanhMuc}`);
-      productsMap[cat.tenDanhMuc] = resProds.data;
+      productsMap[cat.tenDanhMuc] = resProds || [];
     }
     productsByCategory.value = productsMap;
   } catch (error) {
-    console.error("❌ Lỗi lấy dữ liệu:", error);
+    console.error("❌ Lỗi lấy dữ liệu:", error.data?.message || error.message);
   }
 });
 </script>
+
 
 <style scoped>
 .section-title {

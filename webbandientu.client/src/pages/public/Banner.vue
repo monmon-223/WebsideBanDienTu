@@ -100,6 +100,7 @@ import { api } from "@/services/api";
 const categories = ref([]);
 const gridImages = ref([]);
 
+// Mock ảnh grid
 const mockGridImages = [
   {
     src: "https://img.freepik.com/free-psd/smartphone-camera-control-social-media-banner-design-template_47987-25416.jpg",
@@ -124,17 +125,14 @@ onMounted(async () => {
 
   try {
     const res = await api.get("/public/danh-muc");
-    if (res.status === 200) {
-      categories.value = res.data;
-    } else {
-      console.warn("⚠ Không tìm thấy danh mục:", res.message);
-      categories.value = [];
-    }
+    categories.value = res || [];
   } catch (err) {
     console.error("❌ Lỗi lấy danh mục:", err.data?.message || err.message);
+    categories.value = [];
   }
 });
 </script>
+
 
 <style scoped>
 .category-menu-banner {

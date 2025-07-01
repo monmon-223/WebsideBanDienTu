@@ -38,24 +38,29 @@ axiosInstance.interceptors.request.use((config) => {
   return config;
 }, Promise.reject);
 
-// 🚨 Xử lý lỗi khi nhận response
+// 🚨 Xử lý response
 axiosInstance.interceptors.response.use(
   (response) => {
-    // Nếu response trả về định dạng đặc biệt từ .NET Core
+    // ✅ Tự động bóc data từ ApiResponse Spring Boot
+    if (response.data && response.data.status && response.data.data !== undefined) {
+      return response.data.data;
+    }
+
+    // Nếu là .NET $values
     if (response.data && response.data.$values) {
       console.log("🧩 Phát hiện định dạng – trích mảng từ $values");
-      return response.data;
+      return response.data.$values;
     }
-    return response.data; // Trả lại data bình thường
+
+    // Trả lại data nguyên nếu không match
+    return response.data;
   },
   (error) => {
-    // Nếu token hết hạn hoặc không hợp lệ → xóa token
     if (error.response?.status === 401) {
       localStorage.removeItem("token");
       console.warn("🔐 Token hết hạn hoặc sai – đã xóa khỏi localStorage");
     }
 
-    // Ghi log chi tiết lỗi
     console.error("❌ Lỗi API:", {
       message: error.message,
       url: error.config?.url,
@@ -63,7 +68,6 @@ axiosInstance.interceptors.response.use(
       data: JSON.stringify(error.response?.data || {}).slice(0, 300),
     });
 
-    // Trả lỗi chi tiết để xử lý bên ngoài
     return Promise.reject(
       error.response ? { ...error, data: error.response.data } : error
     );
@@ -85,7 +89,6 @@ export const api = {
     axiosInstance.post(normalizeUrl(url), data, config),
 
   put: (url, data, config) => {
-    // Gửi PUT dưới dạng POST + header override
     return axiosInstance.post(normalizeUrl(url), data, {
       ...config,
       headers: {
@@ -115,7 +118,6 @@ export const api = {
     });
   },
 
-  // 📤 Upload file có thể kèm thêm dữ liệu bổ sung
   uploadFile: (url, file, extraData = {}) => {
     const formData = new FormData();
     formData.append("file", file);

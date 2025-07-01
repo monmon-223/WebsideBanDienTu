@@ -182,11 +182,12 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, computed } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useAuth } from '@/context/useAuth';
-import { api } from '@/services/api'; // sửa path đúng nếu cần
+import { api } from '@/services/api'; // sửa path nếu khác
 
+const cart = ref([]);
 const categories = ref([]);
 const isLoadingCategories = ref(false);
 
@@ -194,24 +195,42 @@ const router = useRouter();
 const route = useRoute();
 const { user, logout } = useAuth();
 
+// ✅ Tổng số lượng sản phẩm trong giỏ
+const cartCount = computed(() => cart.value.reduce((sum, item) => sum + item.soLuong, 0));
+
 // 🔥 Lấy danh mục từ API
-onMounted(async () => {
+const loadCategories = async () => {
   isLoadingCategories.value = true;
   try {
+    // File api.js mới đã tự động bóc data nên res chính là mảng categories
     const res = await api.get('/public/danh-muc');
-    if (res.status === 200) {
-      categories.value = res.data;
-    } else {
-      console.warn("⚠ Không tìm thấy danh mục:", res.message);
-      categories.value = [];
-    }
+    categories.value = res || [];
   } catch (err) {
     console.error("❌ Lỗi lấy danh mục:", err.data?.message || err.message);
+    categories.value = [];
   } finally {
     isLoadingCategories.value = false;
   }
+};
+
+// ✅ Lấy giỏ hàng (nếu đã login)
+const loadCart = async () => {
+  if (!user || !user.id) return;
+  try {
+    const res = await api.get(`gio-hang/${user.id}`);
+    cart.value = res || [];
+  } catch (err) {
+    console.error("❌ Lỗi lấy giỏ hàng:", err.data?.message || err.message);
+    cart.value = [];
+  }
+};
+
+onMounted(() => {
+  loadCategories();
+  loadCart();
 });
 
+// ✅ Hàm điều hướng về home
 const goHome = () => {
   if (route.path === '/') {
     location.reload();
@@ -220,10 +239,12 @@ const goHome = () => {
   }
 };
 
+// ✅ Điều hướng sang đăng ký
 const goRegister = () => {
   router.push({ path: '/auth', query: { tab: 'register' } });
 };
 </script>
+
 
 
 

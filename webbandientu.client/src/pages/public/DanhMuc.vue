@@ -178,7 +178,6 @@ function toggleSection(section) {
   if (section === 'brand') showBrand.value = !showBrand.value;
 }
 
-
 const displayedCategories = computed(() => {
   return showAllCategories.value ? categories.value : categories.value.slice(0, maxCategories);
 });
@@ -186,7 +185,6 @@ const displayedCategories = computed(() => {
 function toggleShowAll() {
   showAllCategories.value = !showAllCategories.value;
 }
-
 
 const bannerImages = ref([
   { src: "https://cdnv2.tgdd.vn/mwg-static/tgdd/Banner/ff/fd/fffde95a5f706f94f72e26819d055e4f.png", alt: "Vivo" },
@@ -216,9 +214,9 @@ const loadProductsByCategory = async (maDanhMuc) => {
     }
     selectedCategory.value = cat;
     const res = await api.get(`/public/san-pham/theo-danh-muc/${maDanhMuc}`);
-    products.value = res.data || [];
+    products.value = res || [];
   } catch (error) {
-    console.error("❌ Lỗi lấy sản phẩm:", error);
+    console.error("❌ Lỗi lấy sản phẩm:", error.data?.message || error.message);
     products.value = [];
   }
 };
@@ -226,13 +224,13 @@ const loadProductsByCategory = async (maDanhMuc) => {
 onMounted(async () => {
   try {
     const resCat = await api.get("/public/danh-muc");
-    categories.value = resCat.data;
+    categories.value = resCat || [];
     const maDanhMuc = route.query.maDanhMuc;
     if (maDanhMuc) {
       await loadProductsByCategory(maDanhMuc);
     }
   } catch (error) {
-    console.error("❌ Lỗi lấy danh mục:", error);
+    console.error("❌ Lỗi lấy danh mục:", error.data?.message || error.message);
   }
 });
 
@@ -248,6 +246,7 @@ watch(
   }
 );
 </script>
+
 
 <style scoped>
 .filter-content {
