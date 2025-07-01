@@ -1,0 +1,7 @@
+/* Tùy chỉnh toast của vue-toastification */
+.Vue-Toastification__toast {
+  background: white !important; /* 👈 đổi nền thành trắng */
+  color: black !important; /* 👈 màu chữ đen (tùy chọn) */
+  border: 1px solid #ddd; /* 👈 viền nhẹ (tùy chọn) */
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); /* 👈 đổ bóng nhẹ (tùy chọn) */
+}

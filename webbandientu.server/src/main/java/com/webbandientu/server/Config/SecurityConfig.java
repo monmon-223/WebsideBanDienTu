@@ -40,24 +40,26 @@ public class SecurityConfig {
      */
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        http.csrf().disable()
-            .sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-            .and()
-            .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/auth/**").permitAll() // Không yêu cầu login
-                .requestMatchers("/api/public/**").permitAll()
-                .requestMatchers("/api/admin/**").hasRole("QuanTri") // Phải có role quản trị
-                .anyRequest().authenticated() // Các request khác yêu cầu login
-            )
-            // Khi lỗi 401 hoặc 403, dùng class custom thay vì lỗi mặc định
-            .exceptionHandling(exception -> exception
-                .authenticationEntryPoint(authenticationEntryPoint)
-                .accessDeniedHandler(accessDeniedHandler)
-            )
-            .addFilterBefore(
-                new JwtAuthenticationFilter(jwtTokenUtil, taiKhoanRepository),
-                UsernamePasswordAuthenticationFilter.class
-            );
+        http
+        .cors() // ✅ Bật CORS (phần này quan trọng)
+        .and()
+        .csrf().disable()
+        .sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+        .and()
+        .authorizeHttpRequests(auth -> auth
+            .requestMatchers("/api/auth/**").permitAll()
+            .requestMatchers("/api/public/**").permitAll()
+            .requestMatchers("/api/admin/**").hasRole("QuanTri")
+            .anyRequest().authenticated()
+        )
+        .exceptionHandling(exception -> exception
+            .authenticationEntryPoint(authenticationEntryPoint)
+            .accessDeniedHandler(accessDeniedHandler)
+        )
+        .addFilterBefore(
+            new JwtAuthenticationFilter(jwtTokenUtil, taiKhoanRepository),
+            UsernamePasswordAuthenticationFilter.class
+        );
 
         return http.build();
     }

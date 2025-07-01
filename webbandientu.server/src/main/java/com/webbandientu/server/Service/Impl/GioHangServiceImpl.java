@@ -1,8 +1,8 @@
 package com.webbandientu.server.Service.Impl;
 
-
 import com.webbandientu.server.Entity.ChiTietGioHangEntity;
 import com.webbandientu.server.Entity.GioHangEntity;
+import com.webbandientu.server.Entity.MediaSanPhamEntity;
 import com.webbandientu.server.Entity.SanPhamEntity;
 import com.webbandientu.server.Entity.TaiKhoanEntity;
 import com.webbandientu.server.Repository.ChiTietGioHangRepository;
@@ -10,8 +10,11 @@ import com.webbandientu.server.Repository.GioHangRepository;
 import com.webbandientu.server.Repository.SanPhamRepository;
 import com.webbandientu.server.Repository.TaiKhoanRepository;
 import com.webbandientu.server.Service.GioHangService;
+import com.webbandientu.server.Service.MediaSanPhamService;
+
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -24,41 +27,47 @@ public class GioHangServiceImpl implements GioHangService {
     private final ChiTietGioHangRepository chiTietGioHangRepository;
     private final TaiKhoanRepository taiKhoanRepository;
     private final SanPhamRepository sanPhamRepository;
+    private final MediaSanPhamService mediaSanPhamService;
 
-    @Override
-    public GioHangEntity getOrCreateCart(String maTaiKhoan) {
-        TaiKhoanEntity taiKhoan = taiKhoanRepository.findById(maTaiKhoan)
-                .orElseThrow(() -> new RuntimeException("Tài khoản không tồn tại"));
-
-        return gioHangRepository.findByTaiKhoan(taiKhoan)
-                .orElseGet(() -> {
-                    GioHangEntity newCart = GioHangEntity.builder()
-                            .taiKhoan(taiKhoan)
-                            .build();
-                    return gioHangRepository.save(newCart);
-                });
+    private String getCurrentUserId() {
+        TaiKhoanEntity tk = (TaiKhoanEntity) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        return tk.getMaTaiKhoan();
     }
 
     @Override
-    public List<ChiTietGioHangEntity> getCartDetails(String maTaiKhoan) {
-        GioHangEntity gioHang = getOrCreateCart(maTaiKhoan);
-        return chiTietGioHangRepository.findByGioHang(gioHang);
+    public GioHangEntity getOrCreateCart() {
+        String maTaiKhoan = getCurrentUserId();
+        TaiKhoanEntity taiKhoan = taiKhoanRepository.findById(maTaiKhoan)
+            .orElseThrow(() -> new RuntimeException("Tài khoản không tồn tại"));
+
+        return gioHangRepository.findByTaiKhoan(taiKhoan)
+            .orElseGet(() -> gioHangRepository.save(GioHangEntity.builder().taiKhoan(taiKhoan).build()));
+    }
+
+    @Override
+    public List<ChiTietGioHangEntity> getCartDetails() {
+        GioHangEntity gioHang = getOrCreateCart();
+        List<ChiTietGioHangEntity> list = chiTietGioHangRepository.findByGioHang(gioHang);
+
+        list.forEach(sp -> {
+            MediaSanPhamEntity mainImage = mediaSanPhamService.getMainImageBySanPhamId(sp.getSanPham().getMaSanPham());
+            if (mainImage != null) {
+                sp.getSanPham().setAnhChinh(mainImage.getDuongDan());
+            }
+        });
+
+        return list;
     }
 
     @Override
     @Transactional
-    public void addProductToCart(String maTaiKhoan, String maSanPham, int soLuong) {
-        GioHangEntity gioHang = getOrCreateCart(maTaiKhoan);
+    public void addProductToCart(String maSanPham, int soLuong) {
+        GioHangEntity gioHang = getOrCreateCart();
         SanPhamEntity sanPham = sanPhamRepository.findById(maSanPham)
-                .orElseThrow(() -> new RuntimeException("Sản phẩm không tồn tại"));
+            .orElseThrow(() -> new RuntimeException("Sản phẩm không tồn tại"));
 
         ChiTietGioHangEntity chiTiet = chiTietGioHangRepository.findByGioHangAndSanPham(gioHang, sanPham)
-                .orElseGet(() -> ChiTietGioHangEntity.builder()
-                        .gioHang(gioHang)
-                        .sanPham(sanPham)
-                        .soLuong(0)
-                        .build()
-                );
+            .orElseGet(() -> ChiTietGioHangEntity.builder().gioHang(gioHang).sanPham(sanPham).soLuong(0).build());
 
         chiTiet.setSoLuong(chiTiet.getSoLuong() + soLuong);
         chiTietGioHangRepository.save(chiTiet);
@@ -66,26 +75,26 @@ public class GioHangServiceImpl implements GioHangService {
 
     @Override
     @Transactional
-    public void removeProductFromCart(String maTaiKhoan, String maSanPham) {
-        GioHangEntity gioHang = getOrCreateCart(maTaiKhoan);
+    public void removeProductFromCart(String maSanPham) {
+        GioHangEntity gioHang = getOrCreateCart();
         SanPhamEntity sanPham = sanPhamRepository.findById(maSanPham)
-                .orElseThrow(() -> new RuntimeException("Sản phẩm không tồn tại"));
+            .orElseThrow(() -> new RuntimeException("Sản phẩm không tồn tại"));
 
         ChiTietGioHangEntity chiTiet = chiTietGioHangRepository.findByGioHangAndSanPham(gioHang, sanPham)
-                .orElseThrow(() -> new RuntimeException("Sản phẩm không có trong giỏ"));
+            .orElseThrow(() -> new RuntimeException("Sản phẩm không có trong giỏ"));
 
         chiTietGioHangRepository.delete(chiTiet);
     }
 
     @Override
     @Transactional
-    public void updateProductQuantity(String maTaiKhoan, String maSanPham, int soLuong) {
-        GioHangEntity gioHang = getOrCreateCart(maTaiKhoan);
+    public void updateProductQuantity(String maSanPham, int soLuong) {
+        GioHangEntity gioHang = getOrCreateCart();
         SanPhamEntity sanPham = sanPhamRepository.findById(maSanPham)
-                .orElseThrow(() -> new RuntimeException("Sản phẩm không tồn tại"));
+            .orElseThrow(() -> new RuntimeException("Sản phẩm không tồn tại"));
 
         ChiTietGioHangEntity chiTiet = chiTietGioHangRepository.findByGioHangAndSanPham(gioHang, sanPham)
-                .orElseThrow(() -> new RuntimeException("Sản phẩm không có trong giỏ"));
+            .orElseThrow(() -> new RuntimeException("Sản phẩm không có trong giỏ"));
 
         if (soLuong <= 0) {
             chiTietGioHangRepository.delete(chiTiet);
@@ -97,9 +106,10 @@ public class GioHangServiceImpl implements GioHangService {
 
     @Override
     @Transactional
-    public void clearCart(String maTaiKhoan) {
-        GioHangEntity gioHang = getOrCreateCart(maTaiKhoan);
+    public void clearCart() {
+        GioHangEntity gioHang = getOrCreateCart();
         List<ChiTietGioHangEntity> chiTietList = chiTietGioHangRepository.findByGioHang(gioHang);
         chiTietGioHangRepository.deleteAll(chiTietList);
     }
+
 }

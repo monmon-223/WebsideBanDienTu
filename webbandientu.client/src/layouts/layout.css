@@ -1,9 +1,11 @@
  *{
 	 text-decoration: none;
+     
  }
  
  .container {
 		    max-width: 1250px; /* Chuẩn của Bootstrap */
+            
 		    
 		}
 

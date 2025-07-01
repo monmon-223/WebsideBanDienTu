@@ -4,7 +4,6 @@ import lombok.Data;
 
 @Data
 public class GioHangRequest {
-    private String maTaiKhoan;
-    private String maSanPham;
+	private String maSanPham;
     private int soLuong;
 }

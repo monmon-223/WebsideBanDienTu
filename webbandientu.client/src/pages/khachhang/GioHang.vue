@@ -1,111 +1,148 @@
 <template>
-    <Layout>
-        <div class="container mt-5">
-    <router-link to="/don-hang/my-orders" class="btn btn-primary w-100 py-2 fw-bold shadow-sm">
-      <i class="fa-solid fa-box-open me-2"></i> Xem đơn hàng của tôi
-    </router-link>
+  <Layout>
+    <div class="container my-5">
+      <div class="row">
+        <!-- Giỏ hàng -->
+        <div class="col-lg-8">
+            <div class="cart-container p-4 bg-white rounded-3 shadow-sm">
+                <div class="cart-header d-flex justify-content-between align-items-center mb-3">
+                    <h3 class="fw-bold">Giỏ hàng của bạn</h3>
+                    <span>{{ cartCount }} sản phẩm</span>
+                </div>
 
-    <div v-if="cart.length === 0" class="empty-cart-container mt-4">
-      <h3>Giỏ hàng trống!</h3>
-      <p>Thêm sản phẩm vào giỏ và quay lại trang này để thanh toán nha bạn &lt;3</p>
+                <div v-if="cart.length === 0" class="empty-cart-container">
+                    <h4>Giỏ hàng trống!</h4>
+                    <p>Hãy thêm sản phẩm để tiếp tục mua sắm nhé ♥</p>
+                </div>
+
+                <div v-else>
+                    <div v-for="item in cart" :key="item.maChiTiet" class="cart-item p-3 mb-3 rounded shadow-sm d-flex align-items-center">
+                    <img
+                        :src="item.sanPham.anhChinh ? `${item.sanPham.anhChinh}` : '/images/no-image.png'"
+                        class="cart-img me-3"
+                        :alt="item.sanPham.tenSanPham"
+                    />
+                    <div class="flex-grow-1">
+                        <h5 class="mb-1">{{ item.sanPham.tenSanPham }}</h5>
+                        <p class="text-muted mb-1">Danh mục: {{ item.sanPham.danhMuc?.tenDanhMuc }}</p>
+                        
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <span class="fw-bold text-primary" :style="{ fontSize: '1.2rem' } ">
+                                
+                                {{ (item.sanPham.giaKhuyenMai || item.sanPham.gia).toLocaleString() }} ₫
+                            </span>
+                            <span
+                                v-if="item.sanPham.giaKhuyenMai"
+                                class="text-muted text-decoration-line-through mx-2" 
+                                :style="{ fontSize: '1.1rem' }"
+                            >
+                                {{ item.sanPham.gia.toLocaleString() }} ₫
+                            </span>
+                        </div>
+
+
+
+                        <div class="d-flex align-items-center gap-2">
+                        <button class="qty-btn" @click="updateQuantity(item.sanPham.maSanPham, item.soLuong - 1)">-</button>
+                        <span class="fw-bold">{{ item.soLuong }}</span>
+                        <button class="qty-btn" @click="updateQuantity(item.sanPham.maSanPham, item.soLuong + 1)">+</button>
+                        <button class="btn ms-3" @click="removeFromCart(item.sanPham.maSanPham)" style="font-size: 14px;">
+                           Xóa
+                        </button>
+                        </div>
+                    </div>
+                    <div class="text-end fw-bold" style="min-width: 80px; font-size: 1.2rem;">
+                        {{ (item.soLuong * (item.sanPham.giaKhuyenMai || item.sanPham.gia)).toLocaleString() }} ₫
+                    </div>
+                    </div>
+                </div>
+
+                <div>
+                    <span class="me-3">{{ cartCount }} sản phẩm</span>
+                    <button v-if="cart.length > 0" class="btn  btn-sm" @click="clearCart">
+                    <i class="fas fa-trash"></i> Xóa tất cả
+                    </button>
+                </div>
+
+
+            </div>
+
+          
+        </div>
+
+        <!-- Tổng kết -->
+        <!-- Tổng kết -->
+<div class="col-lg-4">
+  <div class="bg-white rounded-3 shadow-sm p-4 sticky-top" style="top: 100px;">
+    <h5 class="fw-bold mb-3 text-dark">Tóm tắt đơn hàng</h5>
+
+    <div class="d-flex justify-content-between mb-2">
+      <span class="text-muted">Tạm tính</span>
+      <span class="fw-medium">{{ cartTotal.toLocaleString() }} ₫</span>
+    </div>
+    <div class="d-flex justify-content-between mb-2">
+      <span class="text-muted">Vận chuyển</span>
+      <span class="fw-medium">Miễn phí</span>
+    </div>
+    <div class="d-flex justify-content-between mb-3">
+      <span class="text-muted">Thuế</span>
+      <span class="fw-medium">0 ₫</span>
+    </div>
+    <div class="border-top pt-3 d-flex justify-content-between">
+      <span class="fw-semibold text-dark">Tổng cộng</span>
+      <span class="fw-bold text-primary fs-5">{{ cartTotal.toLocaleString() }} ₫</span>
     </div>
 
-    <div v-else>
-      <h2 class="fw-bold text-center mb-4 mt-4">🛒 Giỏ hàng của bạn ({{ cartCount }} sản phẩm)</h2>
-
-      <div class="row">
-        <div class="col-md-8">
-          <div v-for="item in cart" :key="item.maChiTiet" class="card cart-card mb-3 p-3 shadow-sm">
-            <div class="row align-items-center">
-              <div class="col-md-3">
-                <img
-                  :src="item.sanPham.anhChinh ? `${item.sanPham.anhChinh}` : '/images/no-image.png'"
-                  class="img-fluid rounded"
-                  style="max-height: 100px;"
-                  :alt="item.sanPham.tenSanPham"
-                />
-              </div>
-              <div class="col-md-5">
-                <h5 class="fw-bold">{{ item.sanPham.tenSanPham }}</h5>
-                <p class="text-muted mb-1">{{ item.sanPham.danhMuc?.tenDanhMuc }}</p>
-                <p class="text-success fw-bold mb-1">{{ item.sanPham.soLuong > 0 ? '✔ Còn hàng' : 'Hết hàng' }}</p>
-              </div>
-              <div class="col-md-2 text-center">
-                <button class="btn btn-outline-secondary" @click="updateQuantity(item.sanPham.maSanPham, item.soLuong - 1)">-</button>
-                <span class="mx-2 fw-bold">{{ item.soLuong }}</span>
-                <button class="btn btn-outline-secondary" @click="updateQuantity(item.sanPham.maSanPham, item.soLuong + 1)">+</button>
-              </div>
-              <div class="col-md-2 text-end">
-                <p v-if="item.sanPham.giaKhuyenMai" class="price-discount">{{ item.sanPham.giaKhuyenMai.toLocaleString() }} ₫</p>
-                <p class="price-original" :class="{ 'text-decoration-none': !item.sanPham.giaKhuyenMai }">{{ item.sanPham.gia.toLocaleString() }} ₫</p>
-                <button class="btn btn-danger" @click="removeFromCart(item.sanPham.maSanPham)">
-                  <i class="fas fa-trash"></i>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="col-md-4">
-          <div class="cart-total-card shadow-sm">
-            <h5 class="fw-bold mb-3">Thông tin thanh toán</h5>
-            <p class="fw-bold fs-5">
-              Tổng tiền: <span class="text-danger">{{ cartTotal.toLocaleString() }} ₫</span>
-            </p>
-            <button class="btn btn-success w-100 mb-2" @click="checkout">Thanh toán ngay</button>
-            <button class="btn btn-danger w-100" @click="checkout">Thanh toán bằng ví điện tử</button>
-          </div>
-        </div>
+    <div class="mb-3 mt-3">
+      <label class="form-label text-muted">Mã giảm giá</label>
+      <div class="input-group">
+        <input type="text" class="form-control" placeholder="Nhập mã" disabled />
+        <button class="btn btn-dark" type="button" disabled>Áp dụng</button>
       </div>
+    </div>
 
-      <button class="btn btn-outline-danger w-20 mt-2 mb-4" @click="clearCart">
-        <i class="fas fa-trash-alt me-2"></i> Xóa tất cả sản phẩm
-      </button>
+    <button class="btn btn-primary w-100 mb-2 d-flex align-items-center justify-content-center pulse">
+      <i class="fas fa-lock me-2"></i> Tiến hành thanh toán
+    </button>
+
+    <div class="d-flex align-items-center mt-2 small text-muted">
+      <i class="fas fa-shield-alt me-1"></i>
+      Thanh toán bảo mật. Thông tin của bạn được an toàn.
+    </div>
+
+    <div class="mt-4 pt-2 border-top">
+      <h6 class="fw-semibold mb-2 text-muted">Chấp nhận:</h6>
+      <div class="d-flex gap-2">
+        <i class="fab fa-cc-visa fs-3 text-secondary"></i>
+        <i class="fab fa-cc-mastercard fs-3 text-secondary"></i>
+        <i class="fab fa-cc-amex fs-3 text-secondary"></i>
+        <i class="fab fa-cc-paypal fs-3 text-secondary"></i>
+        <i class="fab fa-apple-pay fs-3 text-secondary"></i>
+      </div>
     </div>
   </div>
+</div>
 
-    </Layout>
-
-
-  
+      </div>
+    </div>
+  </Layout>
 </template>
 
 <script setup>
 import { ref, onMounted, computed } from "vue";
 import { api } from "@/services/api";
 import Layout from "../../layouts/Layout.vue";
-
+import Swal from "sweetalert2";
 
 const cart = ref([]);
-const maTaiKhoan = localStorage.getItem("maTaiKhoan") || "default";
-// try {
-//     const res = await api.get("/public/danh-muc");
-//     if (res.status === 200) {
-//       categories.value = res.data;
-//     } else {
-//       console.warn("⚠ Không tìm thấy danh mục:", res.message);
-//       categories.value = [];
-//     }
-//   } catch (err) {
-//     console.error("❌ Lỗi lấy danh mục:", err.data?.message || err.message);
-// }
-
 
 const getCart = async () => {
-    try {
-        // Gọi API để lấy giỏ hàng của người dùng
-    if (!maTaiKhoan) {
-        console.warn("⚠ Không tìm thấy mã tài khoản, giỏ hàng sẽ không được tải.");
-        cart.value = [];
-        return;
-    }
-        const res = await api.get(`/gio-hang/${maTaiKhoan}`);
-    console.log("✅ Giỏ hàng đã được tải:", res.data);
-    
-    // Dữ liệu trả về nằm trong res.data.data
-    cart.value = res.data || [];
+  try {
+    const res = await api.get(`/gio-hang`);
+    cart.value = res || [];
+    console.log("✅ Giỏ hàng đã được tải:", res);
   } catch (error) {
-    console.error("❌ Lỗi lấy giỏ hàng:", error);
+    console.error("❌ Lỗi lấy giỏ hàng:", error.data?.message || error.message);
     cart.value = [];
   }
 };
@@ -117,78 +154,139 @@ const updateQuantity = async (maSanPham, soLuong) => {
   }
   try {
     await api.put(`/gio-hang/update`, {
-      maTaiKhoan,
       maSanPham,
       soLuong
     });
     await getCart();
   } catch (error) {
-    console.error("❌ Lỗi cập nhật số lượng:", error);
+    console.error("❌ Lỗi cập nhật số lượng:", error.data?.message || error.message);
   }
 };
 
 const removeFromCart = async (maSanPham) => {
-  try {
-    await api.delete(`/gio-hang/remove`, {
-      data: { maTaiKhoan, maSanPham }
-    });
-    await getCart();
-  } catch (error) {
-    console.error("❌ Lỗi xóa sản phẩm:", error);
+  const result = await Swal.fire({
+    title: "Bạn chắc chắn muốn xóa sản phẩm này?",
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonText: "Xóa",
+    cancelButtonText: "Không xóa",
+    reverseButtons: true,
+    confirmButtonColor: "#d33",
+      cancelButtonColor: "#e0e0e0",
+    
+  });
+
+  if (result.isConfirmed) {
+    try {
+      await api.delete(`/gio-hang/remove`, {
+        data: { maSanPham }
+      });
+      await getCart();
+      Swal.fire("Đã xóa!", "", "success");
+    } catch (error) {
+      console.error("❌ Lỗi xóa sản phẩm:", error.data?.message || error.message);
+    }
   }
 };
 
+
 const clearCart = async () => {
-  try {
-    await api.delete(`/gio-hang/clear`, {
-      data: { maTaiKhoan }
-    });
-    await getCart();
-  } catch (error) {
-    console.error("❌ Lỗi xóa toàn bộ giỏ:", error);
+  const result = await Swal.fire({
+    title: "Bạn chắc chắn muốn xóa tất cả sản phẩm trong giỏ hàng?",
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonText: "Xóa tất cả",
+    cancelButtonText: "Không xóa",
+    reverseButtons: true,
+    confirmButtonColor: "#d33",
+    cancelButtonColor: "#e0e0e0",
+  });
+
+  if (result.isConfirmed) {
+    try {
+      const promises = cart.value.map((item) =>
+        api.delete(`/gio-hang/remove`, { data: { maSanPham: item.sanPham.maSanPham } })
+      );
+      await Promise.all(promises);
+      await getCart();
+      Swal.fire("Đã xóa tất cả!", "", "success");
+    } catch (error) {
+      console.error("❌ Lỗi xóa tất cả:", error.data?.message || error.message);
+    }
   }
 };
+
 
 const checkout = () => {
   alert("Chức năng thanh toán đang được phát triển");
 };
 
+const cartCount = computed(() => cart.value.reduce((sum, item) => sum + item.soLuong, 0));
+const cartTotal = computed(() => cart.value.reduce((sum, item) => sum + item.soLuong * (item.sanPham.giaKhuyenMai || item.sanPham.gia), 0));
+
 onMounted(() => {
   getCart();
 });
-
-// const cartCount = computed(() => cart.value.reduce((sum, item) => sum + item.soLuong, 0));
-// const cartTotal = computed(() => cart.value.reduce((sum, item) => sum + item.soLuong * (item.sanPham.giaKhuyenMai || item.sanPham.gia), 0));
 </script>
 
+
 <style scoped>
-.cart-card {
-  border-radius: 10px;
-  transition: transform 0.2s ease-in-out;
+
+.cart-item {
+  background: #fff;
+  border: 1px solid #eee;
 }
-.cart-card:hover {
-  transform: scale(1.02);
+
+.cart-img {
+  width: 80px;
+  height: 80px;
+  object-fit: contain;
+  background-color: #f9f9f9;
+  border-radius: 8px;
 }
-.cart-total-card {
-  background-color: #f8f9fa;
-  border-radius: 10px;
-  padding: 20px;
-}
-.price-discount {
+
+.qty-btn {
+  background: #f1f1f1;
+  border: none;
+  padding: 4px 10px;
+  border-radius: 5px;
   font-weight: bold;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.qty-btn:hover {
+  background: #ddd;
+}
+
+.remove-btn {
+  background: none;
+  border: none;
   color: #dc3545;
+  font-weight: 500;
+  cursor: pointer;
 }
-.price-original {
-  color: #6c757d;
-  text-decoration: line-through;
+
+.summary-card {
+  background: #fff;
 }
+
+.summary-card .input-group input {
+  border-right: none;
+}
+
+.summary-card .input-group button {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
 .empty-cart-container {
   text-align: center;
   padding: 40px;
   background: #fff;
   border-radius: 12px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
   margin: 0 auto;
-  width: 60%;
+  max-width: 600px;
 }
 </style>

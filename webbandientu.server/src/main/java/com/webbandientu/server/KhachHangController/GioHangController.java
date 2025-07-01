@@ -17,69 +17,50 @@ public class GioHangController {
 
     private final GioHangService gioHangService;
 
-    /**
-     * ✅ Lấy danh sách chi tiết giỏ hàng của một tài khoản
-     */
-    @GetMapping("/{maTaiKhoan}")
-    public ApiResponse<List<ChiTietGioHangEntity>> getCartDetails(@PathVariable String maTaiKhoan) {
+    @GetMapping
+    public ApiResponse<List<ChiTietGioHangEntity>> getCartDetails() {
         try {
-            List<ChiTietGioHangEntity> chiTietList = gioHangService.getCartDetails(maTaiKhoan);
+            List<ChiTietGioHangEntity> chiTietList = gioHangService.getCartDetails();
             return new ApiResponse<>(HttpStatus.OK.value(), "Lấy giỏ hàng thành công", chiTietList);
         } catch (Exception e) {
             return new ApiResponse<>(HttpStatus.BAD_REQUEST.value(), e.getMessage(), null);
         }
     }
 
-    /**
-     * ✅ Thêm sản phẩm vào giỏ hàng
-     * Body: { "maTaiKhoan": "...", "maSanPham": "...", "soLuong": 1 }
-     */
     @PostMapping("/add")
     public ApiResponse<Void> addProductToCart(@RequestBody GioHangRequest request) {
         try {
-            gioHangService.addProductToCart(request.getMaTaiKhoan(), request.getMaSanPham(), request.getSoLuong());
+            gioHangService.addProductToCart(request.getMaSanPham(), request.getSoLuong());
             return new ApiResponse<>(HttpStatus.OK.value(), "Đã thêm sản phẩm vào giỏ hàng", null);
         } catch (Exception e) {
             return new ApiResponse<>(HttpStatus.BAD_REQUEST.value(), e.getMessage(), null);
         }
     }
 
-    /**
-     * ✅ Cập nhật số lượng sản phẩm trong giỏ hàng
-     * Body: { "maTaiKhoan": "...", "maSanPham": "...", "soLuong": 2 }
-     */
     @PutMapping("/update")
     public ApiResponse<Void> updateProductQuantity(@RequestBody GioHangRequest request) {
         try {
-            gioHangService.updateProductQuantity(request.getMaTaiKhoan(), request.getMaSanPham(), request.getSoLuong());
+            gioHangService.updateProductQuantity(request.getMaSanPham(), request.getSoLuong());
             return new ApiResponse<>(HttpStatus.OK.value(), "Cập nhật số lượng thành công", null);
         } catch (Exception e) {
             return new ApiResponse<>(HttpStatus.BAD_REQUEST.value(), e.getMessage(), null);
         }
     }
 
-    /**
-     * ✅ Xóa sản phẩm khỏi giỏ hàng
-     * Body: { "maTaiKhoan": "...", "maSanPham": "..." }
-     */
     @DeleteMapping("/remove")
     public ApiResponse<Void> removeProductFromCart(@RequestBody GioHangRequest request) {
         try {
-            gioHangService.removeProductFromCart(request.getMaTaiKhoan(), request.getMaSanPham());
+            gioHangService.removeProductFromCart(request.getMaSanPham());
             return new ApiResponse<>(HttpStatus.OK.value(), "Đã xoá sản phẩm khỏi giỏ hàng", null);
         } catch (Exception e) {
             return new ApiResponse<>(HttpStatus.BAD_REQUEST.value(), e.getMessage(), null);
         }
     }
 
-    /**
-     * ✅ Xóa toàn bộ giỏ hàng
-     * Body: { "maTaiKhoan": "..." }
-     */
     @DeleteMapping("/clear")
-    public ApiResponse<Void> clearCart(@RequestBody GioHangRequest request) {
+    public ApiResponse<Void> clearCart() {
         try {
-            gioHangService.clearCart(request.getMaTaiKhoan());
+            gioHangService.clearCart();
             return new ApiResponse<>(HttpStatus.OK.value(), "Đã xoá toàn bộ giỏ hàng", null);
         } catch (Exception e) {
             return new ApiResponse<>(HttpStatus.BAD_REQUEST.value(), e.getMessage(), null);

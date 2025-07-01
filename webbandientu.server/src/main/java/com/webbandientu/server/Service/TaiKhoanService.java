@@ -14,11 +14,10 @@ public interface TaiKhoanService {
     TaiKhoanEntity save(TaiKhoanEntity taiKhoan);
 
     void delete(String id);
-    
-    Optional<TaiKhoanEntity> getByEmail(String email);
-    
-    void saveThongTin(ThongTinNguoiDungEntity thongTin);
-    
-    Optional<ThongTinNguoiDungEntity> getThongTinByTaiKhoanId(String string);
 
+    Optional<TaiKhoanEntity> getByEmail(String email);
+
+    void saveThongTin(ThongTinNguoiDungEntity thongTin);
+
+    Optional<ThongTinNguoiDungEntity> getThongTinByTaiKhoanId(String string);
 }

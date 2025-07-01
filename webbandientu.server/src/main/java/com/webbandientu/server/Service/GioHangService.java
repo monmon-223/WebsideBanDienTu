@@ -6,15 +6,15 @@ import com.webbandientu.server.Entity.GioHangEntity;
 import java.util.List;
 
 public interface GioHangService {
-    GioHangEntity getOrCreateCart(String maTaiKhoan);
+    GioHangEntity getOrCreateCart();
 
-    List<ChiTietGioHangEntity> getCartDetails(String maTaiKhoan);
+    List<ChiTietGioHangEntity> getCartDetails();
 
-    void addProductToCart(String maTaiKhoan, String maSanPham, int soLuong);
+    void addProductToCart(String maSanPham, int soLuong);
 
-    void removeProductFromCart(String maTaiKhoan, String maSanPham);
+    void removeProductFromCart(String maSanPham);
 
-    void updateProductQuantity(String maTaiKhoan, String maSanPham, int soLuong);
+    void updateProductQuantity(String maSanPham, int soLuong);
 
-    void clearCart(String maTaiKhoan);
+    void clearCart();
 }

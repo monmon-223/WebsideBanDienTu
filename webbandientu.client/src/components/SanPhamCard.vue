@@ -40,22 +40,21 @@
           Không phí chuyển đổi khi trả góp 0% qua thẻ tín dụng kỳ hạn 3–6 tháng
         </div>
         <div class="d-flex justify-content-between align-items-center mt-auto">
-            <span class="text-secondary small">
-                <i class="fa-solid fa-star text-warning"></i>
-                {{ product.danhGia || 0 }} / 5
-            </span>
+          <button
+            class="btn btn-outline-primary add-to-cart-btn"
+            @click.stop.prevent="handleAddToCart"
+          >
+            <i class="fas fa-cart-plus me-1"></i>
+          </button>
 
-            <span class="text-secondary small heart-container d-flex align-items-center gap-1">
-                Yêu thích
-                <i
-                    :class="['heart-icon', isHover ? 'fa-solid' : 'fa-regular', 'fa-heart']"
-                    @mouseenter="isHover = true"
-                    @mouseleave="isHover = false"
-                ></i>
-            </span>
-
-
-          
+          <span class="text-secondary small heart-container d-flex align-items-center gap-1">
+            Yêu thích
+            <i
+              :class="['heart-icon', isHover ? 'fa-solid' : 'fa-regular', 'fa-heart']"
+              @mouseenter="isHover = true"
+              @mouseleave="isHover = false"
+            ></i>
+          </span>
         </div>
       </div>
     </div>
@@ -63,9 +62,14 @@
 </template>
 
 <script setup>
-import {ref } from "vue";
+import { ref } from "vue";
+import { api } from "@/services/api";
+import { useToast } from "vue-toastification";
+import AddedToCartToast from "./AddedToCartToast.vue";
+import { useRouter } from "vue-router";
+const router = useRouter();
 
-
+const toast = useToast();
 const isHover = ref(false);
 
 const props = defineProps({
@@ -77,6 +81,25 @@ const props = defineProps({
 
 const formatPrice = (price) => {
   return new Intl.NumberFormat("vi-VN").format(price);
+};
+
+const handleAddToCart = async () => {
+  try {
+    await api.post("/gio-hang/add", {
+      maSanPham: props.product.maSanPham,
+      soLuong: 1,
+    });
+    toast.success({
+      component: AddedToCartToast,
+      props: {
+        router: router, // 👈 truyền router vào
+      },
+    });
+
+
+  } catch (error) {
+    toast.error("Thêm giỏ hàng thất bại!");
+  }
 };
 </script>
 
@@ -120,48 +143,32 @@ const formatPrice = (price) => {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-
-
 .heart-container {
   font-size: 0.9rem;
 }
-
 .heart-icon {
   transition: transform 0.3s ease, color 0.3s ease;
-  color: #6c757d; /* Xám mặc định */
+  color: #6c757d;
   font-size: 1.2rem;
 }
-
 .product-card:hover .heart-icon {
   animation: heartbeatColor 2s infinite;
 }
-
 @keyframes heartbeatColor {
-  0% {
-    transform: scale(1);
-    color: #ffffff00; 
-  }
-  20% {
-    transform: scale(1.3);
-    color: #ff0000; /* Đỏ */
-  }
-  40% {
+  0%, 40%, 80%, 100% {
     transform: scale(1);
     color: #ffffff00;
   }
-  60% {
+  20%, 60% {
     transform: scale(1.3);
     color: #ff0000;
   }
-  80% {
-    transform: scale(1);
-    color: #ffffff00;
-  }
-  100% {
-    transform: scale(1);
-    color: #ffffff00;
-  }
 }
-
-
+.add-to-cart-btn {
+  transition: all 0.2s ease;
+}
+.add-to-cart-btn:hover {
+  background-color: #007bff;
+  color: white;
+}
 </style>
