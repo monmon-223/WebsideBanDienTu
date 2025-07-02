@@ -21,11 +21,14 @@ public class DanhMucSanPhamEntity {
     private String tenDanhMuc;
 
     @Column(length = 255)
+    private String icon;
+    
+    @Column(length = 255)
     private String moTa;
-
+    
     @Column(nullable = false)
     private LocalDateTime ngayTao;
-
+    
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "nguoiTao")
     private TaiKhoanEntity nguoiTao;

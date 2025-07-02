@@ -36,11 +36,11 @@ public class SecurityConfig {
             .and()
 
             // ✅ Cấu hình quyền truy cập các đường dẫn
-            .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/auth/**").permitAll() // Không cần login với auth API
-                .requestMatchers("/api/admin/**").hasRole("QuanTri") // Cần role ADMIN
-                .anyRequest().authenticated() // Tất cả route khác đều yêu cầu đăng nhập
-            )
+//            .authorizeHttpRequests(auth -> auth
+//                .requestMatchers("/api/auth/**").permitAll() // Không cần login với auth API
+//                .requestMatchers("/api/admin/**").hasRole("QuanTri") // Cần role ADMIN
+//                .anyRequest().authenticated() // Tất cả route khác đều yêu cầu đăng nhập
+//            )
 
             // ✅ Thêm filter để kiểm tra JWT trước khi xử lý Username/Password
             .addFilterBefore(

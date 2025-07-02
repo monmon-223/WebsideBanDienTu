@@ -19,6 +19,7 @@ public class MediaSanPhamEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "maSanPham", nullable = false)
+    @ToString.Exclude
     private SanPhamEntity sanPham;
 
     @Column(name = "tenMedia", length = 100, nullable = false)
@@ -32,6 +33,7 @@ public class MediaSanPhamEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "maNhomMedia")
+    @ToString.Exclude
     private NhomMediaSanPhamEntity nhomMedia;
 
     @Column(name = "ngayTao")

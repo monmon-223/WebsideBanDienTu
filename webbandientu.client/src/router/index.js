@@ -9,11 +9,16 @@ import LienHe from '../pages/public/LienHe.vue'
 import DangNhap from '../pages/auth/DangNhap.vue'
 import DangKy from '../pages/auth/DangKy.vue'
 import Auth from '../pages/auth/Auth.vue'
+import SanPham from '../pages/admin/SanPham.vue';
+import DanhMuc from '../pages/admin/DanhMucSanPham.vue'
+import ThuongHieuSanPham from '../pages/admin/ThuongHieuSanPham.vue';
 
-
-
+import ThongTinSanPham from '../pages/admin/ThongTinSanPham.vue';
+import MediaSanPham from '../pages/admin/MediaSanPham.vue';
+import DanhMucThongSo from '../pages/admin/DanhMucThongSo.vue';
+// import KhuyenMai from '../pages/admin/KhuyenMai.vue';
 import BangDieuKhien from '../pages/admin/BangDieuKhien.vue'
-import QuanLySanPham from '../pages/admin/QuanLySanPham.vue'
+import ThongSoSanPham from '../pages/admin/ThongSoSanPham.vue';
 import QuanLyDonHang from '../pages/admin/QuanLyDonHang.vue'
 
 
@@ -33,8 +38,17 @@ const routes = [
   { path: '/auth', component: Auth },
 
   { path: '/admin', component: BangDieuKhien },
-  { path: '/admin/san-pham', component: QuanLySanPham },
+{ path: '/admin/thong-so-san-pham', component: ThongSoSanPham },
   { path: '/admin/don-hang', component: QuanLyDonHang },
+  
+  { path: '/admin/danh-muc', component: DanhMuc },
+  { path: '/admin/thuong-hieu', component: ThuongHieuSanPham },
+  // { path: '/admin/khuyen-mai', component: KhuyenMai },
+   { path: '/admin/san-pham', component: SanPham },
+   { path: '/admin/media-san-pham', component: MediaSanPham },
+{ path: '/admin/danh-muc-thong-so', component: DanhMucThongSo },
+
+  { path: '/admin/thong-tin-san-pham', component: ThongTinSanPham },
 
   { path: '/nhan-vien/xu-ly-don-hang', component: XuLyDonHang },
   { path: '/nhan-vien/ho-tro', component: HoTroKhachHang },

@@ -21,8 +21,6 @@ public class KhuyenMaiEntity {
     @Column(length = 100, nullable = false)
     private String tenKhuyenMai;
 
-    @Column(length = 50, unique = true)
-    private String maGiamGia;
 
     @Column(nullable = false, precision = 5, scale = 2)
     private BigDecimal phanTramGiam;

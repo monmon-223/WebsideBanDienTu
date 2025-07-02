@@ -20,6 +20,7 @@ public class NoiDungChiTietEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "maThongTin", nullable = false)
+    @ToString.Exclude
     private ThongTinSanPhamEntity thongTinSanPham;
 
     @Column(name = "tenPhan", length = 100)
@@ -31,6 +32,10 @@ public class NoiDungChiTietEntity {
     @Column(name = "thuTu")
     private Integer thuTu;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "maMedia")
+    private MediaSanPhamEntity media;
+    
     @Column(name = "ngayTao")
     private LocalDateTime ngayTao;
 

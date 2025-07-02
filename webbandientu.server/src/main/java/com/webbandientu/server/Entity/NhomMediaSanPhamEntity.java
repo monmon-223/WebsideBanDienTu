@@ -1,9 +1,11 @@
 package com.webbandientu.server.Entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @Table(name = "NhomMediaSanPham")
@@ -11,6 +13,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 public class NhomMediaSanPhamEntity {
 
     @Id
@@ -19,6 +22,8 @@ public class NhomMediaSanPhamEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "maSanPham", nullable = false)
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
+    @ToString.Exclude
     private SanPhamEntity sanPham;
 
     @Column(name = "tenNhom", length = 100, nullable = false)
@@ -32,6 +37,7 @@ public class NhomMediaSanPhamEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "nguoiTao")
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
     private TaiKhoanEntity nguoiTao;
 
     @Column(name = "ngayCapNhat")
@@ -39,6 +45,7 @@ public class NhomMediaSanPhamEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "nguoiCapNhat")
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
     private TaiKhoanEntity nguoiCapNhat;
 
     @Column(name = "daXoa")
@@ -49,7 +56,13 @@ public class NhomMediaSanPhamEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "nguoiXoa")
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
     private TaiKhoanEntity nguoiXoa;
+
+    @OneToMany(mappedBy = "nhomMedia", fetch = FetchType.LAZY)
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
+    @ToString.Exclude
+    private List<MediaSanPhamEntity> mediaSanPhams;
 
     @PrePersist
     public void prePersist() {
