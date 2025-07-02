@@ -4,6 +4,9 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDateTime;
+import java.util.List;
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 
 @Entity
@@ -51,7 +54,11 @@ public class ThongTinSanPhamEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "nguoiXoa")
     private TaiKhoanEntity nguoiXoa;
-
+    
+    @OneToMany(mappedBy = "thongTinSanPham", fetch = FetchType.LAZY)
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
+    private List<NoiDungChiTietEntity> noiDungChiTiets;
+    
     @PrePersist
     public void prePersist() {
         if (maThongTin == null || maThongTin.isEmpty()) {

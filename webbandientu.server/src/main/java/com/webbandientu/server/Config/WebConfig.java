@@ -1,5 +1,7 @@
 package com.webbandientu.server.Config;
 
+import org.modelmapper.ModelMapper;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.*;
 
@@ -22,13 +24,23 @@ public class WebConfig implements WebMvcConfigurer {
 
 
     // Cấu hình tài nguyên tĩnh (nếu bạn dùng frontend tích hợp vào Spring Boot)
+//    @Override
+//    public void addResourceHandlers(ResourceHandlerRegistry registry) {
+//        // Dùng cho ảnh hoặc media được lưu trong thư mục ngoài
+//        registry.addResourceHandler("/uploads/spimg/**")
+//            .addResourceLocations("file:C:/Users/My Lenovo/git/WebBanDienTu/webbandientu.client/public/uploads/spimg/");
+//    }
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        // Dùng cho ảnh hoặc media được lưu trong thư mục ngoài
+        // Ánh xạ /uploads/** đến thư mục static/uploads/spimg/ trong resources
         registry.addResourceHandler("/uploads/**")
-            .addResourceLocations("file:uploads/");
+                .addResourceLocations("classpath:/static/uploads/img/");
     }
-
+    
+    @Bean
+    public ModelMapper modelMapper() {
+        return new ModelMapper();
+    }
     // Cấu hình mặc định chuyển về index.html (SPA support cho React/Vue Router)
 //    @Override
 //    public void addViewControllers(ViewControllerRegistry registry) {

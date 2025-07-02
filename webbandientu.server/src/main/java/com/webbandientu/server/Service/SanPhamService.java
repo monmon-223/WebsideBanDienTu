@@ -1,16 +1,19 @@
 package com.webbandientu.server.Service;
 
-import java.util.List;
 
-import com.webbandientu.server.Entity.MediaSanPhamEntity;
+import java.util.List;
+import java.util.Optional;
+
 import com.webbandientu.server.Entity.SanPhamEntity;
 
 public interface SanPhamService {
-	
-	List<SanPhamEntity> getAll();
+    List<SanPhamEntity> getAll();
     List<SanPhamEntity> getByDanhMuc(String maDanhMuc);
     List<SanPhamEntity> getNewest(int limit);
-    
-    
-
+    SanPhamEntity createSanPham(SanPhamEntity sanPham);
+    SanPhamEntity updateSanPham(String maSanPham, SanPhamEntity sanPham);
+    void deleteSanPham(String maSanPham);
+    Optional<SanPhamEntity> getSanPhamById(String maSanPham);
+    List<SanPhamEntity> getAllSanPhams();
+    void activateSanPham(String maSanPham);
 }
