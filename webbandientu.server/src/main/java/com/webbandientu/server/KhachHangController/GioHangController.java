@@ -1,14 +1,16 @@
 package com.webbandientu.server.KhachHangController;
 
-import com.webbandientu.server.Entity.ChiTietGioHangEntity;
+import com.webbandientu.server.DTO.ChiTietGioHangDTO;
 import com.webbandientu.server.Request.ApiResponse;
 import com.webbandientu.server.Request.GioHangRequest;
 import com.webbandientu.server.Service.GioHangService;
+import com.webbandientu.server.Entity.ChiTietGioHangEntity;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/gio-hang")
@@ -18,10 +20,25 @@ public class GioHangController {
     private final GioHangService gioHangService;
 
     @GetMapping
-    public ApiResponse<List<ChiTietGioHangEntity>> getCartDetails() {
+    public ApiResponse<List<ChiTietGioHangDTO>> getCartDetails() {
         try {
             List<ChiTietGioHangEntity> chiTietList = gioHangService.getCartDetails();
-            return new ApiResponse<>(HttpStatus.OK.value(), "Lấy giỏ hàng thành công", chiTietList);
+
+            // Convert sang DTO
+            List<ChiTietGioHangDTO> dtoList = chiTietList.stream().map(item -> {
+                ChiTietGioHangDTO dto = new ChiTietGioHangDTO();
+                dto.setMaChiTiet(item.getMaChiTiet());
+                dto.setTenDanhMuc(item.getSanPham().getDanhMuc() != null ? item.getSanPham().getDanhMuc().getTenDanhMuc() : null);
+                dto.setMaSanPham(item.getSanPham().getMaSanPham());
+                dto.setTenSanPham(item.getSanPham().getTenSanPham());
+                dto.setSoLuong(item.getSoLuong());
+                dto.setGia(item.getSanPham().getGia());
+                dto.setGiaKhuyenMai(item.getSanPham().getGiaKhuyenMai());
+                dto.setAnhChinh(item.getSanPham().getAnhChinh());
+                return dto;
+            }).collect(Collectors.toList());
+
+            return new ApiResponse<>(HttpStatus.OK.value(), "Lấy giỏ hàng thành công", dtoList);
         } catch (Exception e) {
             return new ApiResponse<>(HttpStatus.BAD_REQUEST.value(), e.getMessage(), null);
         }
@@ -66,7 +83,7 @@ public class GioHangController {
             return new ApiResponse<>(HttpStatus.BAD_REQUEST.value(), e.getMessage(), null);
         }
     }
-    
+
     @GetMapping("/count")
     public ApiResponse<Integer> getCartCount() {
         try {
@@ -76,5 +93,4 @@ public class GioHangController {
             return new ApiResponse<>(HttpStatus.BAD_REQUEST.value(), e.getMessage(), 0);
         }
     }
-
 }

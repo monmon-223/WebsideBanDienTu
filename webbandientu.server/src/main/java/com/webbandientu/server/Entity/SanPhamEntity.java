@@ -32,8 +32,6 @@ public class SanPhamEntity {
     @Column(nullable = false)
     private int soLuong;
     
-    @Column(nullable = true, precision = 12, scale = 2)
-    private BigDecimal giaKhuyenMai;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "maThuongHieu")

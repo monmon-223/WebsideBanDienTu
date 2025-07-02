@@ -23,8 +23,7 @@ public class DanhMucSanPhamEntity {
     @Column(length = 255, nullable = false)
     private String icon;
 
-    @Column(length = 255)
-    private String icon;
+
     
     @Column(length = 255)
     private String moTa;

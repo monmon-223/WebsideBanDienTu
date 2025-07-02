@@ -36,6 +36,7 @@ public class NoiDungChiTietEntity {
     @JoinColumn(name = "maMedia")
     private MediaSanPhamEntity media;
     
+    
     @Column(name = "ngayTao")
     private LocalDateTime ngayTao;
 

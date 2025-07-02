@@ -3,13 +3,22 @@ package com.webbandientu.server.Service.Impl;
 import com.webbandientu.server.Entity.ChiTietDonHangEntity;
 import com.webbandientu.server.Entity.DonHangEntity;
 import com.webbandientu.server.Entity.SanPhamEntity;
+import com.webbandientu.server.Entity.TaiKhoanEntity;
 import com.webbandientu.server.DTO.ChiTietDonHangRequestDTO;
 import com.webbandientu.server.DTO.ChiTietDonHangResponseDTO;
 import com.webbandientu.server.Repository.ChiTietDonHangRepository;
+import com.webbandientu.server.Repository.ChiTietGioHangRepository;
 import com.webbandientu.server.Repository.DonHangRepository;
+import com.webbandientu.server.Repository.GioHangRepository;
 import com.webbandientu.server.Repository.SanPhamRepository;
+import com.webbandientu.server.Repository.TaiKhoanRepository;
 import com.webbandientu.server.Service.ChiTietDonHangService;
+import com.webbandientu.server.Service.MediaSanPhamService;
+
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -17,7 +26,19 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
+@RequiredArgsConstructor
 public class ChiTietDonHangServiceImpl implements ChiTietDonHangService {
+	
+	
+    private final TaiKhoanRepository taiKhoanRepository;
+
+
+
+    private String getCurrentUserId() {
+        TaiKhoanEntity tk = (TaiKhoanEntity) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        return tk.getMaTaiKhoan();
+    }
+    
 
     @Autowired
     private ChiTietDonHangRepository chiTietDonHangRepository;

@@ -14,5 +14,4 @@ package com.webbandientu.server.DTO;
       private LocalDateTime ngayCapNhat;
       private boolean daXoa;
       private LocalDateTime ngayXoa;
-
   }
