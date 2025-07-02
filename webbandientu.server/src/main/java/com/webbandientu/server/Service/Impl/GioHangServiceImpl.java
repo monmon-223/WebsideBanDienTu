@@ -112,4 +112,12 @@ public class GioHangServiceImpl implements GioHangService {
         chiTietGioHangRepository.deleteAll(chiTietList);
     }
 
+    
+    @Override
+    public int getCartCount() {
+        GioHangEntity gioHang = getOrCreateCart();
+        List<ChiTietGioHangEntity> list = chiTietGioHangRepository.findByGioHang(gioHang);
+        return list.size();
+    }
+
 }

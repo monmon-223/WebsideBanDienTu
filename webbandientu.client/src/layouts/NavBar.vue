@@ -1,5 +1,5 @@
 <template>
-  <header class="shop-navbar">
+   <header class="shop-navbar">
     
     <!-- Top bar desktop -->
     <div class="top-bar d-none d-md-block">
@@ -16,10 +16,9 @@
     </div>
 
     <!-- Main nav -->
-    <nav class="navbar navbar-expand-lg">
+    <nav :class="['navbar navbar-expand-lg', { sticky: isSticky }]">
       <div class="container d-flex justify-content-between sanphamnav p-2">
         <RouterLink to="/" class="navbar-brand">
-          <!-- <img src="/images/logo.svg" alt="Divine Shop"> -->
           <span class="fw-bold">Tech Store</span>
         </RouterLink>
 
@@ -30,7 +29,6 @@
 
         <div class="user-options d-flex align-items-center">
           <div v-if="user" class="dropdown">
-          
             <button
               type="button"
               id="userMenu"
@@ -38,65 +36,45 @@
               aria-expanded="false"
               style="background: none; border: none; padding-right: 50px; display: flex; align-items: center;"
             >
-              <div
-                style="
-                  width: 35px;
-                  height: 35px;
-                  display: flex;
-                  align-items: center;
-                  justify-content: center;
-                  border-radius: 50%;
-                  border: 2px solid #ccc; /* hoặc border màu bạn muốn */
-                "
-              >
+              <div style="width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 2px solid #ccc;">
                 <i class="fa-solid fa-user-large" style="font-size: 15px;"></i>
               </div>
               <span class="fw-bold ms-2">{{ user.username }}</span>
             </button>
 
             <ul class="dropdown-menu dropdown-menu-end text-dark sanphamnav">
-                <li>
-                    <RouterLink class="dropdown-item text-dark" to="/tai-khoan">
-                    <i class="fas fa-user-cog text-dark"></i> <span>Quản lý tài khoản</span>
-                    </RouterLink>
-                </li>
-                <li>
-                    <RouterLink class="dropdown-item text-dark" to="/don-hang/my-orders">
-                    <i class="fas fa-history text-dark"></i> <span>Lịch sử đơn hàng</span>
-                    </RouterLink>
-                </li>
-                <li v-if="user.role === 'QuanTri' || user.role === 'NhanVien'">
-                    <RouterLink class="dropdown-item text-dark" to="/admin">
-                    <i class="fas fa-user-shield text-dark"></i> <span>Trang quản trị</span>
-                    </RouterLink>
-                </li>
-                <li><hr class="dropdown-divider" /></li>
-                <li>
-                    <a @click="logout" class="dropdown-item text-danger cursor-pointer" style="cursor: pointer;">
-                        <i class="fas fa-sign-out-alt text-danger"></i>
-                        <span class="text-danger">Đăng xuất</span>
-                    </a>
-                </li>
-
+              <li>
+                <RouterLink class="dropdown-item text-dark" to="/tai-khoan">
+                  <i class="fas fa-user-cog text-dark"></i> <span>Quản lý tài khoản</span>
+                </RouterLink>
+              </li>
+              <li>
+                <RouterLink class="dropdown-item text-dark" to="/don-hang/my-orders">
+                  <i class="fas fa-history text-dark"></i> <span>Lịch sử đơn hàng</span>
+                </RouterLink>
+              </li>
+              <li v-if="user.role === 'QuanTri' || user.role === 'NhanVien'">
+                <RouterLink class="dropdown-item text-dark" to="/admin">
+                  <i class="fas fa-user-shield text-dark"></i> <span>Trang quản trị</span>
+                </RouterLink>
+              </li>
+              <li><hr class="dropdown-divider" /></li>
+              <li>
+                <a @click="logout" class="dropdown-item text-danger" style="cursor: pointer;">
+                  <i class="fas fa-sign-out-alt text-danger"></i> <span class="text-danger">Đăng xuất</span>
+                </a>
+              </li>
             </ul>
-
           </div>
-          
-          
 
           <div v-else class="d-flex align-items-center mx-2">
             <button type="button" class="btn btn-light d-flex align-items-center">
               <i class="fa-solid fa-user-large"></i>
             </button>
             <RouterLink :to="{ path: '/auth', query: { tab: 'login' } }">Đăng nhập</RouterLink>
-
             <span class="mx-1">/</span>
-            
             <RouterLink :to="{ path: '/auth', query: { tab: 'register' } }">Đăng ký</RouterLink>
-            
           </div>
-
-
 
           <RouterLink to="/gio-hang" class="cart-btn text-decoration-none">
             <i class="fas fa-shopping-cart"></i>
@@ -118,13 +96,11 @@
       <a href="#"><i class="fas fa-credit-card"></i> Hình thức thanh toán</a>
     </div>
 
-    
-
     <!-- Danh mục -->
     <div class="d-flex category-section">
       <div class="container d-flex align-items-center justify-content-between w-100">
         <div class="dropdown">
-          <button class="category-btn" type="button" id="dropdownMenuButton">
+          <button class="category-btn" type="button">
             <i class="fas fa-bars"></i>
             <span>Danh mục sản phẩm</span>
           </button>
@@ -135,117 +111,73 @@
                 <span>{{ category.tenDanhMuc }}</span>
               </RouterLink>
             </li>
-
           </ul>
         </div>
 
         <div class="category-links d-flex">
-          <a href="https://divineshop.vn/tin-tuc" target="_blank">
-            <img src="https://cdn.divineshop.vn/image/catalog/Anh/Icon svg/Nap-thesvg-30724.svg" alt="">
-            <span>Thủ thuật & Tin Tức</span>
-          </a>
-          <a href="https://help.divineshop.vn/huong-dan-mua-hang/huong-dan-tao-tai-khoan" target="_blank">
-            <img src="https://cdn.divineshop.vn/image/catalog/Anh/Icon svg/Gioi-thieu-ban-be-87652.svg" alt="">
-            <span>Hướng dẫn mua hàng</span>
-          </a>
-          <a href="https://docs.google.com/forms/u/1/d/e/1FAIpQLSdsN84o3rQhofXqLY9MxTkyeWGq7-7PRDldNu5w59LGCgnndg/viewform" target="_blank">
-            <img src="https://cdn.divineshop.vn/image/catalog/Anh/Icon svg/Lien-he-hop-tac-33199.svg" alt="">
-            <span>Liên hệ hợp tác</span>
-          </a>
-          <a href="https://t.me/divineshopsale" target="_blank">
-            <img src="https://cdn.divineshop.vn/image/catalog/Anh/14.03.2022/sale-80749.svg" alt="">
-            <span>GA - Sale Divine</span>
-          </a>
+          <a href="#"><span>Thủ thuật & Tin Tức</span></a>
+          <a href="#"><span>Hướng dẫn mua hàng</span></a>
+          <a href="#"><span>Liên hệ hợp tác</span></a>
+          <a href="#"><span>GA - Sale Divine</span></a>
         </div>
       </div>
     </div>
 
-    <!-- Chỉ hiển thị trên mobile -->
+    <!-- Mobile header -->
     <div class="mobile-header d-flex d-md-none flex-column p-2">
       <div class="d-flex justify-content-between align-items-center mb-2">
-        <button class="btn btn-light px-2 py-1">
-          <i class="fas fa-bars"></i> MENU
-        </button>
-        
+        <button class="btn btn-light px-2 py-1"><i class="fas fa-bars"></i> MENU</button>
         <RouterLink to="/auth?tab=login" class="btn btn-light px-2 py-1">Đăng nhập</RouterLink>
       </div>
-
       <div class="d-flex align-items-center">
         <input type="text" class="form-control flex-grow-1 me-2" placeholder="Bạn tìm gì..." />
-        <RouterLink to="/giohang" class="btn btn-light px-2 py-1">
-          <i class="fas fa-shopping-cart"></i>
-        </RouterLink>
+        <RouterLink to="/giohang" class="btn btn-light px-2 py-1"><i class="fas fa-shopping-cart"></i></RouterLink>
       </div>
     </div>
-
   </header>
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from 'vue';
-import { useRouter, useRoute } from 'vue-router';
-import { useAuth } from '@/context/useAuth';
-import { api } from '@/services/api'; // sửa path nếu khác
+import { ref, inject, onMounted, onBeforeUnmount } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
+import { useAuth } from '@/context/useAuth'
+import { api } from '@/services/api'
 
-const cart = ref([]);
-const categories = ref([]);
-const isLoadingCategories = ref(false);
+const isSticky = ref(false)
 
-const router = useRouter();
-const route = useRoute();
-const { user, logout } = useAuth();
-
-// ✅ Tổng số lượng sản phẩm trong giỏ
-const cartCount = computed(() => cart.value.reduce((sum, item) => sum + item.soLuong, 0));
-
-// 🔥 Lấy danh mục từ API
-const loadCategories = async () => {
-  isLoadingCategories.value = true;
-  try {
-    // File api.js mới đã tự động bóc data nên res chính là mảng categories
-    const res = await api.get('/public/danh-muc');
-    categories.value = res || [];
-  } catch (err) {
-    console.error("❌ Lỗi lấy danh mục:", err.data?.message || err.message);
-    categories.value = [];
-  } finally {
-    isLoadingCategories.value = false;
-  }
-};
-
-// ✅ Lấy giỏ hàng (nếu đã login)
-const loadCart = async () => {
-  if (!user || !user.id) return;
-  try {
-    const res = await api.get(`gio-hang/${user.id}`);
-    cart.value = res || [];
-  } catch (err) {
-    console.error("❌ Lỗi lấy giỏ hàng:", err.data?.message || err.message);
-    cart.value = [];
-  }
-};
+const handleScroll = () => {
+  isSticky.value = window.scrollY > 0
+}
 
 onMounted(() => {
-  loadCategories();
-  loadCart();
-});
+  window.addEventListener('scroll', handleScroll)
+})
 
-// ✅ Hàm điều hướng về home
-const goHome = () => {
-  if (route.path === '/') {
-    location.reload();
-  } else {
-    router.push('/');
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', handleScroll)
+})
+
+const categories = ref([])
+const { user, logout } = useAuth()
+const router = useRouter()
+const route = useRoute()
+const cartCount = inject('cartCount')
+const loadCartCount = inject('loadCartCount')
+
+const loadCategories = async () => {
+  try {
+    const res = await api.get('/public/danh-muc')
+    categories.value = res || []
+  } catch (err) {
+    console.error("❌ Lỗi lấy danh mục:", err.data?.message || err.message);
+    categories.value = []
   }
-};
+}
 
-// ✅ Điều hướng sang đăng ký
-const goRegister = () => {
-  router.push({ path: '/auth', query: { tab: 'register' } });
-};
+onMounted(() => {
+  loadCategories()
+})
 </script>
-
-
 
 
 <style scoped>
@@ -274,6 +206,21 @@ const goRegister = () => {
 .bounce-enter-from, .bounce-leave-to {
   transform: scale(0.8);
 }
-  
+nav.sticky {
 
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1000;
+  transition: background 0.3s ease, box-shadow 0.3s ease;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.bounce-enter-active, .bounce-leave-active {
+  transition: transform 0.3s;
+}
+.bounce-enter-from, .bounce-leave-to {
+  transform: scale(0.8);
+}
 </style>

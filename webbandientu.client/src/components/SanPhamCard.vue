@@ -41,11 +41,13 @@
         </div>
         <div class="d-flex justify-content-between align-items-center mt-auto">
           <button
-            class="btn btn-outline-primary add-to-cart-btn"
+            class="btn add-to-cart-btn d-flex align-items-center justify-content-center gap-1 rounded-3"
             @click.stop.prevent="handleAddToCart"
           >
-            <i class="fas fa-cart-plus me-1"></i>
+            <i class="fas fa-cart-plus"></i> <span>Thêm</span>
           </button>
+
+          
 
           <span class="text-secondary small heart-container d-flex align-items-center gap-1">
             Yêu thích
@@ -62,12 +64,14 @@
 </template>
 
 <script setup>
-import { ref } from "vue";
+import { ref,inject  } from "vue";
 import { api } from "@/services/api";
 import { useToast } from "vue-toastification";
 import AddedToCartToast from "./AddedToCartToast.vue";
 import { useRouter } from "vue-router";
 const router = useRouter();
+
+const loadCartCount = inject("loadCartCount");
 
 const toast = useToast();
 const isHover = ref(false);
@@ -89,6 +93,7 @@ const handleAddToCart = async () => {
       maSanPham: props.product.maSanPham,
       soLuong: 1,
     });
+    await loadCartCount(); 
     toast.success({
       component: AddedToCartToast,
       props: {
@@ -171,4 +176,31 @@ const handleAddToCart = async () => {
   background-color: #007bff;
   color: white;
 }
+
+.add-to-cart-btn {
+  background-color: #fff;
+  color: #007bff;
+  border: none;
+  padding: 6px 14px;
+  font-weight: 500;
+  border: 1px solid #007bff;
+
+  font-size: 0.9rem;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.add-to-cart-btn:hover {
+   background-color: #007bff;
+  transform: translateY(-1px);
+}
+
+.add-to-cart-btn i {
+  font-size: 0.95rem;
+}
+
+.add-to-cart-btn span {
+  display: inline;
+}
+
+
 </style>

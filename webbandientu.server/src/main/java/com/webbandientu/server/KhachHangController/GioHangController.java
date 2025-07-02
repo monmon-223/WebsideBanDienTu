@@ -66,4 +66,15 @@ public class GioHangController {
             return new ApiResponse<>(HttpStatus.BAD_REQUEST.value(), e.getMessage(), null);
         }
     }
+    
+    @GetMapping("/count")
+    public ApiResponse<Integer> getCartCount() {
+        try {
+            int count = gioHangService.getCartCount();
+            return new ApiResponse<>(HttpStatus.OK.value(), "Lấy số lượng sản phẩm thành công", count);
+        } catch (Exception e) {
+            return new ApiResponse<>(HttpStatus.BAD_REQUEST.value(), e.getMessage(), 0);
+        }
+    }
+
 }

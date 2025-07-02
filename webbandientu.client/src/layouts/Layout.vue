@@ -7,11 +7,14 @@
     </main>
 
     <!-- <Footer /> -->
+    <Footer />
+
   </div>
 </template>
 
 <script setup>
 import Navbar from './NavBar.vue';
-// import Footer from './Footer.vue';
+import Footer from './Footer.vue';
+
 import './layout.css';
 </script>

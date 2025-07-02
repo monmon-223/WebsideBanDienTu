@@ -17,4 +17,7 @@ public interface GioHangService {
     void updateProductQuantity(String maSanPham, int soLuong);
 
     void clearCart();
+    
+    int getCartCount();
+
 }

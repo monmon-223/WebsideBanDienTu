@@ -129,10 +129,13 @@
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from "vue";
+import { ref, onMounted, computed, inject } from "vue";
 import { api } from "@/services/api";
 import Layout from "../../layouts/Layout.vue";
 import Swal from "sweetalert2";
+
+// 🟢 Inject loadCartCount
+const loadCartCount = inject("loadCartCount");
 
 const cart = ref([]);
 
@@ -158,6 +161,7 @@ const updateQuantity = async (maSanPham, soLuong) => {
       soLuong
     });
     await getCart();
+    await loadCartCount(); // ✅
   } catch (error) {
     console.error("❌ Lỗi cập nhật số lượng:", error.data?.message || error.message);
   }
@@ -172,8 +176,7 @@ const removeFromCart = async (maSanPham) => {
     cancelButtonText: "Không xóa",
     reverseButtons: true,
     confirmButtonColor: "#d33",
-      cancelButtonColor: "#e0e0e0",
-    
+    cancelButtonColor: "#e0e0e0",
   });
 
   if (result.isConfirmed) {
@@ -182,13 +185,13 @@ const removeFromCart = async (maSanPham) => {
         data: { maSanPham }
       });
       await getCart();
+      await loadCartCount(); // ✅
       Swal.fire("Đã xóa!", "", "success");
     } catch (error) {
       console.error("❌ Lỗi xóa sản phẩm:", error.data?.message || error.message);
     }
   }
 };
-
 
 const clearCart = async () => {
   const result = await Swal.fire({
@@ -209,16 +212,12 @@ const clearCart = async () => {
       );
       await Promise.all(promises);
       await getCart();
+      await loadCartCount(); // ✅
       Swal.fire("Đã xóa tất cả!", "", "success");
     } catch (error) {
       console.error("❌ Lỗi xóa tất cả:", error.data?.message || error.message);
     }
   }
-};
-
-
-const checkout = () => {
-  alert("Chức năng thanh toán đang được phát triển");
 };
 
 const cartCount = computed(() => cart.value.reduce((sum, item) => sum + item.soLuong, 0));
@@ -228,6 +227,7 @@ onMounted(() => {
   getCart();
 });
 </script>
+
 
 
 <style scoped>
