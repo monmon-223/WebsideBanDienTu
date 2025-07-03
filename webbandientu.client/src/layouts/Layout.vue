@@ -18,3 +18,12 @@ import Footer from './Footer.vue';
 
 import './layout.css';
 </script>
+
+<style scoped>
+@media (max-width: 767px) {
+  main {
+    padding-top: 70px; /* Hoặc đúng chiều cao của .mobile-nav */
+  }
+}
+
+</style>

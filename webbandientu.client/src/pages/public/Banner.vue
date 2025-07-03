@@ -41,7 +41,7 @@
               <RouterLink :to="`/danh-muc/${cat.maDanhMuc}`">
                 <img
                   :src="cat.hinhAnh || 'https://img.freepik.com/free-psd/smartphone-camera-control-social-media-banner-design-template_47987-25416.jpg'"
-                  class="d-block w-100"
+                  class="d-block w-100 rounded-3 shadow-sm"
                   :alt="cat.tenDanhMuc"
                 />
               </RouterLink>
@@ -73,12 +73,12 @@
           <img
             src="https://cdn.divineshop.vn/image/catalog/VPN-74386.png?hash=1735886525"
             alt="Fake IP VPN"
-            class="img-fluid"
+            class="img-fluid rounded-3"
           />
           <img
             src="https://cdn.divineshop.vn/image/catalog/AI-96758.png?hash=1735886534"
             alt="AI Chatbot"
-            class="img-fluid"
+            class="img-fluid rounded-3"
           />
         </div>
       </div>

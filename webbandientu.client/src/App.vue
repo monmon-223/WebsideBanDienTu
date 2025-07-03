@@ -24,7 +24,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="contain">
+  <div class="bg-gray-50">
     <router-view />
   </div>
 </template>
@@ -32,9 +32,7 @@ onMounted(() => {
 
 
 <style>
-.contain {
-  background: #f1f1f18d;
-}
+
 
 .custom-toast-no-bg {
   background: transparent !important;

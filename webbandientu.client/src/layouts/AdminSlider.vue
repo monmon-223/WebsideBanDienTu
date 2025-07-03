@@ -14,68 +14,77 @@
           <i class="fas fa-user text-primary"></i>
         </div>
         <div v-if="!isCollapsed" class="ms-2">
-          <div class="fw-medium">Quản trị viên</div>
-          <small>Super Admin</small>
+          <div class="fw-medium">{{ user.username || 'Quản trị viên' }}</div>
+          <small>{{ formatRole(user.role) || 'Super Admin' }}</small>
         </div>
       </div>
 
       <!-- Menu -->
       <ul class="nav nav-pills flex-column mb-auto">
         <li>
-          <a href="/admin" class="nav-link text-white">
+          <a :href="`/admin`" :class="['nav-link', isActive('/admin') ? 'bg-white bg-opacity-10 text-white' : 'text-white']">
             <i class="fas fa-tachometer-alt me-2"></i>
             <span v-if="!isCollapsed">Bảng điều khiển</span>
           </a>
         </li>
+
         <li v-if="!isCollapsed" class="text-uppercase small text-white-50 mt-3 mb-1 ps-2">Quản lý sản phẩm</li>
+        
         <li>
-          <a href="/admin/san-pham" class="nav-link text-white">
+          <a :href="`/admin/san-pham`" :class="['nav-link', isActive('/admin/san-pham') ? 'bg-white bg-opacity-10 text-white' : 'text-white']">
             <i class="fas fa-box me-2"></i>
             <span v-if="!isCollapsed">Sản phẩm</span>
           </a>
         </li>
+
         <li>
-          <a href="/admin/danh-muc" class="nav-link text-white">
+          <a :href="`/admin/danh-muc`" :class="['nav-link', isActive('/admin/danh-muc') ? 'bg-white bg-opacity-10 text-white' : 'text-white']">
             <i class="fas fa-list me-2"></i>
             <span v-if="!isCollapsed">Danh mục sản phẩm</span>
           </a>
         </li>
+
         <li>
-          <a href="/admin/thuong-hieu" class="nav-link text-white">
+          <a :href="`/admin/thuong-hieu`" :class="['nav-link', isActive('/admin/thuong-hieu') ? 'bg-white bg-opacity-10 text-white' : 'text-white']">
             <i class="fas fa-tags me-2"></i>
             <span v-if="!isCollapsed">Thương hiệu</span>
           </a>
         </li>
+
         <li>
-          <a href="/admin/thong-tin-san-pham" class="nav-link text-white">
+          <a :href="`/admin/thong-tin-san-pham`" :class="['nav-link', isActive('/admin/thong-tin-san-pham') ? 'bg-white bg-opacity-10text-white' : 'text-white']">
             <i class="fas fa-info-circle me-2"></i>
             <span v-if="!isCollapsed">Thông tin</span>
           </a>
         </li>
+
         <li>
-          <a href="/admin/media-san-pham" class="nav-link text-white">
+          <a :href="`/admin/media-san-pham`" :class="['nav-link', isActive('/admin/media-san-pham') ? 'bg-white bg-opacity-10 text-white' : 'text-white']">
             <i class="fas fa-images me-2"></i>
             <span v-if="!isCollapsed">Media</span>
           </a>
         </li>
 
         <li v-if="!isCollapsed" class="text-uppercase small text-white-50 mt-3 mb-1 ps-2">Thông số kỹ thuật</li>
+
         <li>
-          <a href="/admin/danh-muc-thong-so" class="nav-link text-white">
+          <a :href="`/admin/danh-muc-thong-so`" :class="['nav-link', isActive('/admin/danh-muc-thong-so') ? 'bg-white bg-opacity-10 text-white' : 'text-white']">
             <i class="fas fa-layer-group me-2"></i>
             <span v-if="!isCollapsed">Danh mục thông số</span>
           </a>
         </li>
+
         <li>
-          <a href="/admin/thong-so-san-pham" class="nav-link text-white">
+          <a :href="`/admin/thong-so-san-pham`" :class="['nav-link', isActive('/admin/thong-so-san-pham') ? 'bg-white bg-opacity-10 text-white' : 'text-white']">
             <i class="fas fa-cogs me-2"></i>
             <span v-if="!isCollapsed">Thông số</span>
           </a>
         </li>
 
         <li v-if="!isCollapsed" class="text-uppercase small text-white-50 mt-3 mb-1 ps-2">Đơn hàng</li>
+
         <li>
-          <a href="/admin/don-hang" class="nav-link text-white">
+          <a :href="`/admin/don-hang`" :class="['nav-link', isActive('/admin/don-hang') ? 'bg-white bg-opacity-10 text-white' : 'text-white']">
             <i class="fas fa-shopping-cart me-2"></i>
             <span v-if="!isCollapsed">Đơn hàng</span>
           </a>
@@ -124,11 +133,39 @@
 
 <script setup>
 import { ref } from 'vue'
+import { useRoute } from 'vue-router'
 
 const isCollapsed = ref(false)
-
 const toggleSidebar = () => {
   isCollapsed.value = !isCollapsed.value
+}
+
+// Lấy route hiện tại
+const route = useRoute()
+
+const isActive = (path) => {
+  return route.path === path
+}
+
+// Lấy user từ localStorage
+const userData = localStorage.getItem('user')
+const user = ref({
+  username: '',
+  role: '',
+  maTaiKhoan: ''
+})
+if (userData) {
+  try {
+    user.value = JSON.parse(userData)
+  } catch (e) {
+    console.error('❌ Lỗi parse user localStorage:', e)
+  }
+}
+
+const formatRole = (role) => {
+  if (role === 'QuanTri') return 'Quản trị'
+  if (role === 'NhanVien') return 'Nhân viên'
+  return role
 }
 </script>
 

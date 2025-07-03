@@ -1,140 +1,166 @@
 <template>
-   <header class="shop-navbar">
+  <header class="shop-navbar shadow-sm">
     
-    <!-- Top bar desktop -->
-    <div class="top-bar d-none d-md-block">
-      <div class="container d-flex justify-content-between sanphamnav p-2">
+    <!-- Top bar -->
+    <div class="top-bar bg-light py-1 d-none d-md-block">
+      <div class="container d-flex justify-content-between small text-muted">
+        <a href="#"><i class="fas fa-shield-alt me-1"></i> Bảo vệ máy tính của bạn</a>
         <div>
-          <a href="#"><i class="fas fa-shield-alt"></i> Bảo vệ máy tính của bạn</a>
-        </div>
-        <div>
-          <a href="#" class="mx-2"><i class="fas fa-book"></i> Hướng dẫn mua hàng</a>
-          <a href="#" class="mx-2"><i class="fas fa-gift"></i> Ưu đãi khách hàng</a>
-          <a href="#" class="mx-2"><i class="fas fa-phone"></i> Thông tin liên hệ</a>
+          <a href="#" class="me-3"><i class="fas fa-book"></i> Hướng dẫn mua hàng</a>
+          <a href="#" class="me-3"><i class="fas fa-gift"></i> Ưu đãi khách hàng</a>
+          <a href="#"><i class="fas fa-phone"></i> Thông tin liên hệ</a>
         </div>
       </div>
     </div>
 
     <!-- Main nav -->
-    <nav :class="['navbar navbar-expand-lg', { sticky: isSticky }]">
-      <div class="container d-flex justify-content-between sanphamnav p-2">
-        <RouterLink to="/" class="navbar-brand">
-          <span class="fw-bold">Tech Store</span>
-        </RouterLink>
 
-        <form class="search-bar mx-auto d-flex">
-          <input type="text" class="form-control" placeholder="Tìm kiếm sản phẩm..." required>
-          <button type="submit"><i class="fas fa-search"></i></button>
-        </form>
+    <nav :class="['navbar navbar-expand-lg bg-white py-2 d-none d-md-flex', { sticky: isSticky }]">
+      <div class="container d-flex align-items-center">
+        <!-- Logo -->
+        <RouterLink to="/" class="navbar-brand fw-bold text-primary fs-4">Tech Store</RouterLink>
 
-        <div class="user-options d-flex align-items-center">
-          <div v-if="user" class="dropdown">
-            <button
-              type="button"
-              id="userMenu"
-              data-bs-toggle="dropdown"
-              aria-expanded="false"
-              style="background: none; border: none; padding-right: 50px; display: flex; align-items: center;"
-            >
-              <div style="width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 2px solid #ccc;">
-                <i class="fa-solid fa-user-large" style="font-size: 15px;"></i>
-              </div>
-              <span class="fw-bold ms-2">{{ user.username }}</span>
-            </button>
-
-            <ul class="dropdown-menu dropdown-menu-end text-dark sanphamnav">
-              <li>
-                <RouterLink class="dropdown-item text-dark" to="/tai-khoan">
-                  <i class="fas fa-user-cog text-dark"></i> <span>Quản lý tài khoản</span>
-                </RouterLink>
-              </li>
-              <li>
-                <RouterLink class="dropdown-item text-dark" to="/don-hang/my-orders">
-                  <i class="fas fa-history text-dark"></i> <span>Lịch sử đơn hàng</span>
-                </RouterLink>
-              </li>
-              <li v-if="user.role === 'QuanTri' || user.role === 'NhanVien'">
-                <RouterLink class="dropdown-item text-dark" to="/admin">
-                  <i class="fas fa-user-shield text-dark"></i> <span>Trang quản trị</span>
-                </RouterLink>
-              </li>
-              <li><hr class="dropdown-divider" /></li>
-              <li>
-                <a @click="logout" class="dropdown-item text-danger" style="cursor: pointer;">
-                  <i class="fas fa-sign-out-alt text-danger"></i> <span class="text-danger">Đăng xuất</span>
-                </a>
-              </li>
-            </ul>
-          </div>
-
-          <div v-else class="d-flex align-items-center mx-2">
-            <button type="button" class="btn btn-light d-flex align-items-center">
-              <i class="fa-solid fa-user-large"></i>
-            </button>
-            <RouterLink :to="{ path: '/auth', query: { tab: 'login' } }">Đăng nhập</RouterLink>
-            <span class="mx-1">/</span>
-            <RouterLink :to="{ path: '/auth', query: { tab: 'register' } }">Đăng ký</RouterLink>
-          </div>
-
-          <RouterLink to="/gio-hang" class="cart-btn text-decoration-none">
-            <i class="fas fa-shopping-cart"></i>
-            <span class="fw-bold">Giỏ hàng</span>
-            <transition name="bounce">
-              <div class="cart-badge" v-if="cartCount > 0">{{ cartCount }}</div>
-            </transition>
-          </RouterLink>
-        </div>
-      </div>
-    </nav>
-
-    <!-- Link bar -->
-    <div class="container d-flex justify-content-between shorter-spacing sanphamnav">
-      <a href="#"><i class="fas fa-eye"></i> Sản phẩm bạn vừa xem</a>
-      <a href="#"><i class="fas fa-fire"></i> Sản phẩm mua nhiều</a>
-      <a href="#"><i class="fas fa-percent"></i> Sản phẩm khuyến mại</a>
-      <a href="#"><i class="fas fa-briefcase"></i> Tuyển dụng</a>
-      <a href="#"><i class="fas fa-credit-card"></i> Hình thức thanh toán</a>
-    </div>
-
-    <!-- Danh mục -->
-    <div class="d-flex category-section">
-      <div class="container d-flex align-items-center justify-content-between w-100">
         <div class="dropdown">
-          <button class="category-btn" type="button">
-            <i class="fas fa-bars"></i>
-            <span>Danh mục sản phẩm</span>
+          <button
+            class="btn btn-outline-secondary d-flex align-items-center dropdown-toggle"
+            type="button"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+          >
+            <i class="fas fa-bars me-2"></i>Danh mục sản phẩm
           </button>
           <ul class="dropdown-menu">
             <li v-for="category in categories" :key="category.maDanhMuc">
               <RouterLink class="dropdown-item" :to="`/danh-muc/${category.maDanhMuc}`">
-                <span v-html="category.icon" class="me-2"></span>
-                <span>{{ category.tenDanhMuc }}</span>
+                <span v-html="category.icon" class="me-2"></span>{{ category.tenDanhMuc }}
               </RouterLink>
             </li>
           </ul>
         </div>
 
-        <div class="category-links d-flex">
-          <a href="#"><span>Thủ thuật & Tin Tức</span></a>
-          <a href="#"><span>Hướng dẫn mua hàng</span></a>
-          <a href="#"><span>Liên hệ hợp tác</span></a>
-          <a href="#"><span>GA - Sale Divine</span></a>
+        <!-- Search bar -->
+        <form class="search-bar mx-4 d-flex align-items-center position-relative" style="max-width: 350px; width: 100%;">
+          <input
+            type="text"
+            class="form-control rounded-pill ps-5 py-2"
+            placeholder="Bạn tìm gì..."
+            aria-label="Tìm kiếm"
+          >
+          <i class="fas fa-search position-absolute" style="left: 15px; color: #999;"></i>
+        </form>
+
+        <!-- User & Cart -->
+        <div class="d-flex align-items-center">
+          <!-- User -->
+          <div v-if="user" class="dropdown me-3">
+            <button
+              type="button"
+              id="userMenu"
+              data-bs-toggle="dropdown"
+              aria-expanded="false"
+              class="d-flex align-items-center border-0 bg-transparent p-1"
+              style="cursor: pointer;"
+            >
+              <div
+                class="rounded-circle d-flex justify-content-center align-items-center border"
+                style="width: 40px; height: 40px;"
+              >
+                <i class="fas fa-user"></i>
+              </div>
+              <span class="fw-bold ms-2">{{ user.username }}</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><RouterLink class="dropdown-item" to="/tai-khoan"><i class="fas fa-user-cog me-2"></i>Quản lý tài khoản</RouterLink></li>
+              <li><RouterLink class="dropdown-item" to="/don-hang/my-orders"><i class="fas fa-history me-2"></i>Lịch sử đơn hàng</RouterLink></li>
+              <li v-if="user.role === 'QuanTri' || user.role === 'NhanVien'"><RouterLink class="dropdown-item" to="/admin"><i class="fas fa-user-shield me-2"></i>Trang quản trị</RouterLink></li>
+              <li><hr class="dropdown-divider" /></li>
+              <li><a @click="logout" class="dropdown-item text-danger" style="cursor: pointer;"><i class="fas fa-sign-out-alt me-2"></i>Đăng xuất</a></li>
+            </ul>
+          </div>
+          <div v-else class="d-flex align-items-center me-3">
+            <button
+              type="button"
+              id="userMenu"
+              data-bs-toggle="dropdown"
+              aria-expanded="false"
+              class="d-flex align-items-center border-0 bg-transparent p-1"
+              style="cursor: pointer;"
+              @click="router.push({ path: '/auth', query: { tab: 'login' } })"
+            >
+              <div
+                class="rounded-circle d-flex justify-content-center align-items-center border"
+                style="width: 40px; height: 40px;"
+              >
+                <i class="fas fa-user"></i>
+              </div>
+              
+            </button>
+            <RouterLink :to="{ path: '/auth', query: { tab: 'login' } }" class="me-1">Đăng nhập</RouterLink>
+            <span>/</span>
+            <RouterLink :to="{ path: '/auth', query: { tab: 'register' } }" class="ms-1">Đăng ký</RouterLink>
+          </div>
+
+          <!-- Cart -->
+          <RouterLink to="/gio-hang" class="btn btn-outline-primary position-relative">
+            <i class="fas fa-shopping-cart"></i>
+            <span class="ms-1">Giỏ hàng</span>
+            <span v-if="cartCount > 0" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">{{ cartCount }}</span>
+          </RouterLink>
         </div>
       </div>
+    </nav>
+
+    <!-- Category & Links -->
+    
+  </header>
+
+  <!-- Mobile Nav -->
+  <div class="mobile-nav d-md-none py-2 px-3" style="background-color: #ffd600;">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <!-- Logo hoặc icon -->
+      <RouterLink to="/" class="d-flex align-items-center text-dark fw-bold">
+        
+        <span>Tech Store</span>
+      </RouterLink>
+
+      <div v-if="user" class="d-flex align-items-center">
+        <span class="fw-medium medium text-dark me-2">{{ user.username }}</span>
+        <div
+          class="btn btn-sm btn-outline-dark rounded-circle d-flex align-items-center justify-content-center"
+          style="width: 32px; height: 32px;"
+        >
+          <i class="fas fa-user"></i>
+        </div>
+        
+      </div>
+      <button
+        v-else
+        @click="router.push({ path: '/auth', query: { tab: 'login' } })"
+        class="btn btn-sm btn-outline-dark rounded-circle d-flex align-items-center justify-content-center"
+        style="width: 32px; height: 32px;"
+      >
+        <i class="fas fa-user"></i>
+      </button>
+
+      
     </div>
 
-    <!-- Mobile header -->
-    <div class="mobile-header d-flex d-md-none flex-column p-2">
-      <div class="d-flex justify-content-between align-items-center mb-2">
-        <button class="btn btn-light px-2 py-1"><i class="fas fa-bars"></i> MENU</button>
-        <RouterLink to="/auth?tab=login" class="btn btn-light px-2 py-1">Đăng nhập</RouterLink>
-      </div>
-      <div class="d-flex align-items-center">
-        <input type="text" class="form-control flex-grow-1 me-2" placeholder="Bạn tìm gì..." />
-        <RouterLink to="/giohang" class="btn btn-light px-2 py-1"><i class="fas fa-shopping-cart"></i></RouterLink>
-      </div>
+    <!-- Search bar -->
+    <div class="d-flex align-items-center bg-white rounded-pill px-2 py-1 shadow-sm">
+      <i class="fas fa-search text-muted me-2"></i>
+      <input
+        type="text"
+        class="form-control border-0 p-0"
+        placeholder="Bạn tìm gì..."
+        style="font-size: 14px;"
+      />
+      <!-- Giỏ hàng -->
+      <RouterLink to="/gio-hang" class="position-relative ms-2 text-dark">
+        <i class="fas fa-shopping-cart fs-5"></i>
+        <span v-if="cartCount > 0" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">{{ cartCount }}</span>
+      </RouterLink>
     </div>
-  </header>
+  </div>
 </template>
 
 <script setup>
@@ -179,48 +205,137 @@ onMounted(() => {
 })
 </script>
 
-
 <style scoped>
-
-.containere {
-		    max-width: 1250px; 
-        margin: 0 auto;
-		    
-		}
-
-@keyframes pop {
-  0% {
-    transform: scale(0.8);
-  }
-  50% {
-    transform: scale(1.2);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-
-.bounce-enter-active, .bounce-leave-active {
-  transition: transform 0.3s;
-}
-.bounce-enter-from, .bounce-leave-to {
-  transform: scale(0.8);
-}
 nav.sticky {
-
   position: fixed;
   top: 0;
   left: 0;
   width: 100%;
   z-index: 1000;
-  transition: background 0.3s ease, box-shadow 0.3s ease;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  background: #ffffff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
 }
 
-.bounce-enter-active, .bounce-leave-active {
-  transition: transform 0.3s;
+
+.mobile-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1000;
+  background: #ffffff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
 }
-.bounce-enter-from, .bounce-leave-to {
-  transform: scale(0.8);
+/* Placeholder thanh tìm kiếm */
+.search-bar input::placeholder {
+  color: #6c757d;
+  font-size: 14px;
 }
+
+/* Input tìm kiếm */
+.search-bar input.form-control {
+  background-color: #fff;
+  border: none;
+  border-radius: 50px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  transition: all 0.3s ease;
+}
+
+.search-bar input.form-control:focus {
+  outline: none;
+  box-shadow: 0 0 8px rgba(0,0,0,0.2);
+}
+
+/* Icon search */
+.search-bar i.fas.fa-search {
+  pointer-events: none;
+  transition: color 0.3s;
+}
+
+/* Hover link dropdown */
+.dropdown-item:hover {
+  background-color: #f8f9fa;
+  color: #0d6efd;
+}
+
+/* Nút giỏ hàng hover */
+.btn-outline-primary:hover,
+.btn-outline-primary:focus {
+  background-color: #0d6efd;
+  color: #fff;
+  border-color: #0d6efd;
+}
+
+/* Danh mục sản phẩm dropdown */
+.dropdown-toggle::after {
+  margin-left: 0.5rem;
+}
+
+.dropdown-menu {
+  border-radius: 8px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+}
+
+/* Link dưới thanh danh mục */
+a.text-dark.text-decoration-none.fw-medium {
+  transition: color 0.3s, transform 0.3s;
+}
+
+a.text-dark.text-decoration-none.fw-medium:hover {
+  color: #0d6efd;
+  transform: translateY(-2px);
+}
+
+/* Avatar user */
+button#userMenu div {
+  border: 2px solid #0d6efd;
+  transition: all 0.3s;
+}
+
+button#userMenu:hover div {
+  background-color: #0d6efd;
+  color: #fff;
+}
+
+button#userMenu:hover div i {
+  color: #fff;
+}
+
+/* Responsive search trên mobile (nếu có) */
+@media (max-width: 767px) {
+  .search-bar {
+    flex-direction: column;
+  }
+  .search-bar input {
+    margin-bottom: 5px;
+  }
+}
+
+/* Dropdown hover show */
+.dropdown:hover .dropdown-menu {
+  display: block;
+  margin-top: 0;
+}
+a{
+  text-decoration: none !important;
+  transition: color 0.3s, transform 0.3s;
+}
+
+a.text-dark.text-decoration-none.fw-medium:hover {
+  color: #0d6efd;
+  transform: translateY(-2px);
+  text-decoration: none !important;
+}
+
+.mobile-nav input:focus {
+  box-shadow: none;
+  outline: none;
+}
+.mobile-nav .badge {
+  font-size: 10px;
+}
+
+
 </style>

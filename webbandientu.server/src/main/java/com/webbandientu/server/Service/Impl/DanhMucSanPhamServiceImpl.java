@@ -31,8 +31,10 @@ public class DanhMucSanPhamServiceImpl implements DanhMucSanPhamService {
 
     @Override
     public List<DanhMucSanPhamEntity> getAll() {
-        return danhMucSanPhamRepository.findAll();
+        // Gọi method mới thay vì findAll()
+        return danhMucSanPhamRepository.findByDaXoaFalse();
     }
+
 
     @Override
     public Optional<DanhMucSanPhamEntity> getById(String maDanhMuc) {
