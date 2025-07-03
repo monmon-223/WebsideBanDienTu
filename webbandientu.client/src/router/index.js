@@ -20,7 +20,7 @@ import DanhMucThongSo from '../pages/admin/DanhMucThongSo.vue';
 import BangDieuKhien from '../pages/admin/BangDieuKhien.vue'
 import ThongSoSanPham from '../pages/admin/ThongSoSanPham.vue';
 import QuanLyDonHang from '../pages/admin/QuanLyDonHang.vue'
-
+import QuanLyBanner from '../pages/admin/QuanLyBanner.vue';
 
 import XuLyDonHang from '../pages/nhanvien/XuLyDonHang.vue'
 import HoTroKhachHang from '../pages/nhanvien/HoTroKhachHang.vue'
@@ -47,7 +47,7 @@ const routes = [
    { path: '/admin/san-pham', component: SanPham },
    { path: '/admin/media-san-pham', component: MediaSanPham },
 { path: '/admin/danh-muc-thong-so', component: DanhMucThongSo },
-
+{ path: '/admin/banner', component: QuanLyBanner },
   { path: '/admin/thong-tin-san-pham', component: ThongTinSanPham },
 
   { path: '/nhan-vien/xu-ly-don-hang', component: XuLyDonHang },
