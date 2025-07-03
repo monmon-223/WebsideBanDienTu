@@ -9,7 +9,10 @@ import DanhMuc from '../pages/public/DanhMuc.vue'
 // 🟢 Auth
 import Auth from '../pages/auth/Auth.vue'
 
-// 🟢 Admin
+// 🟢 Admin layout
+import AdminLayout from '../layouts/LayoutAdmin.vue' // Nếu muốn dùng layout riêng
+
+// 🟢 Admin pages
 import BangDieuKhien from '../pages/admin/BangDieuKhien.vue'
 import SanPham from '../pages/admin/SanPham.vue'
 import DanhMucSanPham from '../pages/admin/DanhMucSanPham.vue'
@@ -40,15 +43,22 @@ const routes = [
   { path: '/auth', component: Auth },
 
   // 🌟 Admin
-  { path: '/admin', component: BangDieuKhien },
-  { path: '/admin/san-pham', component: SanPham },
-  { path: '/admin/danh-muc', component: DanhMucSanPham },
-  { path: '/admin/thuong-hieu', component: ThuongHieuSanPham },
-  { path: '/admin/thong-tin-san-pham', component: ThongTinSanPham },
-  { path: '/admin/media-san-pham', component: MediaSanPham },
-  { path: '/admin/danh-muc-thong-so', component: DanhMucThongSo },
-  { path: '/admin/thong-so-san-pham', component: ThongSoSanPham },
-  { path: '/admin/don-hang', component: QuanLyDonHang },
+  // Nếu KHÔNG dùng layout:
+  {
+    path: '/admin',
+    component: AdminLayout,
+    children: [
+      { path: '', component: BangDieuKhien },
+      { path: 'san-pham', component: SanPham },
+      { path: 'danh-muc', component: DanhMucSanPham },
+      { path: 'thuong-hieu', component: ThuongHieuSanPham },
+      { path: 'thong-tin-san-pham', component: ThongTinSanPham },
+      { path: 'media-san-pham', component: MediaSanPham },
+      { path: 'danh-muc-thong-so', component: DanhMucThongSo },
+      { path: 'thong-so-san-pham', component: ThongSoSanPham },
+      { path: 'don-hang', component: QuanLyDonHang },
+    ]
+  },
 
   // 🌟 Nhân viên
   { path: '/nhan-vien/xu-ly-don-hang', component: XuLyDonHang },
@@ -62,6 +72,8 @@ const routes = [
   // 🌟 Fallback
   { path: '/:pathMatch(.*)*', redirect: '/' },
 ]
+
+
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
