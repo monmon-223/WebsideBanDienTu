@@ -23,7 +23,7 @@ import lombok.RequiredArgsConstructor;
 public class PublicController {
 
     @Autowired
-    private DanhMucSanPhamService danhMucSanPhamService;
+    private DanhMucSanPhamService danhmucSanPhamService;
 
     @Autowired
     private SanPhamService sanPhamService;
@@ -34,7 +34,7 @@ public class PublicController {
     @GetMapping("/danh-muc")
     public ResponseEntity<ApiResponse<List<DanhMucSanPhamDTO>>> layTatCaDanhMuc() {
         try {
-            List<DanhMucSanPhamEntity> list = danhMucSanPhamService.getAll();
+            List<DanhMucSanPhamEntity> list = danhmucSanPhamService.getAllDanhMucs();
             List<DanhMucSanPhamDTO> dtoList = list.stream()
                     .map(this::convertToDTO)
                     .collect(Collectors.toList());

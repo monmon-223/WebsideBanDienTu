@@ -1,4 +1,4 @@
-```vue
+
 <template>
   <div class="product-management">
     <div class="main-card">
@@ -346,7 +346,7 @@
         </div>
       </div>
     </div>
-
+</div>
 </template>
 
 <script>

@@ -46,12 +46,12 @@ public class SecurityConfig {
         .csrf().disable()
         .sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)
         .and()
-        .authorizeHttpRequests(auth -> auth
-            .requestMatchers("/api/auth/**").permitAll()
-            .requestMatchers("/api/public/**").permitAll()
-            .requestMatchers("/api/admin/**").hasRole("QuanTri")
-            .anyRequest().authenticated()
-        )
+//        .authorizeHttpRequests(auth -> auth
+//            .requestMatchers("/api/auth/**").permitAll()
+//            .requestMatchers("/api/public/**").permitAll()
+//            .requestMatchers("/api/admin/**").hasRole("QuanTri")
+//            .anyRequest().authenticated()
+//        )
         .exceptionHandling(exception -> exception
             .authenticationEntryPoint(authenticationEntryPoint)
             .accessDeniedHandler(accessDeniedHandler)

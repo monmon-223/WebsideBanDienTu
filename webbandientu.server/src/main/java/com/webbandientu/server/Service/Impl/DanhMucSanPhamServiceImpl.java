@@ -20,7 +20,7 @@ import java.util.Optional;
 public class DanhMucSanPhamServiceImpl implements DanhMucSanPhamService {
 
     @Autowired
-    private DanhMucSanPhamRepository danhMucRepository;
+    private DanhMucSanPhamRepository danhmucRepository;
 
     @Override
     public DanhMucSanPhamEntity createDanhMuc(DanhMucSanPhamEntity danhMuc) {
@@ -30,12 +30,12 @@ public class DanhMucSanPhamServiceImpl implements DanhMucSanPhamService {
         }
         danhMuc.setNgayTao(LocalDateTime.now());
         danhMuc.setDaXoa(false);
-        return danhMucRepository.save(danhMuc);
+        return danhmucRepository.save(danhMuc);
     }
 
     @Override
     public DanhMucSanPhamEntity updateDanhMuc(String maDanhMuc, DanhMucSanPhamEntity danhMuc) {
-        DanhMucSanPhamEntity existing = danhMucRepository.findById(maDanhMuc)
+        DanhMucSanPhamEntity existing = danhmucRepository.findById(maDanhMuc)
                 .orElseThrow(() -> new RuntimeException("Danh mục không tồn tại"));
         existing.setTenDanhMuc(danhMuc.getTenDanhMuc());
         existing.setMoTa(danhMuc.getMoTa());
@@ -45,12 +45,12 @@ public class DanhMucSanPhamServiceImpl implements DanhMucSanPhamService {
             existing.setNguoiCapNhat(currentUser);
         }
         existing.setNgayCapNhat(LocalDateTime.now());
-        return danhMucRepository.save(existing);
+        return danhmucRepository.save(existing);
     }
 
     @Override
     public void deleteDanhMuc(String maDanhMuc) {
-        DanhMucSanPhamEntity existing = danhMucSanPhamRepository.findById(maDanhMuc)
+        DanhMucSanPhamEntity existing = danhmucRepository.findById(maDanhMuc)
                 .orElseThrow(() -> new RuntimeException("Danh mục không tồn tại"));
         existing.setDaXoa(true);
         existing.setNgayXoa(LocalDateTime.now());
@@ -58,22 +58,22 @@ public class DanhMucSanPhamServiceImpl implements DanhMucSanPhamService {
         if (currentUser != null) {
             existing.setNguoiXoa(currentUser);
         }
-        danhMucSanPhamRepository.save(existing);
+        danhmucRepository.save(existing);
     }
 
     @Override
     public Optional<DanhMucSanPhamEntity> getDanhMucById(String maDanhMuc) {
-        return danhMucSanPhamRepository.findById(maDanhMuc);
+        return danhmucRepository.findById(maDanhMuc);
     }
 
     @Override
     public List<DanhMucSanPhamEntity> getAllDanhMucs() {
-        return danhMucSanPhamRepository.findAll();
+        return danhmucRepository.findAll();
     }
 
     @Override
     public void activateDanhMuc(String maDanhMuc) {
-        DanhMucSanPhamEntity existing = danhMucSanPhamRepository.findById(maDanhMuc)
+        DanhMucSanPhamEntity existing =danhmucRepository.findById(maDanhMuc)
                 .orElseThrow(() -> new RuntimeException("Danh mục không tồn tại"));
         if (existing.isDaXoa()) {
             existing.setDaXoa(false);
@@ -82,7 +82,7 @@ public class DanhMucSanPhamServiceImpl implements DanhMucSanPhamService {
                 existing.setNguoiCapNhat(currentUser);
             }
             existing.setNgayCapNhat(LocalDateTime.now());
-            danhMucSanPhamRepository.save(existing);
+            danhmucRepository.save(existing);
         }
     }
 

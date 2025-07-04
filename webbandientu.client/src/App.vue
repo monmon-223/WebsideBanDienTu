@@ -1,13 +1,33 @@
-<script setup>
-import { ref, provide, onMounted } from 'vue'
-import { api } from '@/services/api'
+<template>
+  <div class="app-container">
+    <component :is="layouts[currentLayout]">
+      <router-view />
+    </component>
+  </div>
+</template>
 
-const cartCount = ref(0)
+
+
+<script setup>
+import { ref, provide, onMounted, computed } from 'vue';
+import { useRouter } from 'vue-router';
+import ManagerLayout from './layouts/managerlaout/ManagerLayout.vue';
+import PublicLayout from './layouts/publiclayout/PublicLayout.vue';
+import { api } from '@/services/api';
+
+const layouts = {
+  ManagerLayout,
+  PublicLayout
+}
+
+const currentLayout = ref('PublicLayout');  // Mặc định layout Public
+
+const cartCount = ref(0);
 
 const loadCartCount = async () => {
   try {
     const res = await api.get(`/gio-hang/count`);
-    cartCount.value = res || 0; // ✅ Lấy đúng field "data"
+    cartCount.value = res || 0;
     console.log("🧮 Cart count (API):", cartCount.value);
   } catch (error) {
     console.error("❌ Lỗi lấy cart count:", error.data?.message || error.message);
@@ -15,44 +35,24 @@ const loadCartCount = async () => {
   }
 }
 
-provide('cartCount', cartCount)
-provide('loadCartCount', loadCartCount)
+provide('cartCount', cartCount);
+provide('loadCartCount', loadCartCount);
 
 onMounted(() => {
-  loadCartCount()
-})
-<template>
-  <div class="app-container">
-    <component :is="currentLayout">
-      <router-view />
-    </component>
-  </div>
-</template>
+  loadCartCount();
+});
 
-<script>
-import { computed } from 'vue';
-import { useRouter } from 'vue-router';
-import ManagerLayout from './layouts/managerlaout/ManagerLayout.vue';
-import PublicLayout from './layouts/publiclayout/PublicLayout.vue';
-
-export default {
-  components: {
-    ManagerLayout,
-    PublicLayout
-  },
-  setup() {
-    const router = useRouter();
-
-    const currentLayout = computed(() => {
-      const isAdminRoute = router.currentRoute.value.path.startsWith('/admin') || router.currentRoute.value.path.startsWith('/nhan-vien') || router.currentRoute.value.path.startsWith('/khach-hang');
-      const isAuthenticated = !!localStorage.getItem('token');
-      return isAdminRoute && isAuthenticated ? 'ManagerLayout' : 'PublicLayout';
-    });
-
-    return { currentLayout };
+// Giả sử sau này bạn có logic để đổi layout:
+const router = useRouter();
+router.afterEach((to) => {
+  if (to.meta.layout === 'Manager') {
+    currentLayout.value = 'ManagerLayout';
+  } else {
+    currentLayout.value = 'PublicLayout';
   }
-};
+});
 </script>
+
 
 <style scoped>
 .app-container {
@@ -60,59 +60,3 @@ export default {
   overflow-x: hidden;
 }
 </style>
-
-<!-- <script setup>
-   import { ref, provide } from 'vue'
-</script>
-
-<template>
-  <div class="bg-gray-50">
-    <router-view />
-  </div>
-</template>
-
-<script>
-import { computed } from 'vue';
-import { useRouter } from 'vue-router';
-import ManagerLayout from './layouts/managerlaout/ManagerLayout.vue';
-import PublicLayout from './layouts/publiclayout/PublicLayout.vue';
-
-export default {
-  components: {
-    ManagerLayout,
-    PublicLayout
-  },
-  setup() {
-    const router = useRouter();
-
-    const currentLayout = computed(() => {
-      const isAdminRoute = router.currentRoute.value.path.startsWith('/admin') || router.currentRoute.value.path.startsWith('/nhan-vien') || router.currentRoute.value.path.startsWith('/khach-hang');
-      const isAuthenticated = !!localStorage.getItem('token');
-      return isAdminRoute && isAuthenticated ? 'ManagerLayout' : 'PublicLayout';
-    });
-
-    return { currentLayout };
-  }
-};
-</script>
-
-
-
-<style>
-
-
-.custom-toast-no-bg {
-  background: transparent !important;
-  box-shadow: none !important;
-  padding: 0 !important;
-}
-
-.custom-toast-body-no-bg {
-  background: transparent !important;
-  padding: 0 !important;
-}
-
-
-</style>
-
-</style> -->
