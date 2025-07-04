@@ -488,8 +488,11 @@ export default {
           headers: { 'Content-Type': 'application/json' }
         });
         this.closeEditNhomModal();
-        await this.fetchNhomMediaList();
         this.showNotification('success', 'Thành công', 'Cập nhật nhóm media thành công');
+            setTimeout(async () => {
+            await this.fetchNhomMediaList();
+          }, 1000);
+        
       } catch (error) {
         console.error('Lỗi khi cập nhật nhóm media:', error);
         this.showNotification('error', 'Lỗi', 'Không thể cập nhật nhóm media');
@@ -520,8 +523,11 @@ export default {
           headers: { 'Content-Type': 'multipart/form-data' }
         });
         this.closeUpdateMediaModal();
-        await this.fetchMediaList(this.selectedNhomMa); // Làm mới bảng ngay lập tức
-        this.showNotification('success', 'Thành công', 'Cập nhật media thành công');
+            this.showNotification('success', 'Thành công', 'Cập nhật media thành công');
+          setTimeout(async () => {
+             await this.fetchMediaList(this.selectedNhomMa); // Làm mới bảng ngay lập tức
+          }, 1000);
+
       } catch (error) {
         console.error('Lỗi khi cập nhật media:', error);
         this.showNotification('error', 'Lỗi', 'Không thể cập nhật media');

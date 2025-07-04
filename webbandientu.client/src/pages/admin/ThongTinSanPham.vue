@@ -670,8 +670,12 @@ export default {
           }
           this.selectedMediaFile = null;
           this.selectedMediaPreview = '';
-          await this.fetchNoiDungChiTietList(); // Làm mới bảng sau khi thêm media
           this.showNotification('Thêm media thành công!', 'success');
+          setTimeout(async () => {
+            await this.fetchNoiDungChiTietList(); // Làm mới bảng sau khi thêm media
+          }, 1000);
+
+
         } catch (error) {
           console.error('Lỗi khi thêm media:', error);
           this.showNotification('Đã xảy ra lỗi khi thêm media.', 'error');
@@ -704,8 +708,13 @@ export default {
           }
           this.selectedMediaFile = null;
           this.selectedMediaPreview = '';
-          await this.fetchNoiDungChiTietList(); // Làm mới bảng sau khi cập nhật media
-          this.showNotification('Cập nhật media thành công!', 'success');
+          this.showNotification('Thêm media thành công!', 'success');
+          setTimeout(async () => {
+            await this.fetchNoiDungChiTietList(); // Làm mới bảng sau khi thêm media
+          }, 1000);
+
+ 
+          
         } catch (error) {
           console.error('Lỗi khi cập nhật media:', error);
           this.showNotification('Đã xảy ra lỗi khi cập nhật media.', 'error');

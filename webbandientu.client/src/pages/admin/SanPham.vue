@@ -712,55 +712,60 @@ export default {
         console.error('Lỗi khi tạo nhóm media:', error.response ? error.response.data : error);
       }
     },
-    async uploadMedia() {
-      if (!this.formData.maSanPham || !this.currentMaNhomMedia) return;
+  async uploadMedia() {
+  if (!this.formData.maSanPham || !this.currentMaNhomMedia) return;
 
-      const formData = new FormData();
-      if (this.selectedFile) {
-        formData.append('file', this.selectedFile);
+  const formData = new FormData();
+  if (this.selectedFile) {
+    formData.append('file', this.selectedFile);
+  }
+
+  const mediaData = {
+    laChinh: true,
+    tenMedia: this.formData.tenSanPham,
+    moTa: `Ảnh chính của ${this.formData.tenSanPham}`
+  };
+  formData.append('media', new Blob([JSON.stringify(mediaData)], { type: 'application/json' }));
+  formData.append('maSanPham', this.formData.maSanPham);
+  formData.append('maNhomMedia', this.currentMaNhomMedia);
+
+  try {
+    let response;
+    if (this.editingItem && this.currentMainMediaId) {
+      response = await axios.put(`${this.mediaApiUrl}/media-san-pham/${this.currentMainMediaId}`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+      this.showNotification('Thành công', 'Cập nhật media thành công.', 'success');
+    } else {
+      response = await axios.post(`${this.mediaApiUrl}/media-san-pham/upload`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+      this.showNotification('Thành công', 'Tải lên media thành công.', 'success');
+    }
+
+    // Thêm độ trễ 1 giây trước khi cập nhật danh sách và ảnh
+    setTimeout(async () => {
+      // Cập nhật trực tiếp sản phẩm trong danh sách
+      this.currentMainImage = response.data.duongDan || null;
+      this.currentMainMediaId = response.data.maMedia || null;
+      const updatedSanPhamIndex = this.sanPhamList.findIndex(sp => sp.maSanPham === this.formData.maSanPham);
+      if (updatedSanPhamIndex !== -1) {
+        this.sanPhamList[updatedSanPhamIndex].mainImage = this.currentMainImage;
+        this.sanPhamList[updatedSanPhamIndex].mainMediaId = this.currentMainMediaId;
+        this.filteredList = [...this.sanPhamList]; // Cập nhật filteredList
       }
+      await this.fetchSanPhamList(); // Tải lại danh sách sản phẩm
+      this.showMediaUploadModal = false;
+      this.selectedFile = null;
+      this.previewImage = null;
+      if (!this.editingItem) this.resetForm();
+    }, 1000); // Độ trễ 1 giây (1000ms)
 
-      const mediaData = {
-        laChinh: true,
-        tenMedia: this.formData.tenSanPham,
-        moTa: `Ảnh chính của ${this.formData.tenSanPham}`
-      };
-      formData.append('media', new Blob([JSON.stringify(mediaData)], { type: 'application/json' }));
-      formData.append('maSanPham', this.formData.maSanPham);
-      formData.append('maNhomMedia', this.currentMaNhomMedia);
-
-      try {
-        let response;
-        if (this.editingItem && this.currentMainMediaId) {
-          response = await axios.put(`${this.mediaApiUrl}/media-san-pham/${this.currentMainMediaId}`, formData, {
-            headers: { 'Content-Type': 'multipart/form-data' }
-          });
-          this.showNotification('Thành công', 'Cập nhật media thành công.', 'success');
-        } else {
-          response = await axios.post(`${this.mediaApiUrl}/media-san-pham/upload`, formData, {
-            headers: { 'Content-Type': 'multipart/form-data' }
-          });
-          this.showNotification('Thành công', 'Tải lên media thành công.', 'success');
-        }
-
-        // Cập nhật trực tiếp sản phẩm trong danh sách
-        this.currentMainImage = response.data.duongDan || null;
-        this.currentMainMediaId = response.data.maMedia || null;
-        const updatedSanPhamIndex = this.sanPhamList.findIndex(sp => sp.maSanPham === this.formData.maSanPham);
-        if (updatedSanPhamIndex !== -1) {
-          this.sanPhamList[updatedSanPhamIndex].mainImage = this.currentMainImage;
-          this.sanPhamList[updatedSanPhamIndex].mainMediaId = this.currentMainMediaId;
-          this.filteredList = [...this.sanPhamList]; // Cập nhật filteredList
-        }
-        this.showMediaUploadModal = false;
-        this.selectedFile = null;
-        this.previewImage = null;
-        if (!this.editingItem) this.resetForm();
-      } catch (error) {
-        this.showNotification('Lỗi', `Không thể tải lên/cập nhật media. Chi tiết: ${error.response?.data?.message || error.message}`, 'danger');
-        console.error('Lỗi khi tải lên/cập nhật media:', error.response ? error.response.data : error);
-      }
-    },
+  } catch (error) {
+    this.showNotification('Lỗi', `Không thể tải lên/cập nhật media. Chi tiết: ${error.response?.data?.message || error.message}`, 'danger');
+    console.error('Lỗi khi tải lên/cập nhật media:', error.response ? error.response.data : error);
+  }
+},
     onImageError(event) {
       console.error('Lỗi tải ảnh:', event.target.src);
       event.target.src = '';
