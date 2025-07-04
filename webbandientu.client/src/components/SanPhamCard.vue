@@ -18,10 +18,11 @@
 
       <!-- Ảnh -->
       <img
-        :src="product.anhChinh || 'https://via.placeholder.com/300x200?text=No+Image'"
+        :src="getImageSrc(product.anhChinh)"
         class="card-img-top rounded-top-4 product-img-small"
         :alt="product.tenSanPham"
       />
+
 
       <div class="card-body d-flex flex-column">
         <h5 class="card-title text-dark fw-semibold" style="min-height: 48px;">
@@ -106,6 +107,20 @@ const handleAddToCart = async () => {
     toast.error("Thêm giỏ hàng thất bại!");
   }
 };
+
+// Kiểm tra xem chuỗi ảnh có bắt đầu bằng "http", "https" hoặc "//" không
+const getImageSrc = (anhChinh) => {
+  if (!anhChinh) {
+    return "https://via.placeholder.com/300x200?text=No+Image";
+  }
+  const isLink = anhChinh.startsWith("http") || anhChinh.startsWith("//");
+  if (isLink) {
+    return anhChinh;
+  }
+  // Nếu không phải link, lấy ảnh từ thư mục uploads/spimg
+  return `/uploads/spimg/${anhChinh}`;
+};
+
 </script>
 
 <style scoped>
