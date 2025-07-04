@@ -167,6 +167,7 @@
 </template>
 
 <script>
+import axios from 'axios';
 import { api } from "../../services/api"; // 👉 Import từ file api.js
 
 export default {
