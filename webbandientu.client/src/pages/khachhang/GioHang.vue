@@ -18,10 +18,11 @@
                 <div v-else>
                     <div v-for="item in cart" :key="item.maChiTiet" class="cart-item p-3 mb-3 rounded shadow-sm d-flex align-items-center">
                     <img
-                        :src="item.anhChinh ? `${item.anhChinh}` : '/images/no-image.png'"
+                        :src="getImageSrc(item.anhChinh)"
                         class="cart-img me-3"
                         :alt="item.tenSanPham"
                     />
+
                     <div class="flex-grow-1">
                         <h5 class="mb-1">{{ item.tenSanPham }}</h5>
                         <p class="text-muted mb-1">Danh mục: {{ item.tenDanhMuc }}</p>
@@ -223,6 +224,20 @@ const clearCart = async () => {
 const cartCount = computed(() => cart.value.reduce((sum, item) => sum + item.soLuong, 0));
 const cartTotal = computed(() => cart.value.reduce((sum, item) => sum + item.soLuong * (item.giaKhuyenMai || item.gia), 0));
 
+// Kiểm tra xem chuỗi ảnh có bắt đầu bằng "http", "https" hoặc "//" không
+const getImageSrc = (anhChinh) => {
+  if (!anhChinh) {
+    return "https://via.placeholder.com/300x200?text=No+Image";
+  }
+  const isLink = anhChinh.startsWith("http") || anhChinh.startsWith("//");
+  if (isLink) {
+    return anhChinh;
+  }
+  // Nếu không phải link, lấy ảnh từ thư mục uploads/spimg
+  return `/uploads/spimg/${anhChinh}`;
+};
+
+
 onMounted(() => {
   getCart();
 });
@@ -238,8 +253,8 @@ onMounted(() => {
 }
 
 .cart-img {
-  width: 80px;
-  height: 80px;
+  width: 100px;
+  height: 100px;
   object-fit: contain;
   background-color: #f9f9f9;
   border-radius: 8px;

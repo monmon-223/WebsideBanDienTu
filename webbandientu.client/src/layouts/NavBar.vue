@@ -15,7 +15,7 @@
 
     <!-- Main nav -->
 
-    <nav :class="['navbar navbar-expand-lg bg-white py-2 d-none d-md-flex', { sticky: isSticky }]">
+    <nav :class="['navbar navbar-expand-lg  py-2 d-none d-md-flex', { sticky: isSticky }]">
       <div class="container d-flex align-items-center">
         <!-- Logo -->
         <RouterLink to="/" class="navbar-brand fw-bold text-primary fs-4">Tech Store</RouterLink>
@@ -65,7 +65,8 @@
                 class="rounded-circle d-flex justify-content-center align-items-center border"
                 style="width: 40px; height: 40px;"
               >
-                <i class="fas fa-user"></i>
+                <!-- <i class="fas fa-user"></i> -->
+                <img src="https://images.icon-icons.com/1378/PNG/512/avatardefault_92824.png" alt="" style="width: 40px; height: 40px;">
               </div>
               <span class="fw-bold ms-2">{{ user.username }}</span>
             </button>
@@ -115,31 +116,35 @@
   </header>
 
   <!-- Mobile Nav -->
-  <div class="mobile-nav d-md-none py-2 px-3" style="background-color: #ffd600;">
+  <div class="mobile-nav d-md-none py-2 px-3" s>
     <div class="d-flex justify-content-between align-items-center mb-2">
       <!-- Logo hoặc icon -->
-      <RouterLink to="/" class="d-flex align-items-center text-dark fw-bold">
+      <RouterLink to="/" class="d-flex align-items-center text-white fw-bold">
         
         <span>Tech Store</span>
       </RouterLink>
 
       <div v-if="user" class="d-flex align-items-center">
-        <span class="fw-medium medium text-dark me-2">{{ user.username }}</span>
+        
         <div
-          class="btn btn-sm btn-outline-dark rounded-circle d-flex align-items-center justify-content-center"
-          style="width: 32px; height: 32px;"
+          class="btn btn-sm btn-mobile rounded-5 d-flex align-items-center justify-content-center"
+          style="width: auto; height: 32px;"
         >
-          <i class="fas fa-user"></i>
+
+          <i class="fa-regular fa-user m-2"></i>
+          <span class="fw-medium medium  me-2">{{ user.username }}</span>
+
         </div>
         
       </div>
       <button
         v-else
         @click="router.push({ path: '/auth', query: { tab: 'login' } })"
-        class="btn btn-sm btn-outline-dark rounded-circle d-flex align-items-center justify-content-center"
-        style="width: 32px; height: 32px;"
+        class="btn btn-sm rounded-5 btn-mobile d-flex align-items-center justify-content-center"
+        style="width: auto; height: 32px;"
       >
-        <i class="fas fa-user"></i>
+        <i class="fa-regular fa-user m-2"></i>
+        <span class="fw-medium medium  me-2">Đăng nhập</span>
       </button>
 
       
@@ -206,7 +211,7 @@ onMounted(() => {
 </script>
 
 <style scoped>
-nav.sticky {
+ nav.sticky {
   position: fixed;
   top: 0;
   left: 0;
@@ -216,6 +221,11 @@ nav.sticky {
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
   transition: all 0.3s ease;
 }
+
+nav {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
 
 
 .mobile-nav {
@@ -224,10 +234,22 @@ nav.sticky {
   left: 0;
   width: 100%;
   z-index: 1000;
-  background: #ffffff;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  background: #2e81f5;
+  box-shadow: 0 2px 10px #2a96f5;
   transition: all 0.3s ease;
 }
+
+.btn-mobile{
+  background-color: rgba(255, 255, 255, 0.34);
+  color: #f1f1f1; /* xám sáng */
+
+}
+.btn-mobile:hover {
+  background-color: rgba(255, 255, 255, 0.5);
+  color: #f1f1f1; 
+}
+
+
 /* Placeholder thanh tìm kiếm */
 .search-bar input::placeholder {
   color: #6c757d;
