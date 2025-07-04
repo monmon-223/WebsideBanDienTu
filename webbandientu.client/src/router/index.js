@@ -2,15 +2,16 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import axios from 'axios';
 
+
 import TrangChu from '../pages/public/TrangChu.vue';
 import ChiTietSanPham from '../pages/public/ChiTietSanPham.vue';
 import LienHe from '../pages/public/LienHe.vue';
-
+import DanhMuc from '../pages/public/DanhMuc.vue'
 import DangNhap from '../pages/auth/DangNhap.vue';
 import DangKy from '../pages/auth/DangKy.vue';
 import Auth from '../pages/auth/Auth.vue';
 import SanPham from '../pages/admin/SanPham.vue';
-import DanhMuc from '../pages/admin/DanhMucSanPham.vue';
+import QlDanhMuc from '../pages/admin/DanhMucSanPham.vue';
 import ThuongHieuSanPham from '../pages/admin/ThuongHieuSanPham.vue';
 import ThongTinSanPham from '../pages/admin/ThongTinSanPham.vue';
 import MediaSanPham from '../pages/admin/MediaSanPham.vue';
@@ -23,38 +24,39 @@ import XuLyDonHang from '../pages/nhanvien/XuLyDonHang.vue';
 import HoTroKhachHang from '../pages/nhanvien/HoTroKhachHang.vue';
 import DonHangCuaToi from '../pages/khachhang/DonHangCuaToi.vue';
 import ThongTinCaNhan from '../pages/khachhang/ThongTinCaNhan.vue';
+import GioHang from '../pages/khachhang/GioHang.vue'
 
 const routes = [
   {
     path: '/',
-    component: TrangChu,
-    meta: { layout: 'public' }
+    component: TrangChu
   },
   {
     path: '/san-pham/:id',
-    component: ChiTietSanPham,
-    meta: { layout: 'public' }
+    component: ChiTietSanPham
   },
   {
     path: '/lien-he',
-    component: LienHe,
-    meta: { layout: 'public' }
+    component: LienHe
   },
+   { path: '/gio-hang', component: GioHang },
   {
     path: '/auth',
-    component: Auth,
-    meta: { layout: 'public' }
+    component: Auth
   },
+    { path: '/don-hang', component: DonHangCuaToi },
+  { path: '/thong-tin', component: ThongTinCaNhan },
+
   {
     path: '/dang-nhap',
-    component: DangNhap,
-    meta: { layout: 'public' }
+    component: DangNhap
   },
   {
     path: '/dang-ky',
-    component: DangKy,
-    meta: { layout: 'public' }
+    component: DangKy
+  
   },
+  { path: '/danh-muc', component: DanhMuc },
   {
     path: '/admin',
     component: BangDieuKhien,
@@ -72,7 +74,7 @@ const routes = [
   },
   {
     path: '/admin/danh-muc',
-    component: DanhMuc,
+    component: QlDanhMuc,
     meta: { layout: 'Manager', requiresAuth: true }
   },
   {

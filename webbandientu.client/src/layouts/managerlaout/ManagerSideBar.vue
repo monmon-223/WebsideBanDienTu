@@ -3,7 +3,7 @@
   <div class="sidebar" :class="{ 'sidebar-collapsed': isCollapsed }">
     <!-- Logo -->
     <div class="sidebar-logo">
-      <img src="/public/vite.svg" alt="Logo" class="logo-img" v-if="!isCollapsed" />
+      <img src="/vite.svg" alt="Logo" class="logo-img" v-if="!isCollapsed" />
       <i class="fas fa-bars toggle-btn" @click="toggleSidebar"></i>
     </div>
 
