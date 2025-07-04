@@ -1,216 +1,211 @@
+```vue
 <template>
-  <div class="container-fluid mt-4">
-    <div class="row justify-content-center">
-      <div class="col-12 col-xl-11">
-        <div class="main-card">
-          <div class="card-header text-center">
-            <h1 class="title mb-2">
-              <i class="fas fa-list-alt me-3"></i>Quản Lý Danh Mục Thông Số
-            </h1>
-            <p class="header-subtitle">Hệ thống quản lý danh mục thông số sản phẩm</p>
-          </div>
+  <div class="media-management">
+    <div class="main-card">
+      <div class="card-header">
+        <h1 class="title">
+          <i class="fas fa-list-alt me-2"></i> Quản Lý Danh Mục Thông Số
+        </h1>
+        <p class="header-subtitle">Hệ thống quản lý danh mục thông số sản phẩm</p>
+      </div>
 
-          <!-- Navigation Pills -->
-          <div class="nav-container">
-            <ul class="nav nav-pills nav-justified mb-3" id="myTab" role="tablist">
-              <li class="nav-item" role="presentation">
-                <button 
-                  class="nav-link active" 
-                  id="form-tab" 
-                  data-bs-toggle="tab" 
-                  data-bs-target="#form" 
-                  type="button" 
-                  role="tab" 
-                  aria-controls="form" 
-                  aria-selected="true"
-                >
-                  <i class="fas fa-plus-circle me-2"></i>
-                  Form Nhập
+      <!-- Navigation Pills -->
+      <div class="nav-container">
+        <ul class="nav nav-pills nav-justified mb-3" id="myTab" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button
+              class="nav-link active"
+              id="form-tab"
+              data-bs-toggle="tab"
+              data-bs-target="#form"
+              type="button"
+              role="tab"
+              aria-controls="form"
+              aria-selected="true"
+            >
+              <i class="fas fa-plus-circle me-2"></i> Form Nhập
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button
+              class="nav-link"
+              id="list-tab"
+              data-bs-toggle="tab"
+              data-bs-target="#list"
+              type="button"
+              role="tab"
+              aria-controls="list"
+              aria-selected="false"
+            >
+              <i class="fas fa-list me-2"></i> Danh Sách
+            </button>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Tab Content -->
+      <div class="tab-content" id="myTabContent">
+        <!-- Form Tab -->
+        <div class="tab-pane fade show active" id="form" role="tabpanel" aria-labelledby="form-tab">
+          <div class="content-section">
+            <div class="section-header">
+              <h5 class="section-title">
+                <i class="fas fa-edit me-2"></i>
+                {{ editingItem ? 'Sửa Danh Mục Thông Số' : 'Thêm Danh Mục Thông Số' }}
+              </h5>
+            </div>
+            <form @submit.prevent="saveDanhMucThongSo" enctype="multipart/form-data">
+              <div v-if="editingItem" class="mb-3">
+                <label class="form-label">
+                  <i class="fas fa-key me-2"></i>Mã Danh Mục Thông Số
+                </label>
+                <input v-model="formData.maDanhMucThongSo" type="text" class="form-control modern-input" readonly />
+              </div>
+              <div class="mb-3">
+                <label class="form-label">
+                  <i class="fas fa-tag me-2"></i>Tên Danh Mục
+                </label>
+                <input v-model="formData.tenDanhMuc" type="text" class="form-control modern-input" required />
+              </div>
+              <div class="mb-3">
+                <label class="form-label">
+                  <i class="fas fa-info-circle me-2"></i>Mô Tả
+                </label>
+                <textarea v-model="formData.moTa" class="form-control modern-input" rows="3" placeholder="Nhập mô tả..."></textarea>
+              </div>
+              <div class="d-flex justify-content-end gap-2">
+                <button type="button" class="btn btn-secondary modern-btn" @click="resetForm">
+                  <i class="fas fa-times me-2"></i>Hủy
                 </button>
-              </li>
-              <li class="nav-item" role="presentation">
-                <button 
-                  class="nav-link" 
-                  id="list-tab" 
-                  data-bs-toggle="tab" 
-                  data-bs-target="#list" 
-                  type="button" 
-                  role="tab" 
-                  aria-controls="list" 
-                  aria-selected="false"
-                >
-                  <i class="fas fa-list me-2"></i>
-                  Danh Sách
+                <button type="submit" class="btn btn-primary modern-btn">
+                  <i class="fas fa-save me-2"></i>{{ editingItem ? 'Cập nhật' : 'Lưu' }}
                 </button>
-              </li>
-            </ul>
+              </div>
+              <div v-if="errorMessage" class="alert alert-danger mt-3 modern-alert" role="alert">
+                <i class="fas fa-exclamation-circle me-2"></i>{{ errorMessage }}
+              </div>
+            </form>
           </div>
+        </div>
 
-          <!-- Tab Content -->
-          <div class="tab-content" id="myTabContent">
-            <!-- Form Tab -->
-            <div class="tab-pane fade show active" id="form" role="tabpanel" aria-labelledby="form-tab">
-              <div class="content-section">
-                <div class="section-header">
-                  <h5 class="section-title">
-                    <i class="fas fa-edit me-2"></i>
-                    {{ editingItem ? 'Sửa Danh Mục Thông Số' : 'Thêm Danh Mục Thông Số' }}
-                  </h5>
-                </div>
-                <form @submit.prevent="saveDanhMucThongSo" enctype="multipart/form-data">
-                  <div v-if="editingItem" class="mb-4">
-                    <label class="form-label">
-                      <i class="fas fa-key me-2"></i>Mã Danh Mục Thông Số
-                    </label>
-                    <input v-model="formData.maDanhMucThongSo" type="text" class="form-control modern-input" readonly />
-                  </div>
-                  <div class="mb-4">
-                    <label class="form-label">
-                      <i class="fas fa-tag me-2"></i>Tên Danh Mục
-                    </label>
-                    <input v-model="formData.tenDanhMuc" type="text" class="form-control modern-input" required />
-                  </div>
-                  <div class="mb-4">
-                    <label class="form-label">
-                      <i class="fas fa-info-circle me-2"></i>Mô Tả
-                    </label>
-                    <textarea v-model="formData.moTa" class="form-control modern-input" rows="3" placeholder="Nhập mô tả..."></textarea>
-                  </div>
-                  <div class="d-flex justify-content-end gap-3">
-                    <button type="button" class="btn btn-secondary modern-btn" @click="resetForm">
-                      <i class="fas fa-times me-2"></i>Hủy
-                    </button>
-                    <button type="submit" class="btn btn-primary modern-btn">
-                      <i class="fas fa-save me-2"></i>{{ editingItem ? 'Cập nhật' : 'Lưu' }}
-                    </button>
-                  </div>
-                  <div v-if="errorMessage" class="alert alert-danger mt-3 modern-alert" role="alert">
-                    <i class="fas fa-exclamation-circle me-2"></i>{{ errorMessage }}
-                  </div>
-                </form>
+        <!-- List Tab -->
+        <div class="tab-pane fade" id="list" role="tabpanel" aria-labelledby="list-tab">
+          <div class="content-section">
+            <div class="section-header">
+              <h5 class="section-title">
+                <i class="fas fa-list me-2"></i>Danh Sách Danh Mục Thông Số
+              </h5>
+            </div>
+            <div class="search-container mb-3">
+              <div class="input-group">
+                <span class="input-group-text">
+                  <i class="fas fa-search"></i>
+                </span>
+                <input
+                  v-model="filterText"
+                  type="text"
+                  class="form-control search-input"
+                  placeholder="Tìm kiếm danh mục thông số theo tên..."
+                  @input="filterDanhMucThongSo"
+                />
               </div>
             </div>
-
-            <!-- List Tab -->
-            <div class="tab-pane fade" id="list" role="tabpanel" aria-labelledby="list-tab">
-              <div class="content-section">
-                <div class="section-header">
-                  <h5 class="section-title">
-                    <i class="fas fa-list me-2"></i>Danh Sách Danh Mục Thông Số
-                  </h5>
-                </div>
-                <div class="search-container mb-4">
-                  <div class="input-group">
-                    <span class="input-group-text">
-                      <i class="fas fa-search"></i>
-                    </span>
-                    <input 
-                      v-model="filterText" 
-                      type="text" 
-                      class="form-control search-input" 
-                      placeholder="Tìm kiếm danh mục thông số theo tên..." 
-                      @input="filterDanhMucThongSo" 
-                    />
-                  </div>
-                </div>
-                <div class="table-container">
-                  <div class="table-responsive">
-                    <table class="table table-hover modern-table">
-                      <thead>
-                        <tr>
-                          <th><i class="fas fa-key me-2"></i>Mã Danh Mục</th>
-                          <th><i class="fas fa-tag me-2"></i>Tên Danh Mục</th>
-                          <th><i class="fas fa-info-circle me-2"></i>Mô Tả</th>
-                          <th><i class="fas fa-calendar-alt me-2"></i>Ngày Tạo</th>
-                          <th><i class="fas fa-shield-alt me-2"></i>Trạng Thái</th>
-                          <th><i class="fas fa-cogs me-2"></i>Hành Động</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr v-for="item in filteredList" :key="item.maDanhMucThongSo" class="table-row">
-                          <td class="fw-bold text-primary">{{ item.maDanhMucThongSo }}</td>
-                          <td class="fw-medium">{{ item.tenDanhMuc }}</td>
-                          <td class="text-muted">{{ item.moTa || 'Chưa có mô tả' }}</td>
-                          <td>{{ formatDate(item.ngayTao) }}</td>
-                          <td>
-                            <span :class="item.daXoa ? 'badge bg-danger' : 'badge bg-success'">
-                              <i :class="item.daXoa ? 'fas fa-times' : 'fas fa-check'" class="me-1"></i>
-                              {{ item.daXoa ? 'Đã xóa' : 'Hoạt động' }}
-                            </span>
-                          </td>
-                          <td>
-                            <div v-if="!item.daXoa" class="btn-group" role="group">
-                              <button @click="editDanhMucThongSo(item)" class="btn btn-warning btn-sm action-btn">
-                                <i class="fas fa-edit"></i>
-                              </button>
-                              <button @click="openDeleteModal(item.maDanhMucThongSo)" class="btn btn-danger btn-sm action-btn">
-                                <i class="fas fa-trash"></i>
-                              </button>
-                            </div>
-                            <div v-else>
-                              <button @click="activateDanhMucThongSo(item.maDanhMucThongSo)" class="btn btn-success btn-sm action-btn">
-                                <i class="fas fa-undo me-1"></i>Kích hoạt
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                  <div v-if="filteredList.length === 0" class="empty-state">
-                    <div class="empty-state-content">
-                      <i class="fas fa-folder-open empty-state-icon"></i>
-                      <h5 class="empty-state-title">Không có danh mục</h5>
-                      <p class="empty-state-text">Không tìm thấy danh mục thông số nào.</p>
-                    </div>
-                  </div>
+            <div class="table-container">
+              <div class="table-responsive">
+                <table class="table table-hover modern-table">
+                  <thead>
+                    <tr>
+                      <th><i class="fas fa-key me-2"></i>Mã Danh Mục</th>
+                      <th><i class="fas fa-tag me-2"></i>Tên Danh Mục</th>
+                      <th><i class="fas fa-info-circle me-2"></i>Mô Tả</th>
+                      <th><i class="fas fa-calendar-alt me-2"></i>Ngày Tạo</th>
+                      <th><i class="fas fa-shield-alt me-2"></i>Trạng Thái</th>
+                      <th><i class="fas fa-cogs me-2"></i>Hành Động</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="item in filteredList" :key="item.maDanhMucThongSo" class="table-row">
+                      <td class="fw-bold text-primary">{{ item.maDanhMucThongSo }}</td>
+                      <td class="fw-medium">{{ item.tenDanhMuc }}</td>
+                      <td class="text-muted">{{ item.moTa || 'Chưa có mô tả' }}</td>
+                      <td>{{ formatDate(item.ngayTao) }}</td>
+                      <td>
+                        <span :class="item.daXoa ? 'badge bg-danger' : 'badge bg-success'">
+                          <i :class="item.daXoa ? 'fas fa-times' : 'fas fa-check'" class="me-1"></i>
+                          {{ item.daXoa ? 'Đã xóa' : 'Hoạt động' }}
+                        </span>
+                      </td>
+                      <td>
+                        <div v-if="!item.daXoa" class="btn-group" role="group">
+                          <button @click="editDanhMucThongSo(item)" class="btn btn-warning btn-sm action-btn">
+                            <i class="fas fa-edit"></i>
+                          </button>
+                          <button @click="openDeleteModal(item.maDanhMucThongSo)" class="btn btn-danger btn-sm action-btn">
+                            <i class="fas fa-trash"></i>
+                          </button>
+                        </div>
+                        <div v-else>
+                          <button @click="activateDanhMucThongSo(item.maDanhMucThongSo)" class="btn btn-success btn-sm action-btn">
+                            <i class="fas fa-undo me-1"></i>Kích hoạt
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div v-if="filteredList.length === 0" class="empty-state">
+                <div class="empty-state-content">
+                  <i class="fas fa-folder-open empty-state-icon"></i>
+                  <h5 class="empty-state-title">Không có danh mục</h5>
+                  <p class="empty-state-text">Không tìm thấy danh mục thông số nào.</p>
                 </div>
               </div>
             </div>
           </div>
+        </div>
+      </div>
 
-          <!-- Modal Xác Nhận Xóa -->
-          <div v-if="showDeleteModal" class="modal fade show d-block" tabindex="-1" @click.self="showDeleteModal = false">
-            <div class="modal-overlay"></div>
-            <div class="modal-dialog modal-dialog-centered">
-              <div class="modal-content modern-modal">
-                <div class="modal-header bg-danger text-white">
-                  <h5 class="modal-title">
-                    <i class="fas fa-exclamation-triangle me-2"></i>Xác Nhận Xóa Danh Mục
-                  </h5>
-                  <button type="button" class="btn-close btn-close-white" @click="showDeleteModal = false"></button>
-                </div>
-                <div class="modal-body text-center">
-                  <div class="warning-icon mb-3">
-                    <i class="fas fa-trash-alt text-danger"></i>
-                  </div>
-                  <p class="mb-0">Bạn có chắc muốn xóa danh mục với mã: <strong>{{ deleteItem.maDanhMucThongSo }}</strong>?</p>
-                  <small class="text-muted">Hành động này không thể hoàn tác.</small>
-                </div>
-                <div class="modal-footer">
-                  <button type="button" class="btn btn-secondary modern-btn" @click="showDeleteModal = false">
-                    <i class="fas fa-times me-2"></i>Hủy
-                  </button>
-                  <button type="button" class="btn btn-danger modern-btn" @click="confirmDelete">
-                    <i class="fas fa-trash me-2"></i>Xác Nhận Xóa
-                  </button>
-                </div>
+      <!-- Modal Xác Nhận Xóa -->
+      <div v-if="showDeleteModal" class="modal fade show d-block" tabindex="-1" @click.self="showDeleteModal = false">
+        <div class="modal-overlay"></div>
+        <div class="modal-dialog modal-dialog-centered modal-md">
+          <div class="modal-content modern-modal" style="z-index: 1051;">
+            <div class="modal-header" style="background-color: #dc2626; padding: 1rem;">
+              <h5 class="modal-title" style="color: white;">
+                <i class="fas fa-exclamation-triangle me-2"></i>Xác Nhận Xóa Danh Mục
+              </h5>
+              <button type="button" class="btn-close btn-close-white" @click="showDeleteModal = false"></button>
+            </div>
+            <div class="modal-body">
+              <div class="warning-icon mb-3">
+                <i class="fas fa-trash-alt text-danger"></i>
               </div>
+              <p class="mb-0">Bạn có chắc muốn xóa danh mục với mã: <strong>{{ deleteItem.maDanhMucThongSo }}</strong>?</p>
+              <small class="text-muted">Hành động này không thể hoàn tác.</small>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary modern-btn" @click="showDeleteModal = false">
+                <i class="fas fa-times me-2"></i>Hủy
+              </button>
+              <button type="button" class="btn btn-danger modern-btn" @click="confirmDelete">
+                <i class="fas fa-trash me-2"></i>Xác Nhận Xóa
+              </button>
             </div>
           </div>
+        </div>
+      </div>
 
-          <!-- Toast Notification -->
-          <div class="toast-container position-fixed bottom-0 end-0 p-3">
-            <div v-if="showToast" :class="`toast show ${toastType === 'success' ? 'bg-success' : 'bg-danger'} text-white`" role="alert">
-              <div class="toast-header">
-                <i :class="`fas ${toastType === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'} me-2`"></i>
-                <strong class="me-auto">{{ toastTitle }}</strong>
-                <button type="button" class="btn-close btn-close-white" @click="showToast = false"></button>
-              </div>
-              <div class="toast-body">
-                {{ toastMessage }}
-              </div>
-            </div>
+      <!-- Toast Notification -->
+      <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div v-if="showToast" :class="`toast show bg-${toastType === 'success' ? 'success' : 'danger'} text-white`" role="alert">
+          <div class="toast-header">
+            <i :class="`fas ${toastType === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'} me-2`"></i>
+            <strong class="me-auto">{{ toastTitle }}</strong>
+            <button type="button" class="btn-close btn-close-white" @click="showToast = false"></button>
+          </div>
+          <div class="toast-body">
+            {{ toastMessage }}
           </div>
         </div>
       </div>
@@ -284,7 +279,7 @@ export default {
           this.showNotification('success', 'Thành công', 'Cập nhật danh mục thông số thành công.');
         } else {
           await axios.post(this.apiUrl, dataToSend);
-          this.showNotification('success', 'Thành công', 'Th dựa danh mục thông số thành công.');
+          this.showNotification('success', 'Thành công', 'Thêm danh mục thông số thành công.');
         }
         this.fetchDanhMucThongSoList();
         this.resetForm();
@@ -360,232 +355,218 @@ export default {
 <style scoped>
 @import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css');
 
-/* Main container and layout */
-.container-fluid {
-  background: linear-gradient(135deg, #e6f0fa 0%, #d6e4ff 100%);
-  min-height: 100vh;
-  padding: 2rem 1rem;
+/* Main container */
+.media-management {
+  width: 100%;
+  padding: 0 0.5rem;
 }
 
+/* Card */
 .main-card {
-  background: white;
-  border-radius: 16px;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
   overflow: hidden;
 }
 
+/* Card Header */
 .card-header {
-  background: linear-gradient(135deg, #4c6ef5 0%, #364fc7 100%);
+  background: linear-gradient(135deg, #2d3748 0%, #4a5568 100%);
   color: white;
-  padding: 2rem;
+  padding: 1.5rem;
+  text-align: center;
   border: none;
 }
 
 .title {
-  font-size: 2.2rem;
+  font-family: 'Roboto', sans-serif;
+  font-size: 1.75rem;
   font-weight: 700;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  margin-bottom: 0.5rem;
 }
 
 .header-subtitle {
-  color: #718096;
+  font-family: 'Roboto', sans-serif;
   font-size: 1rem;
-  font-weight: 400;
+  color: #e2e8f0;
 }
 
 /* Navigation */
 .nav-container {
-  background: #f8f9fa;
-  padding: 0.5rem 0;
+  background: #f7fafc;
+  padding: 1rem;
 }
 
 .nav-pills .nav-link {
-  border-radius: 0;
-  background: transparent;
+  font-family: 'Roboto', sans-serif;
+  font-size: 1rem;
+  font-weight: 500;
   color: #4a5568;
-  font-weight: 600;
-  padding: 1rem 1.5rem;
-  border: none;
+  background: transparent;
+  border-radius: 10px;
+  padding: 0.75rem 1.5rem;
   transition: all 0.3s ease;
-  font-size: 0.95rem;
 }
 
 .nav-pills .nav-link:hover {
-  background: rgba(76, 110, 245, 0.1);
-  color: #4c6ef5;
-  transform: translateY(-2px);
+  background: rgba(45, 55, 72, 0.1);
+  color: #2d3748;
 }
 
 .nav-pills .nav-link.active {
-  background: linear-gradient(135deg, #4c6ef5 0%, #364fc7 100%);
+  background: linear-gradient(135deg, #2d3748 0%, #4a5568 100%);
   color: white;
-  box-shadow: 0 4px 12px rgba(76, 110, 245, 0.3);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
-.nav-pills .nav-link.active::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 0;
-  height: 0;
-  border-left: 10px solid transparent;
-  border-right: 10px solid transparent;
-  border-bottom: 10px solid white;
-}
-
-/* Content sections */
-.tab-content {
-  background: white;
-  border: none;
-}
-
+/* Content Section */
 .content-section {
-  padding: 2rem;
+  padding: 1.5rem;
 }
 
 .section-header {
-  margin-bottom: 1.5rem;
-  padding-bottom: 1rem;
+  margin-bottom: 1rem;
   border-bottom: 2px solid #e2e8f0;
+  padding-bottom: 0.5rem;
 }
 
 .section-title {
+  font-family: 'Roboto', sans-serif;
+  font-size: 1.3rem;
+  font-weight: 600;
   color: #2d3748;
-  font-weight: 700;
-  font-size: 1.2rem;
-  margin: 0;
 }
 
-/* Search container */
+/* Search Bar */
 .search-container {
-  max-width: 100%;
-}
-
-.search-input {
-  border: 2px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 0.75rem 1rem;
-  font-size: 0.95rem;
-  transition: all 0.3s ease;
-  width: 100%;
-}
-
-.search-input:focus {
-  border-color: #4c6ef5;
-  box-shadow: 0 0 0 4px rgba(76, 110, 245, 0.2);
+  max-width: 450px;
 }
 
 .input-group-text {
   background: #f7fafc;
-  border: 2px solid #e2e8f0;
+  border: 1px solid #e2e8f0;
   border-right: none;
-  border-radius: 12px 0 0 12px;
+  border-radius: 10px 0 0 10px;
   color: #718096;
-  padding: 0.75rem 1rem;
+  padding: 0.75rem;
 }
 
-/* Modern table styles */
+.search-input {
+  font-family: 'Roboto', sans-serif;
+  font-size: 1rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 0 10px 10px 0;
+  padding: 0.75rem;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.search-input:focus {
+  border-color: #2d3748;
+  box-shadow: 0 0 0 4px rgba(45, 55, 72, 0.1);
+}
+
+/* Table */
 .table-container {
-  background: white;
   border-radius: 12px;
   overflow: hidden;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
 }
 
 .modern-table {
-  margin: 0;
-  border: none;
+  font-family: 'Roboto', sans-serif;
+  background: #ffffff;
 }
 
 .modern-table thead {
   background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
 }
 
-.modern-table thead th {
-  border: none;
-  padding: 1.2rem 1.5rem;
-  font-weight: 700;
+.modern-table th {
+  font-size: 0.9rem;
+  font-weight: 600;
   color: #2d3748;
-  font-size: 0.95rem;
+  padding: 1rem;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
 }
 
-.modern-table tbody td {
-  border: none;
-  padding: 1.2rem 1.5rem;
+.modern-table td {
+  font-size: 0.95rem;
+  padding: 1rem;
   vertical-align: middle;
-  border-bottom: 1px solid #f1f5f9;
-}
-
-.table-row {
-  transition: all 0.3s ease;
+  border-bottom: 1px solid #e2e8f0;
 }
 
 .table-row:hover {
-  background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  background: rgba(45, 55, 72, 0.05);
 }
 
 /* Buttons */
 .action-btn {
-  padding: 0.5rem 0.9rem;
-  border-radius: 8px;
-  font-weight: 600;
-  transition: all 0.3s ease;
-  border: none;
-  margin: 0 0.25rem;
+  font-family: 'Roboto', sans-serif;
   font-size: 0.9rem;
+  padding: 0.6rem 1rem;
+  border-radius: 10px;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
 .action-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
 }
 
 .modern-btn {
+  font-family: 'Roboto', sans-serif;
+  font-size: 1rem;
+  font-weight: 500;
   padding: 0.75rem 1.5rem;
   border-radius: 10px;
-  font-weight: 600;
-  border: none;
   transition: all 0.3s ease;
-  font-size: 0.95rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
 .modern-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
 }
 
-.btn-primary.modern-btn {
-  background: linear-gradient(135deg, #4c6ef5 0%, #364fc7 100%);
+.btn-primary {
+  background: linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%);
+  border: none;
+  color: white;
 }
 
-.btn-secondary.modern-btn {
-  background: #6c757d;
+.btn-secondary {
+  background: #9ca3af;
+  border: none;
+  color: white;
 }
 
-.btn-danger.modern-btn {
-  background: #dc3545;
+.btn-danger {
+  background: #ef4444;
+  border: none;
+  color: white;
 }
 
-.btn-success.modern-btn {
-  background: #28a745;
+.btn-success {
+  background: #10b981;
+  border: none;
+  color: white;
 }
 
-.btn-warning.modern-btn {
-  background: #ffc107;
+.btn-warning {
+  background: #f59e0b;
+  border: none;
+  color: white;
 }
 
 /* Badges */
 .badge {
-  font-size: 0.85rem;
-  padding: 0.5rem 0.75rem;
-  border-radius: 12px;
-  font-weight: 600;
+  font-family: 'Roboto', sans-serif;
+  font-size: 0.9rem;
+  padding: 0.5rem 1rem;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
 }
 
 /* Modals */
@@ -595,54 +576,83 @@ export default {
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(0, 0, 0, 0.3);
-  z-index: -1;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1040;
+  pointer-events: auto;
 }
 
 .modern-modal {
+  border-radius: 12px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+  background-color: #ffffff;
   border: none;
-  border-radius: 15px;
   overflow: hidden;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-  transform: scale(1.02);
-  background: white;
-  animation: modalFadeIn 0.3s ease-out;
+  z-index: 1051;
 }
 
-.modern-modal .modal-header {
-  border: none;
-  padding: 1.5rem 2rem;
+.modal-header {
+  padding: 1rem;
+  border-bottom: 2px solid #e2e8f0;
 }
 
-.modern-modal .modal-body {
-  padding: 2rem;
+.modal-title {
+  font-family: 'Roboto', sans-serif;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: white;
 }
 
-.modern-modal .modal-footer {
-  border: none;
-  padding: 1rem 2rem 2rem;
-  background: #f8f9fa;
+.modal-body {
+  padding: 1.5rem;
+}
+
+.modal-footer {
+  padding: 1rem;
+  border-top: 2px solid #e2e8f0;
+  background-color: #f9fafb;
+}
+
+.warning-icon {
+  font-size: 2rem;
+  text-align: center;
 }
 
 /* Form inputs */
-.modern-input {
-  border: 2px solid #e2e8f0;
-  border-radius: 10px;
-  padding: 0.75rem 1rem;
-  font-size: 0.95rem;
-  transition: all 0.3s ease;
-}
-
-.modern-input:focus {
-  border-color: #4c6ef5;
-  box-shadow: 0 0 0 4px rgba(76, 110, 245, 0.2);
+.form-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  background-color: #ffffff;
+  color: #2d3748;
 }
 
 .form-label {
-  font-weight: 600;
+  font-family: 'Roboto', sans-serif;
+  font-size: 1rem;
+  font-weight: 500;
   color: #2d3748;
-  margin-bottom: 0.5rem;
-  font-size: 0.95rem;
+  margin-bottom: 0.25rem;
+}
+
+.modern-input {
+  font-family: 'Roboto', sans-serif;
+  font-size: 1rem;
+  border: 2px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 0.75rem;
+  background-color: #ffffff;
+  color: #2d3748;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.modern-input:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2);
+}
+
+.modern-input[readonly] {
+  background-color: #f7fafc;
+  color: #718096;
 }
 
 /* Alerts */
@@ -652,10 +662,10 @@ export default {
   font-size: 0.95rem;
 }
 
-/* Empty state */
+/* Empty State */
 .empty-state {
   text-align: center;
-  padding: 3rem 2rem;
+  padding: 2rem;
 }
 
 .empty-state-content {
@@ -670,76 +680,83 @@ export default {
 }
 
 .empty-state-title {
+  font-family: 'Roboto', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 600;
   color: #4a5568;
-  font-weight: 700;
-  font-size: 1.2rem;
-  margin-bottom: 0.75rem;
 }
 
 .empty-state-text {
-  color: #718096;
+  font-family: 'Roboto', sans-serif;
   font-size: 1rem;
+  color: #718096;
 }
 
-/* Warning icon in delete modal */
-.warning-icon i {
-  font-size: 3rem;
-}
-
-/* Toast notifications */
+/* Toast Notifications */
 .toast-container {
-  z-index: 1080;
+  z-index: 1050;
 }
 
 .toast {
-  border: none;
-  border-radius: 10px;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
-  min-width: 300px;
+  font-family: 'Roboto', sans-serif;
+  background: #2d3748;
+  border: 2px solid #4a5568;
+  border-radius: 12px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+  animation: fadeIn 0.3s ease-out;
 }
 
 .toast-header {
+  background: transparent;
   border: none;
-  padding: 1rem 1.5rem 0.75rem;
-  font-weight: 600;
+  padding: 1rem;
 }
 
 .toast-body {
-  padding: 0.75rem 1.5rem 1rem;
+  padding: 1rem;
 }
 
-/* Responsive design */
+/* Responsive */
 @media (max-width: 768px) {
-  .container-fluid {
-    padding: 1.5rem 0.5rem;
-  }
-
-  .title {
-    font-size: 1.8rem;
+  .media-management {
+    padding: 0;
   }
 
   .card-header {
-    padding: 1.5rem;
+    padding: 1rem;
   }
 
-  .content-section {
-    padding: 1.5rem;
+  .title {
+    font-size: 1.5rem;
+  }
+
+  .section-title {
+    font-size: 1.2rem;
   }
 
   .nav-pills .nav-link {
-    padding: 0.8rem 1rem;
     font-size: 0.9rem;
+    padding: 0.5rem 1rem;
   }
 
-  .modern-table thead th,
-  .modern-table tbody td {
-    padding: 0.8rem 1rem;
-    font-size: 0.9rem;
+  .modern-table th,
+  .modern-table td {
+    font-size: 0.85rem;
+    padding: 0.75rem;
   }
 
   .action-btn {
-    padding: 0.4rem 0.7rem;
-    font-size: 0.85rem;
+    padding: 0.5rem;
+    font-size: 0.8rem;
+  }
+
+  .btn-group {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .btn-group .action-btn {
+    width: 100%;
   }
 
   .modal-dialog {
@@ -748,72 +765,22 @@ export default {
 }
 
 @media (max-width: 576px) {
-  .btn-group {
-    flex-direction: column;
-    gap: 0.3rem;
+  .modal-dialog {
+    margin: 0.25rem;
   }
 
-  .btn-group .action-btn {
-    margin: 0;
-    width: 100%;
+  .section-title {
+    font-size: 1.1rem;
   }
 
-  .table-responsive {
-    font-size: 0.85rem;
-  }
-
-  .search-container {
-    max-width: 100%;
+  .modern-input {
+    padding: 0.5rem;
   }
 }
 
-/* Animation keyframes */
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes modalFadeIn {
-  from {
-    opacity: 0;
-    transform: scale(0.95);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1.02);
-  }
-}
-
-.table-row {
-  animation: fadeInUp 0.3s ease-out;
-}
-
-.modern-modal {
-  animation: modalFadeIn 0.3s ease-out;
-}
-
-/* Custom scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: #f1f1f1;
-  border-radius: 10px;
-}
-
-::-webkit-scrollbar-thumb {
-  background: linear-gradient(135deg, #4c6ef5 0%, #364fc7 100%);
-  border-radius: 10px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(135deg, #3b5bdb 0%, #2b41a9 100%);
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 </style>

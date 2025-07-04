@@ -7,17 +7,10 @@ import com.webbandientu.server.Service.DanhMucSanPhamService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
 
-import java.io.File;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 @Service
 public class DanhMucSanPhamServiceImpl implements DanhMucSanPhamService {
@@ -25,64 +18,29 @@ public class DanhMucSanPhamServiceImpl implements DanhMucSanPhamService {
     @Autowired
     private DanhMucSanPhamRepository danhMucRepository;
 
-    private static final String UPLOAD_DIR = "C:\\Users\\My Lenovo\\git\\WebBanDienTu\\webbandientu.client\\public\\uploads\\icons\\";
-
     @Override
-    public DanhMucSanPhamEntity createDanhMuc(DanhMucSanPhamEntity danhMuc, MultipartFile iconFile) {
+    public DanhMucSanPhamEntity createDanhMuc(DanhMucSanPhamEntity danhMuc) {
         TaiKhoanEntity currentUser = getCurrentUser();
         if (currentUser != null) {
             danhMuc.setNguoiTao(currentUser);
         }
         danhMuc.setNgayTao(LocalDateTime.now());
         danhMuc.setDaXoa(false);
-
-        // Xử lý upload ảnh
-        if (iconFile != null && !iconFile.isEmpty()) {
-            try {
-                String fileName = UUID.randomUUID().toString() + "_" + iconFile.getOriginalFilename();
-                Path uploadPath = Paths.get(UPLOAD_DIR);
-                if (!Files.exists(uploadPath)) {
-                    Files.createDirectories(uploadPath);
-                }
-                Path filePath = uploadPath.resolve(fileName);
-                iconFile.transferTo(filePath.toFile());
-                danhMuc.setIcon("/uploads/icons/" + fileName); // Lưu đường dẫn tương đối
-            } catch (IOException e) {
-                throw new RuntimeException("Lỗi khi lưu ảnh: " + e.getMessage());
-            }
-        }
-
         return danhMucRepository.save(danhMuc);
     }
 
     @Override
-    public DanhMucSanPhamEntity updateDanhMuc(String maDanhMuc, DanhMucSanPhamEntity danhMuc, MultipartFile iconFile) {
+    public DanhMucSanPhamEntity updateDanhMuc(String maDanhMuc, DanhMucSanPhamEntity danhMuc) {
         DanhMucSanPhamEntity existing = danhMucRepository.findById(maDanhMuc)
                 .orElseThrow(() -> new RuntimeException("Danh mục không tồn tại"));
         existing.setTenDanhMuc(danhMuc.getTenDanhMuc());
         existing.setMoTa(danhMuc.getMoTa());
+        existing.setIcon(danhMuc.getIcon());
         TaiKhoanEntity currentUser = getCurrentUser();
         if (currentUser != null) {
             existing.setNguoiCapNhat(currentUser);
         }
         existing.setNgayCapNhat(LocalDateTime.now());
-
-        // Xử lý upload ảnh mới (nếu có)
-        if (iconFile != null && !iconFile.isEmpty()) {
-            try {
-                String fileName = UUID.randomUUID().toString() + "_" + iconFile.getOriginalFilename();
-                Path uploadPath = Paths.get(UPLOAD_DIR);
-                if (!Files.exists(uploadPath)) {
-                    Files.createDirectories(uploadPath);
-                }
-                Path filePath = uploadPath.resolve(fileName);
-                iconFile.transferTo(filePath.toFile());
-                existing.setIcon("/uploads/icons/" + fileName); // Cập nhật đường dẫn mới
-            } catch (IOException e) {
-                throw new RuntimeException("Lỗi khi lưu ảnh: " + e.getMessage());
-            }
-        }
-
         return danhMucRepository.save(existing);
     }
 

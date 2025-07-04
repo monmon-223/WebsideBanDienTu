@@ -77,7 +77,7 @@ public class MediaSanPhamServiceImpl implements MediaSanPhamService {
                     media.setSanPham(sanPham);
                     media.setTenMedia(file.getOriginalFilename());
                     media.setDuongDan("/uploads/" + fileName);
-                    media.setLaChinh(false); // Ảnh phụ cho nội dung
+                    media.setLaChinh(false); 
                     media.setNhomMedia(nhomMedia);
                     TaiKhoanEntity currentUser = getCurrentUser();
                     if (currentUser != null) {
