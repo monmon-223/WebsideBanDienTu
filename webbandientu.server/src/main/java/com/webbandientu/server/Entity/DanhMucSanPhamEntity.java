@@ -19,9 +19,11 @@ public class DanhMucSanPhamEntity {
 
     @Column(length = 50, nullable = false)
     private String tenDanhMuc;
-
-    @Column(length = 255)
+    
+    @Column(length = 255, nullable = false)
     private String icon;
+
+
     
     @Column(length = 255)
     private String moTa;

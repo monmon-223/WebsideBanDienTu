@@ -1,10 +1,12 @@
 package com.webbandientu.server.Repository;
 
-import com.webbandientu.server.Entity.MediaSanPhamEntity;
+
+import java.util.List;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-import java.util.List;
+import com.webbandientu.server.Entity.MediaSanPhamEntity;
 
 @Repository
 public interface MediaSanPhamRepository extends JpaRepository<MediaSanPhamEntity, String> {

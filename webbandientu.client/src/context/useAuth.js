@@ -14,6 +14,7 @@ export function useAuth() {
     localStorage.removeItem('token');
     localStorage.removeItem('role');
     localStorage.removeItem('maTaiKhoan');
+    window.location.reload();
   }
 
   return {

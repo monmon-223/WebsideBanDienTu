@@ -1,5 +1,5 @@
 <template>
-  <div class="container mt-5">
+
     <h1 class="text-center mb-4">Quản Lý Danh Mục Sản Phẩm</h1>
 
     <!-- Tabs -->
@@ -62,7 +62,7 @@
               <td>{{ item.maDanhMuc }}</td>
               <td>{{ item.tenDanhMuc }}</td>
               <td>{{ item.moTa }}</td>
-              <td><img v-if="item.icon" :src="`/uploads/icons/${item.icon.split('/uploads/icons/')[1]}`" alt="Icon" style="max-width: 50px; max-height: 50px;" @error="onImageError" /></td>
+              <td></td>
               <td>{{ item.daXoa ? 'Đã xóa' : 'Hoạt động' }}</td>
               <td>
                 <div v-if="!item.daXoa">
@@ -96,11 +96,11 @@
         </div>
       </div>
     </div>
-  </div>
+
 </template>
 
 <script>
-import axios from 'axios';
+import { api } from "../../services/api"; // 👉 Import từ file api.js
 
 export default {
   data() {
@@ -108,18 +108,17 @@ export default {
       danhMucList: [],
       filteredList: [],
       formData: {
-        tenDanhMuc: '',
-        moTa: '',
-        icon: ''
+        tenDanhMuc: "",
+        moTa: "",
+        icon: ""
       },
       file: null,
       previewImage: null,
       editingItem: null,
-      filterText: '',
+      filterText: "",
       showModal: false,
-      modalTitle: '',
-      modalMessage: '',
-      apiUrl: 'http://localhost:8080/api/admin/danh-muc'
+      modalTitle: "",
+      modalMessage: ""
     };
   },
   mounted() {
@@ -128,17 +127,17 @@ export default {
   methods: {
     async fetchDanhMucList() {
       try {
-        const response = await axios.get(this.apiUrl);
-        this.danhMucList = response.data;
+        const data = await api.get("admin/danh-muc");
+        this.danhMucList = data;
         this.filteredList = [...this.danhMucList];
       } catch (error) {
-        this.showNotification('Lỗi', 'Không thể tải danh sách danh mục.');
-        console.error('Lỗi khi tải danh sách:', error);
+        this.showNotification("Lỗi", "Không thể tải danh sách danh mục.");
+        console.error("Lỗi khi tải danh sách:", error);
       }
     },
     handleFileUpload(event) {
       this.file = event.target.files[0];
-      this.previewImage = URL.createObjectURL(this.file); // Hiển thị preview
+      this.previewImage = URL.createObjectURL(this.file);
     },
     filterDanhMuc() {
       this.filteredList = this.danhMucList.filter(item =>
@@ -147,64 +146,72 @@ export default {
     },
     async saveDanhMuc() {
       const formDataToSend = new FormData();
-      formDataToSend.append('danhMuc', new Blob([JSON.stringify({
-        tenDanhMuc: this.formData.tenDanhMuc,
-        moTa: this.formData.moTa
-      })], { type: 'application/json' }));
+      formDataToSend.append(
+        "danhMuc",
+        new Blob(
+          [
+            JSON.stringify({
+              tenDanhMuc: this.formData.tenDanhMuc,
+              moTa: this.formData.moTa
+            })
+          ],
+          { type: "application/json" }
+        )
+      );
       if (this.file) {
-        formDataToSend.append('iconFile', this.file);
+        formDataToSend.append("iconFile", this.file);
       }
 
       try {
         if (this.editingItem) {
-          await axios.put(`${this.apiUrl}/${this.editingItem.maDanhMuc}`, formDataToSend, {
-            headers: { 'Content-Type': 'multipart/form-data' }
+          await api.put(`admin/danh-muc/${this.editingItem.maDanhMuc}`, formDataToSend, {
+            headers: { "Content-Type": "multipart/form-data" }
           });
-          this.showNotification('Thành công', 'Cập nhật danh mục thành công.');
+          this.showNotification("Thành công", "Cập nhật danh mục thành công.");
         } else {
-          await axios.post(this.apiUrl, formDataToSend, {
-            headers: { 'Content-Type': 'multipart/form-data' }
+          await api.post("admin/danh-muc", formDataToSend, {
+            headers: { "Content-Type": "multipart/form-data" }
           });
-          this.showNotification('Thành công', 'Thêm danh mục thành công.');
+          this.showNotification("Thành công", "Thêm danh mục thành công.");
         }
         this.fetchDanhMucList();
         this.resetForm();
       } catch (error) {
-        this.showNotification('Lỗi', `Không thể lưu danh mục: ${error.message}`);
-        console.error('Lỗi khi lưu danh mục:', error);
+        this.showNotification("Lỗi", `Không thể lưu danh mục: ${error.message}`);
+        console.error("Lỗi khi lưu danh mục:", error);
       }
     },
     editDanhMuc(item) {
       this.editingItem = { ...item };
       this.formData = { ...item };
-      this.previewImage = item.icon ? `/uploads/icons/${item.icon.split('/uploads/icons/')[1]}` : null;
-      const tab = new bootstrap.Tab(document.querySelector('#form-tab'));
+      this.previewImage = item.icon ? `/uploads/icons/${item.icon.split("/uploads/icons/")[1]}` : null;
+      const tab = new bootstrap.Tab(document.querySelector("#form-tab"));
       tab.show();
     },
     async deleteDanhMuc(maDanhMuc) {
-      if (confirm('Bạn có chắc muốn xóa danh mục này?')) {
+      if (confirm("Bạn có chắc muốn xóa danh mục này?")) {
         try {
-          await axios.delete(`${this.apiUrl}/${maDanhMuc}`);
+          await api.delete(`admin/danh-muc/${maDanhMuc}`);
           this.fetchDanhMucList();
-          this.showNotification('Thành công', 'Xóa danh mục thành công.');
+          this.showNotification("Thành công", "Xóa danh mục thành công.");
         } catch (error) {
-          this.showNotification('Lỗi', 'Không thể xóa danh mục.');
-          console.error('Lỗi khi xóa danh mục:', error);
+          this.showNotification("Lỗi", "Không thể xóa danh mục.");
+          console.error("Lỗi khi xóa danh mục:", error);
         }
       }
     },
     async activateDanhMuc(maDanhMuc) {
       try {
-        await axios.put(`${this.apiUrl}/activate/${maDanhMuc}`);
+        await api.put(`admin/danh-muc/activate/${maDanhMuc}`);
         this.fetchDanhMucList();
-        this.showNotification('Thành công', 'Kích hoạt lại danh mục thành công.');
+        this.showNotification("Thành công", "Kích hoạt lại danh mục thành công.");
       } catch (error) {
-        this.showNotification('Lỗi', 'Không thể kích hoạt lại danh mục.');
-        console.error('Lỗi khi kích hoạt lại:', error);
+        this.showNotification("Lỗi", "Không thể kích hoạt lại danh mục.");
+        console.error("Lỗi khi kích hoạt lại:", error);
       }
     },
     resetForm() {
-      this.formData = { tenDanhMuc: '', moTa: '', icon: '' };
+      this.formData = { tenDanhMuc: "", moTa: "", icon: "" };
       this.file = null;
       this.previewImage = null;
       this.editingItem = null;
@@ -215,12 +222,13 @@ export default {
       this.showModal = true;
     },
     onImageError(event) {
-      console.error('Lỗi tải ảnh:', event.target.src);
-      event.target.src = ''; // Ẩn ảnh lỗi
+      console.error("Lỗi tải ảnh:", event.target.src);
+      event.target.src = ""; // Ẩn ảnh lỗi
     }
   }
 };
 </script>
+
 
 <style scoped>
 .card {

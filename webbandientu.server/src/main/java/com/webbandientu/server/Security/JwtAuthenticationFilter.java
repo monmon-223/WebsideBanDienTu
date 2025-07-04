@@ -32,6 +32,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         // Lấy header Authorization
         String header = request.getHeader("Authorization");
+        
+
 
         if (header != null && header.startsWith("Bearer ")) {
             String token = header.substring(7); // Bỏ "Bearer "
@@ -54,6 +56,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
                     SecurityContextHolder.getContext().setAuthentication(authentication);
                 }
+                
+                System.out.println("✅ User ID: " + tk.getMaTaiKhoan());
+                System.out.println("✅ Vai trò: " + tk.getVaiTro());
+
+                // Nếu muốn xem full authority
+                SecurityContextHolder.getContext().getAuthentication().getAuthorities()
+                    .forEach(a -> System.out.println("✅ Authority: " + a.getAuthority()));
+
             }
         }
 

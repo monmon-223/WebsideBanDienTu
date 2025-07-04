@@ -7,6 +7,7 @@ import com.webbandientu.server.Security.JwtTokenUtil;
 import com.webbandientu.server.Service.TaiKhoanService;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
@@ -27,31 +28,27 @@ public class AuthController {
         String email = loginData.get("email");
         String matKhau = loginData.get("matKhau");
 
-        // 🔍 Kiểm tra tài khoản tồn tại
-        TaiKhoanEntity tk = taiKhoanService.getByEmail(email)
-            .orElse(null);
+        // 🔎 Kiểm tra tồn tại email
+        TaiKhoanEntity tk = taiKhoanService.getByEmail(email).orElse(null);
 
-        if (tk == null) {
-            return ResponseEntity.status(404).body(Map.of(
-                "status", "fail",
-                "message", "Email không tồn tại trong hệ thống"
-            ));
+        // 🚫 Nếu không tồn tại hoặc sai mật khẩu → trả chung
+        if (tk == null || !passwordEncoder.matches(matKhau, tk.getMatKhau())) {
+            return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(Map.of(
+                    "status", "fail",
+                    "message", "Email hoặc mật khẩu không chính xác"
+                ));
         }
 
-        // ❌ Kiểm tra mật khẩu sai
-        if (!passwordEncoder.matches(matKhau, tk.getMatKhau())) {
-            return ResponseEntity.badRequest().body(Map.of(
-                "status", "fail",
-                "message", "Mật khẩu không chính xác"
-            ));
-        }
-
-        // 🚫 Kiểm tra nếu tài khoản bị xoá
+        // 🚫 Kiểm tra tài khoản bị xóa
         if (tk.isDaXoa()) {
-            return ResponseEntity.status(403).body(Map.of(
-                "status", "fail",
-                "message", "Tài khoản đã bị xoá hoặc vô hiệu hóa"
-            ));
+            return ResponseEntity
+                .status(HttpStatus.FORBIDDEN)
+                .body(Map.of(
+                    "status", "fail",
+                    "message", "Tài khoản đã bị xóa hoặc vô hiệu hóa"
+                ));
         }
 
         // ✅ Đăng nhập thành công → tạo token
@@ -59,32 +56,30 @@ public class AuthController {
         tk.setToken(token);
         taiKhoanService.save(tk);
 
-        // ✅ Lấy thông tin người dùng (hoTen, gioiTinh)
-        ThongTinNguoiDungEntity thongTin = taiKhoanService.getThongTinByTaiKhoanId(tk.getMaTaiKhoan())
-            .orElse(null);
+        // ✅ Lấy thông tin người dùng
+        ThongTinNguoiDungEntity thongTin = taiKhoanService.getThongTinByTaiKhoanId(tk.getMaTaiKhoan()).orElse(null);
 
         return ResponseEntity.ok(Map.of(
-        	    "status", "success",
-        	    "message", "Đăng nhập thành công",
-        	    "token", token,
-        	    "role", tk.getVaiTro(),
-        	    "maTaiKhoan", tk.getMaTaiKhoan(),
-        	    "hoTen", thongTin != null ? thongTin.getHoTen() : "",
-        	    "gioiTinh", thongTin != null ? thongTin.getGioiTinh() : ""
-        	));
-
+            "status", "success",
+            "message", "Đăng nhập thành công",
+            "token", token,
+            "role", tk.getVaiTro(),
+            "maTaiKhoan", tk.getMaTaiKhoan(),
+            "hoTen", thongTin != null ? thongTin.getHoTen() : "",
+            "gioiTinh", thongTin != null ? thongTin.getGioiTinh() : ""
+        ));
     }
-    
-    
-    
+
     @PostMapping("/register")
     public ResponseEntity<?> register(@RequestBody DangKyRequest request) {
-        // ✅ Kiểm tra email đã tồn tại chưa
+        // 🔎 Kiểm tra email tồn tại
         if (taiKhoanService.getByEmail(request.getEmail()).isPresent()) {
-            return ResponseEntity.badRequest().body(Map.of(
-                "status", "fail",
-                "message", "Email đã tồn tại trong hệ thống"
-            ));
+            return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(Map.of(
+                    "status", "fail",
+                    "message", "Email đã tồn tại trong hệ thống"
+                ));
         }
 
         // ✅ Mã hoá mật khẩu
@@ -107,12 +102,11 @@ public class AuthController {
             .gioiTinh(request.getGioiTinh())
             .build();
 
-        taiKhoanService.saveThongTin(thongTin); // ❗Hàm này bạn cần thêm vào `TaiKhoanService`
+        taiKhoanService.saveThongTin(thongTin); // Hàm này bạn cần có trong service
 
         return ResponseEntity.ok(Map.of(
             "status", "success",
             "message", "Đăng ký thành công"
         ));
     }
-
 }

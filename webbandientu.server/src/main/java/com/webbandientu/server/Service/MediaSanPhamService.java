@@ -1,6 +1,6 @@
 package com.webbandientu.server.Service;
 
-import com.webbandientu.server.Entity.MediaSanPhamEntity;
+
 
 import java.io.IOException;
 import java.util.List;
@@ -8,7 +8,13 @@ import java.util.Optional;
 
 import org.springframework.web.multipart.MultipartFile;
 
+import com.webbandientu.server.Entity.MediaSanPhamEntity;
+
 public interface MediaSanPhamService {
+    void save(MediaSanPhamEntity media);
+    List<MediaSanPhamEntity> getBySanPhamId(String maSanPham);
+    void delete(String mediaId);
+    public MediaSanPhamEntity getMainImageBySanPhamId(String maSanPham);
     List<MediaSanPhamEntity> getMediaByNhomMediaId(String maNhomMedia);
     MediaSanPhamEntity uploadMedia(MultipartFile file, String maSanPham, String maNoiDung) throws IOException;
     MediaSanPhamEntity createMedia(MediaSanPhamEntity media);

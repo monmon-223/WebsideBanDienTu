@@ -4,6 +4,9 @@ import com.webbandientu.server.Entity.DanhMucSanPhamEntity;
 import com.webbandientu.server.Entity.TaiKhoanEntity;
 import com.webbandientu.server.Repository.DanhMucSanPhamRepository;
 import com.webbandientu.server.Service.DanhMucSanPhamService;
+
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -20,12 +23,42 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Service
+@RequiredArgsConstructor
 public class DanhMucSanPhamServiceImpl implements DanhMucSanPhamService {
 
     @Autowired
-    private DanhMucSanPhamRepository danhMucRepository;
+    private DanhMucSanPhamRepository danhMucSanPhamRepository;
 
-    private static final String UPLOAD_DIR = "C:\\Users\\My Lenovo\\git\\WebBanDienTu\\webbandientu.client\\public\\uploads\\icons\\";
+    @Override
+    public List<DanhMucSanPhamEntity> getAll() {
+        // Gọi method mới thay vì findAll()
+        return danhMucSanPhamRepository.findByDaXoaFalse();
+    }
+
+
+    @Override
+    public Optional<DanhMucSanPhamEntity> getById(String maDanhMuc) {
+        return danhMucSanPhamRepository.findById(maDanhMuc);
+    }
+
+    @Override
+    public DanhMucSanPhamEntity create(DanhMucSanPhamEntity danhMuc) {
+        return danhMucSanPhamRepository.save(danhMuc);
+    }
+
+    @Override
+    public DanhMucSanPhamEntity update(DanhMucSanPhamEntity danhMuc) {
+        return danhMucSanPhamRepository.save(danhMuc);
+    }
+
+    @Override
+    public void delete(String maDanhMuc) {
+        danhMucSanPhamRepository.deleteById(maDanhMuc);
+    }
+
+   
+
+    private static final String UPLOAD_DIR = "D:\\FPT Polytechnic\\datn\\WebBanDienTu\\webbandientu.client\\public\\uploads\\icons\\";
 
     @Override
     public DanhMucSanPhamEntity createDanhMuc(DanhMucSanPhamEntity danhMuc, MultipartFile iconFile) {
@@ -52,12 +85,12 @@ public class DanhMucSanPhamServiceImpl implements DanhMucSanPhamService {
             }
         }
 
-        return danhMucRepository.save(danhMuc);
+        return danhMucSanPhamRepository.save(danhMuc);
     }
 
     @Override
     public DanhMucSanPhamEntity updateDanhMuc(String maDanhMuc, DanhMucSanPhamEntity danhMuc, MultipartFile iconFile) {
-        DanhMucSanPhamEntity existing = danhMucRepository.findById(maDanhMuc)
+        DanhMucSanPhamEntity existing = danhMucSanPhamRepository.findById(maDanhMuc)
                 .orElseThrow(() -> new RuntimeException("Danh mục không tồn tại"));
         existing.setTenDanhMuc(danhMuc.getTenDanhMuc());
         existing.setMoTa(danhMuc.getMoTa());
@@ -83,12 +116,12 @@ public class DanhMucSanPhamServiceImpl implements DanhMucSanPhamService {
             }
         }
 
-        return danhMucRepository.save(existing);
+        return danhMucSanPhamRepository.save(existing);
     }
 
     @Override
     public void deleteDanhMuc(String maDanhMuc) {
-        DanhMucSanPhamEntity existing = danhMucRepository.findById(maDanhMuc)
+        DanhMucSanPhamEntity existing = danhMucSanPhamRepository.findById(maDanhMuc)
                 .orElseThrow(() -> new RuntimeException("Danh mục không tồn tại"));
         existing.setDaXoa(true);
         existing.setNgayXoa(LocalDateTime.now());
@@ -96,22 +129,22 @@ public class DanhMucSanPhamServiceImpl implements DanhMucSanPhamService {
         if (currentUser != null) {
             existing.setNguoiXoa(currentUser);
         }
-        danhMucRepository.save(existing);
+        danhMucSanPhamRepository.save(existing);
     }
 
     @Override
     public Optional<DanhMucSanPhamEntity> getDanhMucById(String maDanhMuc) {
-        return danhMucRepository.findById(maDanhMuc);
+        return danhMucSanPhamRepository.findById(maDanhMuc);
     }
 
     @Override
     public List<DanhMucSanPhamEntity> getAllDanhMucs() {
-        return danhMucRepository.findAll();
+        return danhMucSanPhamRepository.findAll();
     }
 
     @Override
     public void activateDanhMuc(String maDanhMuc) {
-        DanhMucSanPhamEntity existing = danhMucRepository.findById(maDanhMuc)
+        DanhMucSanPhamEntity existing = danhMucSanPhamRepository.findById(maDanhMuc)
                 .orElseThrow(() -> new RuntimeException("Danh mục không tồn tại"));
         if (existing.isDaXoa()) {
             existing.setDaXoa(false);
@@ -120,7 +153,7 @@ public class DanhMucSanPhamServiceImpl implements DanhMucSanPhamService {
                 existing.setNguoiCapNhat(currentUser);
             }
             existing.setNgayCapNhat(LocalDateTime.now());
-            danhMucRepository.save(existing);
+            danhMucSanPhamRepository.save(existing);
         }
     }
 

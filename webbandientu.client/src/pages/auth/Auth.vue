@@ -1,76 +1,42 @@
 <template>
   <Layout>
-    <!-- Overlay loading -->
-    <div
-      v-if="loading"
-      class="loading-overlay d-flex flex-column align-items-center justify-content-center"
-    >
-      <div class="ai-spinner mb-3"></div>
-      <div class="loading-text">Đang xử lý<span class="loading-dots">...</span></div>
-      <div class="loading-quote text-muted mt-2">⚡ Vui lòng chờ hệ thống kết nối!</div>
-    </div>
+    <div class="container py-5 d-flex justify-content-center align-items-center min-vh-100 position-relative">
+      
+      <div class="card shadow-lg border-0 rounded-4 overflow-hidden" style="width: 100%; max-width: 500px;">
+        <div class="bg-primary" style="height: 5px;"></div>
+        <div class="card-body p-4">
+          <h2 class="text-center fw-bold mb-3">{{ flipped ? 'Đăng ký' : 'Đăng nhập' }}</h2>
+          <p class="text-center text-muted mb-2">{{ flipped ? 'Vui lòng nhập thông tin đăng ký' : 'Vui lòng nhập thông tin đăng nhập của bạn' }}</p>
 
-    <!-- Auth UI -->
-    <div class="auth-wrapper container py-5">
-      <div class="auth-container">
-        <!-- Header -->
-        <div class="auth-header text-center mb-4">
-          <h1 class="text-3xl fw-bold text-dark">
-            {{ activeTab === 'login' ? 'Chào mừng bạn quay lại' : 'Tạo tài khoản mới tại' }}
-            <span class="text-primary">TechStore</span>
-          </h1>
-          <p class="auth-subtitle mt-2 text-muted">
-            {{
-              activeTab === 'login'
-                ? 'Vui lòng đăng nhập để tiếp tục mua sắm các sản phẩm điện tử chất lượng cao.'
-                : 'Tạo tài khoản để nhận ưu đãi và trải nghiệm mua sắm tiện lợi.'
-            }}
-          </p>
-        </div>
+          <!-- Flip container -->
+          <div class="form-container position-relative" style="height: 560px;">
+            <div :class="['form', { flipped }]" style="width: 100%; height: 100%;">
+              <!-- Front: Login -->
+              <div class="form-front position-absolute w-100 h-100">
+                <DangNhap />
+                <div class="text-center mt-2">
+                  <p class="m-0">
+                    Bạn chưa có tài khoản?
+                    <button type="button" @click="flipForm" class="btn btn-link custom-link p-0 align-baseline">Đăng ký ngay</button>
+                  </p>
+                </div>
 
-        <!-- Tabs -->
-        <div class="auth-tabs d-flex justify-content-center mb-4">
-          <button
-            :class="['tab-button', activeTab === 'login' ? 'active' : '']"
-            @click="activeTab = 'login'"
-          >
-            Đăng nhập
-          </button>
-          <button
-            :class="['tab-button', activeTab === 'register' ? 'active' : '']"
-            @click="activeTab = 'register'"
-          >
-            Đăng ký
-          </button>
-        </div>
+              </div>
 
-        <!-- Form -->
-        <component
-          :is="activeTab === 'login' ? DangNhap : DangKy"
-          @switch-tab="activeTab = $event"
-          @loading="loading = $event"
-        />
+              <!-- Back: Register -->
+              <div class="form-back position-absolute w-100 h-100">
+                <DangKy />
+                <div class="text-center mt-0">
+                  <p class="m-0">
+                    Bạn đã có tài khoản?
+                    <button type="button" @click="flipForm" class="btn btn-link custom-link p-0 align-baseline">Đăng nhập ngay</button>
+                  </p>
+                </div>
 
-        <!-- SVG -->
-        <div class="text-center mt-5">
-          <svg width="200" height="100" viewBox="0 0 200 100" fill="none">
-            <path
-              d="M100 10C88.9543 10 80 18.9543 80 30C80 41.0457 88.9543 50 100 50C111.046 50 120 41.0457 120 30C120 18.9543 111.046 10 100 10Z"
-              fill="#0d6efd"
-              fill-opacity="0.1"
-            />
-            <path
-              d="M100 20C94.4772 20 90 24.4772 90 30C90 35.5228 94.4772 40 100 40C105.523 40 110 35.5228 110 30C110 24.4772 105.523 20 100 20Z"
-              fill="#0d6efd"
-            />
-            <path
-              d="M60 70C60 58.9543 68.9543 50 80 50H120C131.046 50 140 58.9543 140 70V90H60V70Z"
-              fill="#0d6efd"
-              fill-opacity="0.1"
-            />
-            <path d="M20 80L40 40L60 80H20Z" fill="#198754" fill-opacity="0.2" />
-            <path d="M140 80L160 40L180 80H140Z" fill="#198754" fill-opacity="0.2" />
-          </svg>
+              </div>
+            </div>
+          </div>
+
         </div>
       </div>
     </div>
@@ -79,26 +45,77 @@
 
 <script setup>
 import { ref, watchEffect } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { useRoute } from 'vue-router';
 import DangNhap from './DangNhap.vue';
 import DangKy from './DangKy.vue';
 import Layout from '../../layouts/Layout.vue';
-import { useAuth } from '@/context/useAuth';
 
-const { login } = useAuth();
-
+const flipped = ref(false);
 const route = useRoute();
-const router = useRouter();
+const language = ref('vi');
 
-const activeTab = ref('login');
-const loading = ref(false);
-
-// Đồng bộ tab theo query param
 watchEffect(() => {
   const tab = route.query.tab;
-  if (tab === 'login' || tab === 'register') {
-    activeTab.value = tab;
+  if (tab === 'register') {
+    flipped.value = true;
+  } else {
+    flipped.value = false;
   }
 });
+
+function flipForm() {
+  flipped.value = !flipped.value;
+}
+
+
 </script>
 
+
+<style scoped>
+.form-container {
+  perspective: 1000px;
+}
+.form {
+  transition: transform 0.8s;
+  transform-style: preserve-3d;
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.form.flipped {
+  transform: rotateY(180deg);
+}
+.form-front, .form-back {
+  backface-visibility: hidden;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.form-back {
+  transform: rotateY(180deg);
+}
+.custom-link {
+  text-decoration: none;
+  position: relative;
+  font-weight: 600;
+}
+.custom-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0%;
+  height: 2px;
+  background-color: #0d6efd;
+  transition: width 0.3s;
+}
+.custom-link:hover::after {
+  width: 100%;
+}
+.custom-link:hover {
+  text-decoration: none;
+  color: #0d6efd;
+}
+
+
+</style>
