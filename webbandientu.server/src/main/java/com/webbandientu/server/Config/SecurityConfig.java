@@ -2,6 +2,8 @@ package com.webbandientu.server.Config;
 
 
 import com.webbandientu.server.Repository.TaiKhoanRepository;
+import com.webbandientu.server.Security.CustomAccessDeniedHandler;
+import com.webbandientu.server.Security.CustomAuthenticationEntryPoint;
 import com.webbandientu.server.Security.JwtAuthenticationFilter;
 import com.webbandientu.server.Security.JwtTokenUtil;
 import lombok.RequiredArgsConstructor;
@@ -25,30 +27,41 @@ public class SecurityConfig {
     // ✅ Inject các class cần thiết
     private final JwtTokenUtil jwtTokenUtil; // Xử lý JWT
     private final TaiKhoanRepository taiKhoanRepository; // Truy vấn người dùng từ DB
+    
+    private final CustomAuthenticationEntryPoint authenticationEntryPoint; // ✅ Inject
+    private final CustomAccessDeniedHandler accessDeniedHandler;           // ✅ Inject
 
+
+    /**
+     * Cấu hình bảo mật Spring Security
+     * - Tắt CSRF (do dùng JWT, không dùng session)
+     * - Cấu hình các URL được phép truy cập
+     * - Gán custom entrypoint & access denied handler để trả JSON chuẩn
+     */
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        // ✅ Tắt CSRF vì không dùng cookie/session (dùng JWT)
-        http.csrf().disable()
+        http
+        .cors() // ✅ Bật CORS (phần này quan trọng)
+        .and()
+        .csrf().disable()
+        .sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+        .and()
+        .authorizeHttpRequests(auth -> auth
+            .requestMatchers("/api/auth/**").permitAll()
+            .requestMatchers("/api/public/**").permitAll()
+            .requestMatchers("/api/admin/**").hasRole("QuanTri")
+            .anyRequest().authenticated()
+        )
+        .exceptionHandling(exception -> exception
+            .authenticationEntryPoint(authenticationEntryPoint)
+            .accessDeniedHandler(accessDeniedHandler)
+        )
+        .addFilterBefore(
+            new JwtAuthenticationFilter(jwtTokenUtil, taiKhoanRepository),
+            UsernamePasswordAuthenticationFilter.class
+        );
 
-            // ✅ Không tạo session (stateless), vì sử dụng JWT
-            .sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-            .and()
 
-            // ✅ Cấu hình quyền truy cập các đường dẫn
-//            .authorizeHttpRequests(auth -> auth
-//                .requestMatchers("/api/auth/**").permitAll() // Không cần login với auth API
-//                .requestMatchers("/api/admin/**").hasRole("QuanTri") // Cần role ADMIN
-//                .anyRequest().authenticated() // Tất cả route khác đều yêu cầu đăng nhập
-//            )
-
-            // ✅ Thêm filter để kiểm tra JWT trước khi xử lý Username/Password
-            .addFilterBefore(
-                new JwtAuthenticationFilter(jwtTokenUtil, taiKhoanRepository),
-                UsernamePasswordAuthenticationFilter.class
-            );
-
-        // ✅ Trả về chuỗi filter đã cấu hình
         return http.build();
     }
 

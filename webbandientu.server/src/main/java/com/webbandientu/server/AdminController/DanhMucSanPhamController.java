@@ -10,6 +10,9 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/admin/danh-muc")
@@ -37,7 +40,18 @@ public class DanhMucSanPhamController {
         danhMucService.deleteDanhMuc(maDanhMuc);
         return ResponseEntity.ok().build();
     }
+    @DeleteMapping("/{maDanhMuc}")
+    public ResponseEntity<Void> deleteDanhMuc(@PathVariable String maDanhMuc) {
+        danhMucService.deleteDanhMuc(maDanhMuc);
+        return ResponseEntity.ok().build();
+    }
 
+    @GetMapping("/{maDanhMuc}")
+    public ResponseEntity<DanhMucSanPhamDTO> getDanhMucById(@PathVariable String maDanhMuc) {
+        Optional<DanhMucSanPhamEntity> danhMuc = danhMucService.getDanhMucById(maDanhMuc);
+        return danhMuc.map(entity -> ResponseEntity.ok(convertToDTO(entity)))
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
     @GetMapping("/{maDanhMuc}")
     public ResponseEntity<DanhMucSanPhamDTO> getDanhMucById(@PathVariable String maDanhMuc) {
         Optional<DanhMucSanPhamEntity> danhMuc = danhMucService.getDanhMucById(maDanhMuc);
@@ -53,7 +67,20 @@ public class DanhMucSanPhamController {
                 .collect(Collectors.toList());
         return ResponseEntity.ok(dtos);
     }
+    @GetMapping
+    public ResponseEntity<List<DanhMucSanPhamDTO>> getAllDanhMucs() {
+        List<DanhMucSanPhamEntity> entities = danhMucService.getAllDanhMucs();
+        List<DanhMucSanPhamDTO> dtos = entities.stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(dtos);
+    }
 
+    @PutMapping("/activate/{maDanhMuc}")
+    public ResponseEntity<Void> activateDanhMuc(@PathVariable String maDanhMuc) {
+        danhMucService.activateDanhMuc(maDanhMuc);
+        return ResponseEntity.ok().build();
+    }
     @PutMapping("/activate/{maDanhMuc}")
     public ResponseEntity<Void> activateDanhMuc(@PathVariable String maDanhMuc) {
         danhMucService.activateDanhMuc(maDanhMuc);

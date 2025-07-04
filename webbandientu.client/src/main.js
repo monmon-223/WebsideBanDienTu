@@ -5,4 +5,28 @@ import router from './router'
 import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap";
 
-createApp(App).use(router).mount('#app') 
+import Toast from "vue-toastification";
+import "vue-toastification/dist/index.css";
+
+const toastOptions = {
+  position: "bottom-right", // 👈 Thêm dòng này
+  timeout: 3000,
+  closeOnClick: true,
+  pauseOnHover: true,
+    draggable: true,
+    transitionDuration: 200,
+  transition: "Vue-Toastification__fade",
+  showCloseButtonOnHover: false,
+    hideProgressBar: false,
+    toastClassName: "custom-toast-no-bg",
+  bodyClassName: "custom-toast-body-no-bg"
+};
+
+// ✅ Tạo app trước
+const app = createApp(App);
+
+app.use(router);
+app.use(Toast, toastOptions);
+
+// ✅ Mount cuối cùng
+app.mount('#app');

@@ -7,19 +7,18 @@ const isProduction = window.location.hostname.includes("webbandientu.vn");
 // 🌐 Gán URL API phù hợp với môi trường
 let API_URL = "";
 if (isLocalhost) {
-  API_URL = "http://localhost:8080/api"; // Môi trường local
+  API_URL = "http://localhost:8080/api";
 } else if (isProduction) {
-  API_URL = "https://webbandientu.vn/api"; // Môi trường thật
+  API_URL = "https://webbandientu.vn/api";
 }
 
-// 🧾 Ghi log thông tin môi trường
 console.log("🌐 Môi trường đang chạy:", isLocalhost ? "Local" : "Production");
 console.log("🔗 API URL:", API_URL);
 
 // 🏗️ Tạo instance Axios
 const axiosInstance = axios.create({
   baseURL: API_URL,
-  withCredentials: true, // Gửi cookie nếu có
+  withCredentials: true,
   headers: {
     "Content-Type": "application/json",
     Accept: "application/json",
@@ -38,24 +37,24 @@ axiosInstance.interceptors.request.use((config) => {
   return config;
 }, Promise.reject);
 
-// 🚨 Xử lý lỗi khi nhận response
+// 🚨 Xử lý response
 axiosInstance.interceptors.response.use(
   (response) => {
-    // Nếu response trả về định dạng đặc biệt từ .NET Core
+    if (response.data && response.data.status && response.data.data !== undefined) {
+      return response.data.data;
+    }
     if (response.data && response.data.$values) {
       console.log("🧩 Phát hiện định dạng – trích mảng từ $values");
-      return response.data;
+      return response.data.$values;
     }
-    return response.data; // Trả lại data bình thường
+    return response.data;
   },
   (error) => {
-    // Nếu token hết hạn hoặc không hợp lệ → xóa token
     if (error.response?.status === 401) {
       localStorage.removeItem("token");
       console.warn("🔐 Token hết hạn hoặc sai – đã xóa khỏi localStorage");
     }
 
-    // Ghi log chi tiết lỗi
     console.error("❌ Lỗi API:", {
       message: error.message,
       url: error.config?.url,
@@ -63,14 +62,13 @@ axiosInstance.interceptors.response.use(
       data: JSON.stringify(error.response?.data || {}).slice(0, 300),
     });
 
-    // Trả lỗi chi tiết để xử lý bên ngoài
     return Promise.reject(
       error.response ? { ...error, data: error.response.data } : error
     );
   }
 );
 
-// 🛠️ Chuẩn hoá URL trước khi gọi API (tránh lỗi lặp /api/api)
+// 🛠️ Chuẩn hoá URL
 const normalizeUrl = (url) => {
   if (url.includes("/api/api")) url = url.replace("/api/api", "/api");
   return url.startsWith("/") ? url.substring(1) : url;
@@ -78,52 +76,27 @@ const normalizeUrl = (url) => {
 
 // 📦 Các phương thức gọi API
 export const api = {
-  get: (url, config) =>
+  get: (url, config = {}) =>
     axiosInstance.get(normalizeUrl(url), config),
 
-  post: (url, data, config) =>
+  post: (url, data, config = {}) =>
     axiosInstance.post(normalizeUrl(url), data, config),
 
-  put: (url, data, config) => {
-    // Gửi PUT dưới dạng POST + header override
-    return axiosInstance.post(normalizeUrl(url), data, {
-      ...config,
-      headers: {
-        ...config?.headers,
-        "X-HTTP-Method-Override": "PUT",
-      },
-    });
-  },
+  put: (url, data, config = {}) =>
+    axiosInstance.put(normalizeUrl(url), data, config),
 
-  patch: (url, data, config) => {
-    return axiosInstance.post(normalizeUrl(url), data, {
-      ...config,
-      headers: {
-        ...config?.headers,
-        "X-HTTP-Method-Override": "PATCH",
-      },
-    });
-  },
+  patch: (url, data, config = {}) =>
+    axiosInstance.patch(normalizeUrl(url), data, config),
 
-  delete: (url, config) => {
-    return axiosInstance.post(normalizeUrl(url), {}, {
-      ...config,
-      headers: {
-        ...config?.headers,
-        "X-HTTP-Method-Override": "DELETE",
-      },
-    });
-  },
+  delete: (url, config = {}) =>
+    axiosInstance.delete(normalizeUrl(url), config),
 
-  // 📤 Upload file có thể kèm thêm dữ liệu bổ sung
   uploadFile: (url, file, extraData = {}) => {
     const formData = new FormData();
     formData.append("file", file);
-
     for (const key in extraData) {
       formData.append(key, extraData[key]);
     }
-
     return axiosInstance.post(normalizeUrl(url), formData, {
       headers: {
         "Content-Type": "multipart/form-data",

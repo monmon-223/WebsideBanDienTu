@@ -1,5 +1,5 @@
 <template>
-  <div class="container mt-5">
+
     <h1 class="text-center mb-4">Quản Lý Khuyến Mãi</h1>
 
     <!-- Tabs -->
@@ -141,7 +141,7 @@
         </div>
       </div>
     </div>
-  </div>
+
 </template>
 
 <script>

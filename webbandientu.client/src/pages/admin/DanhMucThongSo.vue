@@ -1,13 +1,15 @@
 ```vue
 <template>
-  <div class="media-management">
-    <div class="main-card">
-      <div class="card-header">
-        <h1 class="title">
-          <i class="fas fa-list-alt me-2"></i> Quản Lý Danh Mục Thông Số
-        </h1>
-        <p class="header-subtitle">Hệ thống quản lý danh mục thông số sản phẩm</p>
-      </div>
+  <div class="container-fluid mt-4">
+    <div class="row justify-content-center">
+      <div class="col-12 col-xl-11">
+        <div class="main-card">
+          <div class="card-header text-center">
+            <h1 class="title mb-2">
+              <i class="fas fa-list-alt me-3"></i>Quản Lý Danh Mục Thông Số
+            </h1>
+            <p class="header-subtitle">Hệ thống quản lý danh mục thông số sản phẩm</p>
+          </div>
 
       <!-- Navigation Pills -->
       <div class="nav-container">
@@ -210,7 +212,7 @@
         </div>
       </div>
     </div>
-  </div>
+
 </template>
 
 <script>

@@ -1,7 +1,10 @@
 package com.webbandientu.server.Entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
 import jakarta.persistence.*;
 import lombok.*;
+import net.minidev.json.annotate.JsonIgnore;
 
 @Entity
 @Table(name = "ChiTietGioHang")
@@ -17,11 +20,16 @@ public class ChiTietGioHangEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "maGioHang", nullable = false)
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
     private GioHangEntity gioHang;
 
+  
+    
+    
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "maSanPham", nullable = false)
-    private SanPhamEntity sanPham;
+    @JoinColumn(name = "maSanPham")
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
+	private SanPhamEntity sanPham;
 
     @Column(name = "soLuong", nullable = false)
     private int soLuong;

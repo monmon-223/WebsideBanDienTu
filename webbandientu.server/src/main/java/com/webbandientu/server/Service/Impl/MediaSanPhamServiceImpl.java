@@ -33,10 +33,40 @@ import java.util.stream.Collectors;
 @Service
 public class MediaSanPhamServiceImpl implements MediaSanPhamService {
 
-    private static final Logger logger = LoggerFactory.getLogger(MediaSanPhamServiceImpl.class);
-
     @Autowired
     private MediaSanPhamRepository mediaSanPhamRepository;
+
+    @Override
+    public void save(MediaSanPhamEntity media) {
+        mediaSanPhamRepository.save(media);
+    }
+
+    @Override
+    public List<MediaSanPhamEntity> getBySanPhamId(String maSanPham) {
+        return mediaSanPhamRepository.findAll()
+                .stream()
+                .filter(m -> !m.isDaXoa() && m.getSanPham() != null && m.getSanPham().getMaSanPham().equals(maSanPham))
+                .toList();
+    }
+
+    @Override
+    public void delete(String mediaId) {
+        mediaSanPhamRepository.deleteById(mediaId);
+    }
+    
+    @Override
+    public MediaSanPhamEntity getMainImageBySanPhamId(String maSanPham) {
+        return mediaSanPhamRepository.findAll()
+                .stream()
+                .filter(m -> !m.isDaXoa() && m.isLaChinh() && m.getSanPham() != null && m.getSanPham().getMaSanPham().equals(maSanPham))
+                .findFirst()
+                .orElse(null);
+    }
+
+
+    private static final Logger logger = LoggerFactory.getLogger(MediaSanPhamServiceImpl.class);
+
+    
 
     @Autowired
     private NhomMediaSanPhamService nhomMediaSanPhamService;

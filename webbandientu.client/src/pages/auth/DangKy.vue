@@ -1,92 +1,106 @@
 <template>
-  <form class="auth-form" @submit.prevent="handleRegister">
-    <!-- Họ tên -->
-    <div class="mb-3">
-      <label class="form-label">Họ và tên</label>
+  <form @submit.prevent="handleRegister" class="p-4 bg-white rounded">
+    <!-- Họ và tên -->
+    <div class="form-floating mb-3">
       <input
         type="text"
-        class="form-control"
+        id="register-name"
         v-model="hoTen"
-        placeholder="Nhập họ tên đầy đủ"
+        class="form-control"
+        placeholder="Họ và tên"
         required
       />
+      <label for="register-name">Họ và tên</label>
     </div>
 
     <!-- Email -->
-    <div class="mb-3">
-      <label class="form-label">Email</label>
+    <div class="form-floating mb-3">
       <input
         type="email"
-        class="form-control"
+        id="register-email"
         v-model="email"
-        placeholder="Nhập email"
+        class="form-control"
+        placeholder="Email"
         required
       />
+      <label for="register-email">Email</label>
     </div>
 
     <!-- Mật khẩu -->
-    <div class="mb-3">
-      <label class="form-label">Mật khẩu</label>
+    <div class="form-floating mb-3 position-relative">
       <input
-        type="password"
-        class="form-control"
+        :type="showPassword ? 'text' : 'password'"
+        id="register-password"
         v-model="matKhau"
-        placeholder="Nhập mật khẩu"
+        class="form-control"
+        placeholder="Mật khẩu"
         required
       />
+      <label for="register-password">Mật khẩu</label>
+      <i
+        class="fa fa-eye toggle-password"
+        @click="showPassword = !showPassword"
+        style="position: absolute; top: 50%; right: 15px; transform: translateY(-50%); cursor: pointer;"
+      ></i>
+    </div>
+
+    <!-- Xác nhận mật khẩu -->
+    <div class="form-floating mb-3 position-relative">
+      <input
+        :type="showConfirmPassword ? 'text' : 'password'"
+        id="confirm-password"
+        v-model="confirmPassword"
+        class="form-control"
+        placeholder="Xác nhận mật khẩu"
+        required
+      />
+      <label for="confirm-password">Xác nhận mật khẩu</label>
+      <i
+        class="fa fa-eye toggle-password"
+        @click="showConfirmPassword = !showConfirmPassword"
+        style="position: absolute; top: 50%; right: 15px; transform: translateY(-50%); cursor: pointer;"
+      ></i>
     </div>
 
     <!-- Số điện thoại -->
-    <div class="mb-3">
-      <label class="form-label">Số điện thoại</label>
+    <div class="form-floating mb-3">
       <input
-        type="text"
-        class="form-control"
+        type="tel"
+        id="register-phone"
         v-model="dienThoai"
-        placeholder="Nhập số điện thoại"
+        class="form-control"
+        placeholder="Số điện thoại"
+        required
       />
+      <label for="register-phone">Số điện thoại</label>
     </div>
 
     <!-- Giới tính -->
     <div class="mb-3">
-      <label class="form-label">Giới tính</label>
-      <select class="form-select" v-model="gioiTinh">
-        <option value="Nam">Nam</option>
-        <option value="Nữ">Nữ</option>
-        <option value="Khác">Khác</option>
-      </select>
+      <label class="form-label d-block">Giới tính</label>
+      <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" v-model="gioiTinh" id="male" value="Nam" />
+        <label class="form-check-label" for="male">Nam</label>
+      </div>
+      <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" v-model="gioiTinh" id="female" value="Nữ" />
+        <label class="form-check-label" for="female">Nữ</label>
+      </div>
+      <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" v-model="gioiTinh" id="other" value="Khác" />
+        <label class="form-check-label" for="other">Khác</label>
+      </div>
     </div>
 
-    <!-- Nút đăng ký -->
-    <button type="submit" class="btn btn-success w-100" :disabled="loading">
-      {{ loading ? "⏳ Đang đăng ký..." : "Đăng ký" }}
+    <!-- Error -->
+    <div v-if="errorMessage" class="alert alert-danger text-center p-2">
+      {{ errorMessage }}
+    </div>
+
+    <!-- Button -->
+    <button type="submit" class="btn btn-primary w-100 p-2" :disabled="loading">
+      {{ loading ? "Đang đăng ký..." : "Đăng ký" }}
     </button>
-
-    <!-- Thông báo lỗi -->
-    <div v-if="errorMessage" class="alert alert-danger mt-3 text-center">
-      ⚠️ {{ errorMessage }}
-    </div>
-
-    <!-- Gợi ý đăng nhập -->
-    <div class="text-center mt-3">
-      Đã có tài khoản?
-      <button type="button" class="btn btn-link p-0" @click="$emit('switch-tab', 'login')">
-        Đăng nhập ngay
-      </button>
-    </div>
-
-    <!-- Tính năng -->
-    <ul class="list-group list-group-flush mt-4">
-      <li class="list-group-item d-flex align-items-center">
-        <span class="me-2 text-success">✔</span> Nhận ưu đãi khi đăng ký mới
-      </li>
-      <li class="list-group-item d-flex align-items-center">
-        <span class="me-2 text-success">✔</span> Theo dõi đơn hàng và quản lý tài khoản
-      </li>
-      <li class="list-group-item d-flex align-items-center">
-        <span class="me-2 text-success">✔</span> Hỗ trợ 24/7 cho khách hàng thân thiết
-      </li>
-    </ul>
   </form>
 </template>
 
@@ -99,11 +113,22 @@ const matKhau = ref("");
 const hoTen = ref("");
 const dienThoai = ref("");
 const gioiTinh = ref("Nam");
+const confirmPassword = ref("");
+
+const showPassword = ref(false);
+const showConfirmPassword = ref(false);
+
 const loading = ref(false);
 const errorMessage = ref("");
 
 const handleRegister = async () => {
   errorMessage.value = "";
+
+  if (matKhau.value !== confirmPassword.value) {
+    errorMessage.value = "Mật khẩu xác nhận không khớp.";
+    return;
+  }
+
   loading.value = true;
   try {
     await api.post("/auth/register", {
@@ -113,27 +138,19 @@ const handleRegister = async () => {
       dienThoai: dienThoai.value,
       gioiTinh: gioiTinh.value,
     });
+
     alert("🎉 Đăng ký thành công! Bạn có thể đăng nhập.");
+
+    email.value = "";
+    matKhau.value = "";
+    hoTen.value = "";
+    dienThoai.value = "";
+    gioiTinh.value = "Nam";
+    confirmPassword.value = "";
   } catch (err) {
-    errorMessage.value = err?.data || "Đăng ký thất bại.";
+    errorMessage.value = err?.data?.message || "Đăng ký thất bại.";
   } finally {
     loading.value = false;
   }
 };
 </script>
-
-<style scoped>
-.auth-form {
-  animation: fadeIn 0.4s ease;
-}
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-</style>

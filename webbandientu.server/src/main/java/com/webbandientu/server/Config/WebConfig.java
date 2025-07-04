@@ -9,14 +9,19 @@ import org.springframework.web.servlet.config.annotation.*;
 public class WebConfig implements WebMvcConfigurer {
 
     // Cấu hình CORS cho toàn bộ API
-    @Override
+	
+	@Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/**")
-            .allowedOrigins("http://localhost:3000", "http://localhost:5173") // React/Vue dev server
+            .allowedOrigins("http://localhost:5173") // ✅ URL dev (Vue)
+            // Nếu deploy thật, thêm domain thật, ví dụ:
+            // .allowedOrigins("https://webbandientu.vn")
             .allowedMethods("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS")
             .allowedHeaders("*")
-            .allowCredentials(true);
+            .allowCredentials(true)
+            .exposedHeaders("Authorization", "Content-Type");
     }
+
 
     // Cấu hình tài nguyên tĩnh (nếu bạn dùng frontend tích hợp vào Spring Boot)
 //    @Override

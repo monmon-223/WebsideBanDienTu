@@ -163,11 +163,11 @@
         </div>
       </div>
     </div>
-  </div>
+
 </template>
 
 <script>
-import axios from 'axios';
+import { api } from "../../services/api"; // 👉 Import từ file api.js
 
 export default {
   data() {
@@ -175,9 +175,9 @@ export default {
       danhMucList: [],
       filteredList: [],
       formData: {
-        tenDanhMuc: '',
-        moTa: '',
-        icon: ''
+        tenDanhMuc: "",
+        moTa: "",
+        icon: ""
       },
       editingItem: null,
       filterText: '',
@@ -195,8 +195,8 @@ export default {
   methods: {
     async fetchDanhMucList() {
       try {
-        const response = await axios.get(this.apiUrl);
-        this.danhMucList = response.data;
+        const data = await api.get("admin/danh-muc");
+        this.danhMucList = data;
         this.filteredList = [...this.danhMucList];
       } catch (error) {
         this.showNotification('error', 'Lỗi', 'Không thể tải danh sách danh mục.');
@@ -240,9 +240,9 @@ export default {
       tab.show();
     },
     async deleteDanhMuc(maDanhMuc) {
-      if (confirm('Bạn có chắc muốn xóa danh mục này?')) {
+      if (confirm("Bạn có chắc muốn xóa danh mục này?")) {
         try {
-          await axios.delete(`${this.apiUrl}/${maDanhMuc}`);
+          await api.delete(`admin/danh-muc/${maDanhMuc}`);
           this.fetchDanhMucList();
           this.showNotification('success', 'Thành công', 'Xóa danh mục thành công.');
         } catch (error) {
@@ -253,7 +253,7 @@ export default {
     },
     async activateDanhMuc(maDanhMuc) {
       try {
-        await axios.put(`${this.apiUrl}/activate/${maDanhMuc}`);
+        await api.put(`admin/danh-muc/activate/${maDanhMuc}`);
         this.fetchDanhMucList();
         this.showNotification('success', 'Thành công', 'Kích hoạt lại danh mục thành công.');
       } catch (error) {
@@ -280,6 +280,7 @@ export default {
   }
 };
 </script>
+
 
 <style scoped>
 @import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css');
