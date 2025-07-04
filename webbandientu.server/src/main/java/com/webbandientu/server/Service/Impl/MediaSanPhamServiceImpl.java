@@ -77,7 +77,7 @@ public class MediaSanPhamServiceImpl implements MediaSanPhamService {
     @Autowired
     private NoiDungChiTietRepository noiDungChiTietRepository;
 
-    private static final String UPLOAD_DIR = "C:/Users/My Lenovo/git/WebBanDienTu/webbandientu.server/src/main/resources/static/uploads/img/";
+    private static final String UPLOAD_DIR = "src/main/resources/static/uploads/img/";
   
     @Override
     public List<MediaSanPhamEntity> getMediaByNhomMediaId(String maNhomMedia) {
