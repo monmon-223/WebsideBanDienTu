@@ -1,12 +1,10 @@
-
 import { createRouter, createWebHistory } from 'vue-router';
 import axios from 'axios';
-
 
 import TrangChu from '../pages/public/TrangChu.vue';
 import ChiTietSanPham from '../pages/public/ChiTietSanPham.vue';
 import LienHe from '../pages/public/LienHe.vue';
-import DanhMuc from '../pages/public/DanhMuc.vue'
+import DanhMuc from '../pages/public/DanhMuc.vue';
 import DangNhap from '../pages/auth/DangNhap.vue';
 import DangKy from '../pages/auth/DangKy.vue';
 import Auth from '../pages/auth/Auth.vue';
@@ -24,110 +22,40 @@ import XuLyDonHang from '../pages/nhanvien/XuLyDonHang.vue';
 import HoTroKhachHang from '../pages/nhanvien/HoTroKhachHang.vue';
 import DonHangCuaToi from '../pages/khachhang/DonHangCuaToi.vue';
 import ThongTinCaNhan from '../pages/khachhang/ThongTinCaNhan.vue';
-import GioHang from '../pages/khachhang/GioHang.vue'
+import GioHang from '../pages/khachhang/GioHang.vue';
 
 const routes = [
-  {
-    path: '/',
-    component: TrangChu
-  },
-  {
-    path: '/san-pham/:id',
-    component: ChiTietSanPham
-  },
-  {
-    path: '/lien-he',
-    component: LienHe
-  },
-   { path: '/gio-hang', component: GioHang },
-  {
-    path: '/auth',
-    component: Auth
-  },
-    { path: '/don-hang', component: DonHangCuaToi },
-  { path: '/thong-tin', component: ThongTinCaNhan },
-
-  {
-    path: '/dang-nhap',
-    component: DangNhap
-  },
-  {
-    path: '/dang-ky',
-    component: DangKy
-  
-  },
+  { path: '/', component: TrangChu },
+  { path: '/san-pham/:id', component: ChiTietSanPham },
+  { path: '/lien-he', component: LienHe },
+  { path: '/gio-hang', component: GioHang },
+  { path: '/auth', component: Auth },
+  { path: '/dang-nhap', component: DangNhap },
+  { path: '/dang-ky', component: DangKy },
   { path: '/danh-muc', component: DanhMuc },
-  {
-    path: '/admin',
-    component: BangDieuKhien,
-    meta: { layout: 'Manager', requiresAuth: true }
-  },
-  {
-    path: '/admin/thong-so-san-pham',
-    component: ThongSoSanPham,
-    meta: { layout: 'Manager', requiresAuth: true }
-  },
-  {
-    path: '/admin/don-hang',
-    component: QuanLyDonHang,
-    meta: { layout: 'Manager', requiresAuth: true }
-  },
-  {
-    path: '/admin/danh-muc',
-    component: QlDanhMuc,
-    meta: { layout: 'Manager', requiresAuth: true }
-  },
-  {
-    path: '/admin/thuong-hieu',
-    component: ThuongHieuSanPham,
-    meta: { layout: 'Manager', requiresAuth: true }
-  },
-  {
-    path: '/admin/san-pham',
-    component: SanPham,
-    meta: { layout: 'Manager', requiresAuth: true }
-  },
-  {
-    path: '/admin/media-san-pham',
-    component: MediaSanPham,
-    meta: { layout: 'Manager', requiresAuth: true }
-  },
-  {
-    path: '/admin/danh-muc-thong-so',
-    component: DanhMucThongSo,
-    meta: { layout: 'Manager', requiresAuth: true }
-  },
-  {
-    path: '/admin/banner',
-    component: QuanLyBanner,
-    meta: { layout: 'Manager', requiresAuth: true }
-  },
-  {
-    path: '/admin/thong-tin-san-pham',
-    component: ThongTinSanPham,
-    meta: { layout: 'Manager', requiresAuth: true }
-  },
-  {
-    path: '/nhan-vien/xu-ly-don-hang',
-    component: XuLyDonHang,
-    meta: { layout: 'Manager', requiresAuth: true }
-  },
-  {
-    path: '/nhan-vien/ho-tro',
-    component: HoTroKhachHang,
-    meta: { layout: 'Manager', requiresAuth: true }
-  },
-  {
-    path: '/khach-hang/don-hang',
-    component: DonHangCuaToi,
-    meta: { layout: 'public' }
-  },
-  {
-    path: '/khach-hang/thong-tin',
-    component: ThongTinCaNhan,
-    meta: { layout: 'public' }
-  },
-  { path: '/:pathMatch(.*)*', redirect: '/' } // fallback
+
+  // 👤 Tài khoản khách hàng
+  { path: '/tai-khoan', component: ThongTinCaNhan, meta: { layout: 'public' } },
+  { path: '/khach-hang/don-hang', component: DonHangCuaToi, meta: { layout: 'public' } },
+
+  // 🛠 Admin
+  { path: '/admin', component: BangDieuKhien, meta: { layout: 'Manager', requiresAuth: true } },
+  { path: '/admin/thong-so-san-pham', component: ThongSoSanPham, meta: { layout: 'Manager', requiresAuth: true } },
+  { path: '/admin/don-hang', component: QuanLyDonHang, meta: { layout: 'Manager', requiresAuth: true } },
+  { path: '/admin/danh-muc', component: QlDanhMuc, meta: { layout: 'Manager', requiresAuth: true } },
+  { path: '/admin/thuong-hieu', component: ThuongHieuSanPham, meta: { layout: 'Manager', requiresAuth: true } },
+  { path: '/admin/san-pham', component: SanPham, meta: { layout: 'Manager', requiresAuth: true } },
+  { path: '/admin/media-san-pham', component: MediaSanPham, meta: { layout: 'Manager', requiresAuth: true } },
+  { path: '/admin/danh-muc-thong-so', component: DanhMucThongSo, meta: { layout: 'Manager', requiresAuth: true } },
+  { path: '/admin/banner', component: QuanLyBanner, meta: { layout: 'Manager', requiresAuth: true } },
+  { path: '/admin/thong-tin-san-pham', component: ThongTinSanPham, meta: { layout: 'Manager', requiresAuth: true } },
+
+  // 👷 Nhân viên
+  { path: '/nhan-vien/xu-ly-don-hang', component: XuLyDonHang, meta: { layout: 'Manager', requiresAuth: true } },
+  { path: '/nhan-vien/ho-tro', component: HoTroKhachHang, meta: { layout: 'Manager', requiresAuth: true } },
+
+  // fallback
+  { path: '/:pathMatch(.*)*', redirect: '/' }
 ];
 
 const router = createRouter({
