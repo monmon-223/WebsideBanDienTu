@@ -316,7 +316,7 @@
                       <td>{{ getDanhMucName(item.maDanhMuc) }}</td>
                       <td>
                         <div class="image-container">
-                          <img v-if="item.mainImage" :src="`http://localhost:8080${item.mainImage}?t=${Date.now()}`" alt="Ảnh chính" class="media-thumbnail" @error="onImageError" />
+                          <img v-if="item.mainImage" :src="`http://localhost:5173/${item.mainImage}?t=${Date.now()}`" alt="Ảnh chính" class="media-thumbnail" @error="onImageError" />
                           <div v-else class="no-image">
                             <i class="fas fa-image"></i>
                             <span>N/A</span>

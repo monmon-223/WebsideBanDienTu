@@ -1,10 +1,12 @@
 package com.webbandientu.server.Entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDateTime;
 
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler", "nguoiTao", "nguoiCapNhat", "nguoiXoa"}) // ✅ Thêm dòng này
 @Entity
 @Table(name = "DanhMucSanPham")
 @Data
@@ -19,18 +21,16 @@ public class DanhMucSanPhamEntity {
 
     @Column(length = 50, nullable = false)
     private String tenDanhMuc;
-    
+
     @Column(length = 255, nullable = false)
     private String icon;
 
-
-    
     @Column(length = 255)
     private String moTa;
-    
+
     @Column(nullable = false)
     private LocalDateTime ngayTao;
-    
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "nguoiTao")
     private TaiKhoanEntity nguoiTao;
