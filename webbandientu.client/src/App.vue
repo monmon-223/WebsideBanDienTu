@@ -1,13 +1,36 @@
-<script setup>
-import { ref, provide, onMounted } from 'vue'
-import { api } from '@/services/api'
+<template>
 
-const cartCount = ref(0)
+  <div class="bg-gray-50">
+    <component :is="layouts[currentLayout]">
+      <router-view />
+    </component>
+  </div>
+</template>
+
+
+
+
+
+<script setup>
+import { ref, provide, onMounted, computed } from 'vue';
+import { useRouter } from 'vue-router';
+import ManagerLayout from './layouts/managerlaout/ManagerLayout.vue';
+import PublicLayout from './layouts/Layout.vue';
+import { api } from '@/services/api';
+
+const layouts = {
+  ManagerLayout,
+  PublicLayout
+}
+
+const currentLayout = ref('PublicLayout');  // Mặc định layout Public
+
+const cartCount = ref(0);
 
 const loadCartCount = async () => {
   try {
     const res = await api.get(`/gio-hang/count`);
-    cartCount.value = res || 0; // ✅ Lấy đúng field "data"
+    cartCount.value = res || 0;
     console.log("🧮 Cart count (API):", cartCount.value);
   } catch (error) {
     console.error("❌ Lỗi lấy cart count:", error.data?.message || error.message);
@@ -15,21 +38,27 @@ const loadCartCount = async () => {
   }
 }
 
-provide('cartCount', cartCount)
-provide('loadCartCount', loadCartCount)
+provide('cartCount', cartCount);
+provide('loadCartCount', loadCartCount);
 
 onMounted(() => {
-  loadCartCount()
-})
+  loadCartCount();
+});
+
+// Giả sử sau này bạn có logic để đổi layout:
+const router = useRouter();
+router.afterEach((to) => {
+  if (to.meta.layout === 'Manager') {
+    currentLayout.value = 'ManagerLayout';
+  } else {
+    currentLayout.value = 'PublicLayout';
+  }
+});
 </script>
 
 
 
-<template>
-  <div class="bg-gray-50">
-    <router-view />
-  </div>
-</template>
+
 
 
 
@@ -48,6 +77,8 @@ onMounted(() => {
   padding: 0 !important;
 }
 
-
+.app-container {
+  min-height: 100vh;
+  overflow-x: hidden;
+}
 </style>
-

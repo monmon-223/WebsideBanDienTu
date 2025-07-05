@@ -1,486 +1,440 @@
 <template>
+  <div class="media-management">
+    <div class="main-card">
+      <div class="card-header">
+        <h1 class="title">
+          <i class="fas fa-photo-video me-2"></i> Quản Lý Media
+        </h1>
+        <p class="header-subtitle">Hệ thống quản lý nhóm và chi tiết media</p>
+      </div>
 
-    <div class="row justify-content-center">
-      <div class="col-12 col-xl-11">
-        <div class="main-card">
-          <div class="card-header text-center">
-            <h1 class="title mb-2">
-              <i class="fas fa-photo-video me-3"></i>
-              Quản Lý Media
-            </h1>
-            <p class="header-subtitle">Hệ thống quản lý nhóm và chi tiết media</p>
-          </div>
+      <!-- Navigation Pills -->
+      <div class="nav-container">
+        <ul class="nav nav-pills nav-justified mb-3" id="myTab" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button
+              class="nav-link active"
+              id="nhom-tab"
+              data-bs-toggle="tab"
+              data-bs-target="#nhom"
+              type="button"
+              role="tab"
+              aria-controls="nhom"
+              aria-selected="true"
+            >
+              <i class="fas fa-layer-group me-2"></i> Nhóm Media
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button
+              class="nav-link"
+              id="media-tab"
+              data-bs-toggle="tab"
+              data-bs-target="#media"
+              type="button"
+              role="tab"
+              aria-controls="media"
+              aria-selected="false"
+            >
+              <i class="fas fa-images me-2"></i> Chi Tiết Media
+            </button>
+          </li>
+        </ul>
+      </div>
 
-          <!-- Navigation Pills -->
-          <div class="nav-container">
-            <ul class="nav nav-pills nav-justified mb-3" id="myTab" role="tablist">
-              <li class="nav-item" role="presentation">
-                <button 
-                  class="nav-link active" 
-                  id="nhom-tab" 
-                  data-bs-toggle="tab" 
-                  data-bs-target="#nhom" 
-                  type="button" 
-                  role="tab" 
-                  aria-controls="nhom" 
-                  aria-selected="true"
-                >
-                  <i class="fas fa-layer-group me-2"></i>
-                  Nhóm Media
-                </button>
-              </li>
-              <li class="nav-item" role="presentation">
-                <button 
-                  class="nav-link" 
-                  id="media-tab" 
-                  data-bs-toggle="tab" 
-                  data-bs-target="#media" 
-                  type="button" 
-                  role="tab" 
-                  aria-controls="media" 
-                  aria-selected="false"
-                >
-                  <i class="fas fa-images me-2"></i>
-                  Chi Tiết Media
-                </button>
-              </li>
-            </ul>
-          </div>
-
-          <!-- Tab Content -->
-          <div class="tab-content" id="myTabContent">
-            <!-- Tab Nhóm Media -->
-            <div class="tab-pane fade show active" id="nhom" role="tabpanel" aria-labelledby="nhom-tab">
-              <div class="content-section">
-                <div class="section-header">
-                  <h5 class="section-title">
-                    <i class="fas fa-list me-2"></i>
-                    Danh Sách Nhóm Media
-                  </h5>
-                </div>
-                
-                <!-- Search Bar -->
-                <div class="search-container mb-4">
-                  <div class="input-group">
-                    <span class="input-group-text">
-                      <i class="fas fa-search"></i>
-                    </span>
-                    <input 
-                      v-model="filterNhomText" 
-                      type="text" 
-                      class="form-control search-input" 
-                      placeholder="Tìm kiếm nhóm media theo tên, mã hoặc mô tả..." 
-                      @input="filterNhomMedia" 
-                    />
-                  </div>
-                </div>
-
-                <!-- Data Table -->
-                <div class="table-container">
-                  <div class="table-responsive">
-                    <table class="table table-hover modern-table">
-                      <thead>
-                        <tr>
-                          <th><i class="fas fa-hashtag me-2"></i>Mã Nhóm</th>
-                          <th><i class="fas fa-tag me-2"></i>Tên Nhóm</th>
-                          <th><i class="fas fa-info-circle me-2"></i>Mô Tả</th>
-                          <th><i class="fas fa-counter me-2"></i>Số Media</th>
-                          <th><i class="fas fa-toggle-on me-2"></i>Trạng Thái</th>
-                          <th><i class="fas fa-cogs me-2"></i>Hành Động</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr v-for="nhom in filteredNhomList" :key="nhom.maNhomMedia" class="table-row">
-                          <td class="fw-bold text-primary">{{ nhom.maNhomMedia }}</td>
-                          <td class="fw-medium">{{ nhom.tenNhom }}</td>
-                          <td class="text-muted">{{ nhom.moTa || 'Chưa có mô tả' }}</td>
-                          <td>
-                            <span class="badge bg-info rounded-pill">{{ nhom.mediaCount || 0 }}</span>
-                          </td>
-                          <td>
-                            <span :class="nhom.daXoa ? 'badge bg-danger' : 'badge bg-success'">
-                              <i :class="nhom.daXoa ? 'fas fa-times' : 'fas fa-check'" class="me-1"></i>
-                              {{ nhom.daXoa ? 'Đã xóa' : 'Hoạt động' }}
-                            </span>
-                          </td>
-                          <td>
-                            <div class="btn-group" role="group">
-                              <button @click="editNhomMedia(nhom)" class="btn btn-warning btn-sm action-btn">
-                                <i class="fas fa-edit"></i>
-                              </button>
-                              <button @click="viewMedia(nhom.maNhomMedia)" class="btn btn-info btn-sm action-btn">
-                                <i class="fas fa-eye"></i>
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </div>
+      <!-- Tab Content -->
+      <div class="tab-content" id="myTabContent">
+        <!-- Tab Nhóm Media -->
+        <div class="tab-pane fade show active" id="nhom" role="tabpanel" aria-labelledby="nhom-tab">
+          <div class="content-section">
+            <div class="section-header">
+              <h5 class="section-title">
+                <i class="fas fa-list me-2"></i> Danh Sách Nhóm Media
+              </h5>
             </div>
 
-            <!-- Tab Chi Tiết Media -->
-            <div class="tab-pane fade" id="media" role="tabpanel" aria-labelledby="media-tab">
-              <div class="content-section">
-                <div class="section-header">
-                  <h5 class="section-title">
-                    <i class="fas fa-images me-2"></i>
-                    Danh Sách Media
-                    <span v-if="selectedNhomMa" class="text-primary">- Nhóm {{ selectedNhomMa }}</span>
-                  </h5>
-                </div>
-
-                <div v-if="selectedNhomMa">
-                  <!-- Search Bar -->
-                  <div class="search-container mb-4">
-                    <div class="input-group">
-                      <span class="input-group-text">
-                        <i class="fas fa-search"></i>
-                      </span>
-                      <input 
-                        v-model="filterMediaText" 
-                        type="text" 
-                        class="form-control search-input" 
-                        placeholder="Tìm kiếm media theo tên, mã, mô tả hoặc trạng thái..." 
-                        @input="filterMedia" 
-                      />
-                    </div>
-                  </div>
-
-                  <!-- Loading Indicator -->
-                  <div v-if="isLoadingMedia" class="text-center py-4">
-                    <div class="spinner-border text-primary" role="status">
-                      <span class="visually-hidden">Đang tải...</span>
-                    </div>
-                  </div>
-
-                  <!-- Data Table -->
-                  <div v-else class="table-container">
-                    <div class="table-responsive">
-                      <table class="table table-hover modern-table">
-                        <thead>
-                          <tr>
-                            <th><i class="fas fa-hashtag me-2"></i>Mã Media</th>
-                            <th><i class="fas fa-tag me-2"></i>Tên Media</th>
-                            <th><i class="fas fa-info-circle me-2"></i>Mô Tả</th>
-                            <th><i class="fas fa-image me-2"></i>Ảnh</th>
-                            <th><i class="fas fa-star me-2"></i>Là Chính</th>
-                            <th><i class="fas fa-toggle-on me-2"></i>Trạng Thái</th>
-                            <th><i class="fas fa-cogs me-2"></i>Hành Động</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          <tr v-for="media in filteredMediaList" :key="`${media.maMedia}-${imageRefreshKey}`" class="table-row">
-                            <td class="fw-bold text-primary">{{ media.maMedia }}</td>
-                            <td class="fw-medium">{{ media.tenMedia }}</td>
-                            <td class="text-muted">{{ media.moTa || 'Chưa có mô tả' }}</td>
-                            <td>
-                              <div class="image-container">
-                                <img 
-                                  v-if="media.duongDan" 
-                                  :src="getImageUrl(media.maMedia, media.duongDan)" 
-                                  :alt="media.tenMedia"
-                                  :key="`img-${media.maMedia}-${imageRefreshKey}`"
-                                  class="media-thumbnail"
-                                  @error="onImageError"
-                                  @load="onImageLoad"
-                                />
-                                <div v-else class="no-image">
-                                  <i class="fas fa-image"></i>
-                                  <span>N/A</span>
-                                </div>
-                              </div>
-                            </td>
-                            <td>
-                              <span :class="media.laChinh ? 'badge bg-success' : 'badge bg-secondary'">
-                                <i :class="media.laChinh ? 'fas fa-check' : 'fas fa-times'" class="me-1"></i>
-                                {{ media.laChinh ? 'Có' : 'Không' }}
-                              </span>
-                            </td>
-                            <td>
-                              <span :class="media.daXoa ? 'badge bg-danger' : 'badge bg-success'">
-                                <i :class="media.daXoa ? 'fas fa-times' : 'fas fa-check'" class="me-1"></i>
-                                {{ media.daXoa ? 'Đã xóa' : 'Hoạt động' }}
-                              </span>
-                            </td>
-                            <td>
-                              <div v-if="!media.daXoa" class="btn-group" role="group">
-                                <button @click="openUpdateMediaModal(media)" class="btn btn-warning btn-sm action-btn">
-                                  <i class="fas fa-edit"></i>
-                                </button>
-                                <button @click="openDeleteMediaModal(media.maMedia)" class="btn btn-danger btn-sm action-btn">
-                                  <i class="fas fa-trash"></i>
-                                </button>
-                              </div>
-                              <div v-else>
-                                <button @click="activateMedia(media.maMedia)" class="btn btn-success btn-sm action-btn">
-                                  <i class="fas fa-undo me-1"></i>
-                                  Kích hoạt
-                                </button>
-                              </div>
-                            </td>
-                          </tr>
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                </div>
-                
-                <div v-else class="empty-state">
-                  <div class="empty-state-content">
-                    <i class="fas fa-folder-open empty-state-icon"></i>
-                    <h5 class="empty-state-title">Chưa chọn nhóm media</h5>
-                    <p class="empty-state-text">Vui lòng chọn một nhóm media từ tab "Nhóm Media" để xem chi tiết.</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Modal Chỉnh sửa Nhóm Media -->
-    <div v-if="showEditNhomModal" class="modal fade show d-block" tabindex="-1" @click.self="closeEditNhomModal">
-      <div class="modal-overlay"></div>
-      <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content modern-modal">
-          <div class="modal-header" :class="{'bg-primary': mode === 'create', 'bg-warning': mode === 'edit'}">
-            <h5 class="modal-title text-white">
-              <i class="fas fa-edit me-2"></i>
-              Chỉnh sửa Nhóm Media
-            </h5>
-            <button type="button" class="btn-close btn-close-white" @click="closeEditNhomModal"></button>
-          </div>
-          <div class="modal-body">
-            <form @submit.prevent="saveNhomMedia">
-              <div class="mb-4">
-                <label class="form-label">
-                  <i class="fas fa-tag me-2"></i>Tên Nhóm
-                </label>
-                <input v-model="editNhomForm.tenNhom" type="text" class="form-control modern-input" required />
-              </div>
-              <div class="mb-4">
-                <label class="form-label">
-                  <i class="fas fa-info-circle me-2"></i>Mô Tả
-                </label>
-                <textarea v-model="editNhomForm.moTa" class="form-control modern-input" rows="3" placeholder="Nhập mô tả..."></textarea>
-              </div>
-              <div class="d-flex justify-content-end gap-3">
-                <button type="button" class="btn btn-secondary modern-btn" @click="closeEditNhomModal">
-                  <i class="fas fa-times me-2"></i>Hủy
-                </button>
-                <button type="submit" class="btn btn-primary modern-btn" :disabled="isProcessing">
-                  <i class="fas fa-save me-2"></i>{{ isProcessing ? 'Đang lưu...' : 'Lưu' }}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Modal Cập nhật Media -->
-    <div v-if="showUpdateMediaModal" class="modal fade show d-block" tabindex="-1" @click.self="closeUpdateMediaModal">
-      <div class="modal-overlay"></div>
-      <div class="modal-dialog modal-dialog-centered modal-lg">
-        <div class="modal-content modern-modal">
-          <div class="modal-header" :class="{'bg-primary': mode === 'create', 'bg-warning': mode === 'edit'}">
-            <h5 class="modal-title text-white">
-              <i class="fas fa-edit me-2"></i>
-              Cập nhật Media
-            </h5>
-            <button type="button" class="btn-close btn-close-white" @click="closeUpdateMediaModal"></button>
-          </div>
-          <div class="modal-body">
-            <form @submit.prevent="updateMedia">
-              <div class="mb-4">
-                <label class="form-label">
-                  <i class="fas fa-tag me-2"></i>Tên Media
-                </label>
-                <input v-model="updateMediaForm.tenMedia" type="text" class="form-control modern-input" required />
-              </div>
-              <div class="mb-4">
-                <label class="form-label">
-                  <i class="fas fa-upload me-2"></i>Chọn File Mới
-                </label>
-                <input 
-                  type="file" 
-                  class="form-control modern-input" 
-                  accept="image/*"
-                  @change="handleFileChange" 
+            <!-- Search Bar -->
+            <div class="search-container mb-3">
+              <div class="input-group">
+                <span class="input-group-text">
+                  <i class="fas fa-search"></i>
+                </span>
+                <input
+                  v-model="filterNhomText"
+                  type="text"
+                  class="form-control search-input"
+                  placeholder="Tìm kiếm nhóm media theo tên, mã hoặc mô tả..."
+                  @input="filterNhomMedia"
                 />
               </div>
-              
-              <!-- Current Image Display -->
-              <div v-if="!previewImage && updateMediaForm.duongDan" class="mb-4">
-                <label class="form-label">
-                  <i class="fas fa-image me-2"></i>Ảnh hiện tại
-                </label>
-                <div class="current-image-container">
-                  <img 
-                    :src="getImageUrl(updateMediaForm.maMedia, updateMediaForm.duongDan)" 
-                    :alt="updateMediaForm.tenMedia"
-                    class="current-image"
+            </div>
+
+            <!-- Data Table -->
+            <div class="table-container">
+              <div class="table-responsive">
+                <table class="table table-hover modern-table">
+                  <thead>
+                    <tr>
+                      <th><i class="fas fa-hashtag me-2"></i>Mã Nhóm</th>
+                      <th><i class="fas fa-tag me-2"></i>Tên Nhóm</th>
+                      <th><i class="fas fa-info-circle me-2"></i>Mô Tả</th>
+                      <th><i class="fas fa-counter me-2"></i>Số Media</th>
+                      <th><i class="fas fa-toggle-on me-2"></i>Trạng Thái</th>
+                      <th><i class="fas fa-cogs me-2"></i>Hành Động</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="nhom in filteredNhomList" :key="nhom.maNhomMedia" class="table-row">
+                      <td class="fw-bold text-primary">{{ nhom.maNhomMedia }}</td>
+                      <td class="fw-medium">{{ nhom.tenNhom }}</td>
+                      <td class="text-muted">{{ nhom.moTa || 'Chưa có mô tả' }}</td>
+                      <td>
+                        <span class="badge bg-info rounded-pill">{{ nhom.mediaCount || 0 }}</span>
+                      </td>
+                      <td>
+                        <span :class="nhom.daXoa ? 'badge bg-danger' : 'badge bg-success'">
+                          <i :class="nhom.daXoa ? 'fas fa-times' : 'fas fa-check'" class="me-1"></i>
+                          {{ nhom.daXoa ? 'Đã xóa' : 'Hoạt động' }}
+                        </span>
+                      </td>
+                      <td>
+                        <div class="btn-group" role="group">
+                          <button @click="editNhomMedia(nhom)" class="btn btn-warning btn-sm action-btn">
+                            <i class="fas fa-edit"></i>
+                          </button>
+                          <button @click="viewMedia(nhom.maNhomMedia)" class="btn btn-info btn-sm action-btn">
+                            <i class="fas fa-eye"></i>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab Chi Tiết Media -->
+        <div class="tab-pane fade" id="media" role="tabpanel" aria-labelledby="media-tab">
+          <div class="content-section">
+            <div class="section-header">
+              <h5 class="section-title">
+                <i class="fas fa-images me-2"></i> Danh Sách Media
+                <span v-if="selectedNhomMa" class="text-primary">- Nhóm {{ selectedNhomMa }}</span>
+              </h5>
+            </div>
+
+            <div v-if="selectedNhomMa">
+              <!-- Search Bar -->
+              <div class="search-container mb-3">
+                <div class="input-group">
+                  <span class="input-group-text">
+                    <i class="fas fa-search"></i>
+                  </span>
+                  <input
+                    v-model="filterMediaText"
+                    type="text"
+                    class="form-control search-input"
+                    placeholder="Tìm kiếm media theo tên, mã, mô tả hoặc trạng thái..."
+                    @input="filterMedia"
                   />
                 </div>
               </div>
-              
-              <!-- Preview Image -->
-              <div v-if="previewImage" class="mb-4">
-                <label class="form-label">
-                  <i class="fas fa-eye me-2"></i>Xem trước ảnh mới
-                </label>
-                <div class="preview-container">
-                  <img :src="previewImage" alt="Preview" class="preview-image" />
-                  <button type="button" class="btn btn-sm btn-outline-danger remove-preview" @click="removePreview">
-                    <i class="fas fa-times"></i>
-                  </button>
+
+              <!-- Loading Indicator -->
+              <div v-if="isLoadingMedia" class="text-center py-3">
+                <div class="spinner-border text-primary" role="status">
+                  <span class="visually-hidden">Đang tải...</span>
                 </div>
               </div>
-              
-              <div class="d-flex justify-content-end gap-3">
-                <button type="button" class="btn btn-secondary modern-btn" @click="closeUpdateMediaModal">
-                  <i class="fas fa-times me-2"></i>Hủy
-                </button>
-                <button type="submit" class="btn btn-primary modern-btn" :disabled="isProcessing">
-                  <i class="fas fa-save me-2"></i>{{ isProcessing ? 'Đang cập nhật...' : 'Cập nhật' }}
-                </button>
+
+              <!-- Data Table -->
+              <div v-else class="table-container">
+                <div class="table-responsive">
+                  <table class="table table-hover modern-table">
+                    <thead>
+                      <tr>
+                        <th><i class="fas fa-hashtag me-2"></i>Mã Media</th>
+                        <th><i class="fas fa-tag me-2"></i>Tên Media</th>
+                        <th><i class="fas fa-info-circle me-2"></i>Mô Tả</th>
+                        <th><i class="fas fa-image me-2"></i>Ảnh</th>
+                        <th><i class="fas fa-star me-2"></i>Là Chính</th>
+                        <th><i class="fas fa-toggle-on me-2"></i>Trạng Thái</th>
+                        <th><i class="fas fa-cogs me-2"></i>Hành Động</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr v-for="media in filteredMediaList" :key="`${media.maMedia}-${imageRefreshKey}`" class="table-row">
+                        <td class="fw-bold text-primary">{{ media.maMedia }}</td>
+                        <td class="fw-medium">{{ media.tenMedia }}</td>
+                        <td class="text-muted">{{ media.moTa || 'Chưa có mô tả' }}</td>
+                        <td>
+                          <div class="image-container">
+                            <img
+                              v-if="media.duongDan !== null && media.duongDan.trim() !== ''"
+                              :src="getImageUrl(media.maMedia, media.duongDan)"
+                              :alt="media.tenMedia"
+                              :key="`img-${media.maMedia}-${imageRefreshKey}`"
+                              class="media-thumbnail"
+                              @error="onImageError"
+                              @load="onImageLoad"
+                            />
+                            <div v-else class="no-image">
+                              <i class="fas fa-image"></i>
+                              <span>N/A</span>
+                            </div>
+                          </div>
+                        </td>
+                        <td>
+                          <span :class="media.laChinh ? 'badge bg-success' : 'badge bg-secondary'">
+                            <i :class="media.laChinh ? 'fas fa-check' : 'fas fa-times'" class="me-1"></i>
+                            {{ media.laChinh ? 'Có' : 'Không' }}
+                          </span>
+                        </td>
+                        <td>
+                          <span :class="media.daXoa ? 'badge bg-danger' : 'badge bg-success'">
+                            <i :class="media.daXoa ? 'fas fa-times' : 'fas fa-check'" class="me-1"></i>
+                            {{ media.daXoa ? 'Đã xóa' : 'Hoạt động' }}
+                          </span>
+                        </td>
+                        <td>
+                          <div v-if="!media.daXoa" class="btn-group" role="group">
+                            <button @click="openUpdateMediaModal(media)" class="btn btn-warning btn-sm action-btn">
+                              <i class="fas fa-edit"></i>
+                            </button>
+                            <button @click="openDeleteMediaModal(media.maMedia)" class="btn btn-danger btn-sm action-btn">
+                              <i class="fas fa-trash"></i>
+                            </button>
+                          </div>
+                          <div v-else>
+                            <button @click="activateMedia(media.maMedia)" class="btn btn-success btn-sm action-btn">
+                              <i class="fas fa-undo me-1"></i> Kích hoạt
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
               </div>
-            </form>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Modal Xác nhận Xóa Media -->
-    <div v-if="showDeleteMediaModal" class="modal fade show d-block" tabindex="-1" @click.self="closeDeleteMediaModal">
-      <div class="modal-overlay"></div>
-      <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content modern-modal">
-          <div class="modal-header bg-danger text-white">
-            <h5 class="modal-title">
-              <i class="fas fa-exclamation-triangle me-2"></i>Xác Nhận Xóa Media
-            </h5>
-            <button type="button" class="btn-close btn-close-white" @click="closeDeleteMediaModal"></button>
-          </div>
-          <div class="modal-body text-center">
-            <div class="warning-icon mb-3">
-              <i class="fas fa-trash-alt text-danger"></i>
             </div>
-            <p class="mb-0">Bạn có chắc muốn xóa media với mã: <strong>{{ deleteMediaId }}</strong>?</p>
-            <small class="text-muted">Hành động này không thể hoàn tác.</small>
+
+            <div v-else class="empty-state">
+              <div class="empty-state-content">
+                <i class="fas fa-folder-open empty-state-icon"></i>
+                <h5 class="empty-state-title">Chưa chọn nhóm media</h5>
+                <p class="empty-state-text">Vui lòng chọn một nhóm media từ tab "Nhóm Media" để xem chi tiết.</p>
+              </div>
+            </div>
           </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-secondary modern-btn" @click="closeDeleteMediaModal">
-              <i class="fas fa-times me-2"></i>Hủy
-            </button>
-            <button type="button" class="btn btn-danger modern-btn" @click="confirmDeleteMedia" :disabled="isProcessing">
-              <i class="fas fa-trash me-2"></i>{{ isProcessing ? 'Đang xóa...' : 'Xác Nhận Xóa' }}
-            </button>
+        </div>
+      </div>
+
+      <!-- Modal Chỉnh sửa Nhóm Media -->
+      <div v-if="showEditNhomModal" class="modal fade show d-block" tabindex="-1" @click.self="closeEditNhomModal">
+        <div class="modal-overlay"></div>
+        <div class="modal-dialog modal-dialog-centered modal-md">
+          <div class="modal-content modern-modal" style="z-index: 1051;">
+            <div class="modal-header" style="background-color: #154592; padding: 1rem;">
+              <h5 class="modal-title" style="color: white;">
+                <i class="fas fa-edit me-2"></i> Chỉnh sửa Nhóm Media
+              </h5>
+              <button type="button" class="btn-close btn-close-white" @click="closeEditNhomModal"></button>
+            </div>
+            <div class="modal-body">
+              <form @submit.prevent="saveNhomMedia" class="form-container">
+                <div class="mb-3">
+                  <label class="form-label">Tên Nhóm</label>
+                  <input v-model="editNhomForm.tenNhom" type="text" class="form-control modern-input" required />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Mô Tả</label>
+                  <textarea v-model="editNhomForm.moTa" class="form-control modern-input" rows="2" placeholder="Nhập mô tả..."></textarea>
+                </div>
+                <div class="d-flex justify-content-end gap-2">
+                  <button type="button" class="btn btn-secondary modern-btn" @click="closeEditNhomModal">
+                    <i class="fas fa-times me-2"></i>Hủy
+                  </button>
+                  <button type="submit" class="btn btn-primary modern-btn" :disabled="isProcessing">
+                    <i class="fas fa-save me-2"></i>{{ isProcessing ? 'Đang lưu...' : 'Lưu' }}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Cập nhật Media -->
+      <div v-if="showUpdateMediaModal" class="modal fade show d-block" tabindex="-1" @click.self="closeUpdateMediaModal">
+        <div class="modal-overlay"></div>
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+          <div class="modal-content modern-modal" style="z-index: 1051;">
+            <div class="modal-header" style="background-color: #b5bc26; padding: 1rem;">
+              <h5 class="modal-title" style="color: white;">
+                <i class="fas fa-edit me-2"></i> Cập nhật Media
+              </h5>
+              <button type="button" class="btn-close btn-close-white" @click="closeUpdateMediaModal"></button>
+            </div>
+            <div class="modal-body">
+              <form @submit.prevent="updateMedia" class="form-container">
+                <div class="mb-3">
+                  <label class="form-label">Tên Media</label>
+                  <input v-model="updateMediaForm.tenMedia" type="text" class="form-control modern-input" required />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Chọn File Mới</label>
+                  <input
+                    type="file"
+                    class="form-control modern-input"
+                    accept="image/*"
+                    @change="handleFileChange"
+                  />
+                </div>
+
+                <!-- Current Image Display -->
+                <div v-if="!previewImage && updateMediaForm.duongDan" class="mb-3">
+                  <label class="form-label">Ảnh hiện tại</label>
+                  <div class="current-image-container">
+                    <img
+                      :src="getImageUrl(updateMediaForm.maMedia, updateMediaForm.duongDan)"
+                      :alt="updateMediaForm.tenMedia"
+                      class="current-image"
+                    />
+                  </div>
+
+                </div>
+
+                <!-- Preview Image -->
+                <div v-if="previewImage" class="mb-3">
+                  <label class="form-label">Xem trước ảnh mới</label>
+                  <div class="preview-container">
+                    <img :src="previewImage" alt="Preview" class="preview-image" />
+                    <button type="button" class="btn btn-sm btn-outline-danger remove-preview" @click="removePreview">
+                      <i class="fas fa-times"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                  <button type="button" class="btn btn-secondary modern-btn" @click="closeUpdateMediaModal">
+                    <i class="fas fa-times me-2"></i>Hủy
+                  </button>
+                  <button type="submit" class="btn btn-primary modern-btn" :disabled="isProcessing">
+                    <i class="fas fa-save me-2"></i>{{ isProcessing ? 'Đang cập nhật...' : 'Cập nhật' }}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Xác nhận Xóa Media -->
+      <div v-if="showDeleteMediaModal" class="modal fade show d-block" tabindex="-1" @click.self="closeDeleteMediaModal">
+        <div class="modal-overlay"></div>
+        <div class="modal-dialog modal-dialog-centered modal-md">
+          <div class="modal-content modern-modal" style="z-index: 1051;">
+            <div class="modal-header" style="background-color: #dc2626; padding: 1rem;">
+              <h5 class="modal-title" style="color: white;">
+                <i class="fas fa-exclamation-triangle me-2"></i> Xác Nhận Xóa Media
+              </h5>
+              <button type="button" class="btn-close btn-close-white" @click="closeDeleteMediaModal"></button>
+            </div>
+            <div class="modal-body">
+              <div class="warning-icon mb-3">
+                <i class="fas fa-trash-alt text-danger"></i>
+              </div>
+              <p class="mb-0">Bạn có chắc muốn xóa media với mã: <strong>{{ deleteMediaId }}</strong>?</p>
+              <small class="text-muted">Hành động này không thể hoàn tác.</small>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary modern-btn" @click="closeDeleteMediaModal">
+                <i class="fas fa-times me-2"></i>Hủy
+              </button>
+              <button type="button" class="btn btn-danger modern-btn" @click="confirmDeleteMedia" :disabled="isProcessing">
+                <i class="fas fa-trash me-2"></i>{{ isProcessing ? 'Đang xóa...' : 'Xác Nhận Xóa' }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toast Notifications -->
+      <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div v-if="showToast" :class="`toast show bg-${toastType} text-white`" role="alert">
+          <div class="toast-header">
+            <i :class="`fas ${toastType === 'success' ? 'fa-check-circle' : toastType === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'} me-2`"></i>
+            <strong class="me-auto">{{ toastTitle }}</strong>
+            <button type="button" class="btn-close btn-close-white" @click="hideToast"></button>
+          </div>
+          <div class="toast-body">
+            {{ toastMessage }}
           </div>
         </div>
       </div>
     </div>
-
-    <!-- Success/Error Toast -->
-    <div class="toast-container position-fixed bottom-0 end-0 p-3">
-      <div v-if="showToast" :class="`toast show ${toastType === 'success' ? 'bg-success' : 'bg-danger'} text-white`" role="alert">
-        <div class="toast-header">
-          <i :class="`fas ${toastType === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'} me-2`"></i>
-          <strong class="me-auto">{{ toastTitle }}</strong>
-          <button type="button" class="btn-close btn-close-white" @click="hideToast"></button>
-        </div>
-        <div class="toast-body">
-          {{ toastMessage }}
-        </div>
-      </div>
-    </div>
-
+  </div>
 </template>
 
 <script>
-import axios from 'axios';
+import { api } from '../../services/api';
 
 export default {
   data() {
     return {
-      // Data lists
       nhomMediaList: [],
       filteredNhomList: [],
       mediaList: [],
       filteredMediaList: [],
-      
-      // Filter texts
       filterNhomText: '',
       filterMediaText: '',
-      
-      // Modal states
       showEditNhomModal: false,
       showUpdateMediaModal: false,
       showDeleteMediaModal: false,
-      
-      // Form data
       editNhomForm: { maNhomMedia: '', tenNhom: '', moTa: '' },
       updateMediaForm: { maMedia: '', tenMedia: '', moTa: '', duongDan: '' },
-      
-      // File handling
       selectedFile: null,
       previewImage: null,
-      
-      // State management
       selectedNhomMa: '',
       deleteMediaId: null,
       isProcessing: false,
       isLoadingMedia: false,
-      
-      // Image refresh mechanism
       imageRefreshKey: 0,
-      
-      // Toast notification
       showToast: false,
       toastType: 'success',
       toastTitle: '',
       toastMessage: '',
-      
-      // API configuration
-      apiUrl: 'http://localhost:8080/api/admin'
+
     };
   },
-  
   mounted() {
     this.fetchNhomMediaList();
   },
-  
   methods: {
-    // Fetch data methods
     async fetchNhomMediaList() {
       try {
-        const response = await axios.get(`${this.apiUrl}/nhom-media-san-pham`);
-        this.nhomMediaList = Array.isArray(response.data) ? response.data : [];
+        const data = await api.get('admin/nhom-media-san-pham');
+        this.nhomMediaList = Array.isArray(data) ? data : [];
         this.filteredNhomList = [...this.nhomMediaList];
       } catch (error) {
         console.error('Lỗi khi tải danh sách nhóm media:', error);
         this.showNotification('error', 'Lỗi', 'Không thể tải danh sách nhóm media');
       }
     },
-    
     async fetchMediaList(maNhomMedia) {
       this.isLoadingMedia = true;
       try {
-        const response = await axios.get(`${this.apiUrl}/media-san-pham/nhom/${maNhomMedia}`);
-        this.mediaList = Array.isArray(response.data) ? response.data.map(media => ({
-          ...media,
-          duongDan: media.duongDan || ''
-        })) : [];
+        const data = await api.get(`admin/media-san-pham/nhom/${maNhomMedia}`);
+        this.mediaList = Array.isArray(data) ? data.map(media => ({
+            ...media,
+            duongDan: media.duongDan && media.duongDan.trim() !== '' ? media.duongDan : null
+          })) : [];
+
+        
         this.filteredMediaList = [...this.mediaList];
-        
-        // Force image refresh
         this.refreshImages();
-        
-        console.log('Danh sách media đã được tải:', this.mediaList);
       } catch (error) {
         console.error('Lỗi khi tải danh sách media:', error);
         this.showNotification('error', 'Lỗi', 'Không thể tải danh sách media');
@@ -488,71 +442,57 @@ export default {
         this.isLoadingMedia = false;
       }
     },
-    
-    // Filter methods
     filterNhomMedia() {
       this.filteredNhomList = this.nhomMediaList.filter(nhom =>
         nhom.tenNhom.toLowerCase().includes(this.filterNhomText.toLowerCase())
       );
     },
-    
     filterMedia() {
       this.filteredMediaList = this.mediaList.filter(media =>
         media.tenMedia.toLowerCase().includes(this.filterMediaText.toLowerCase())
       );
     },
-    
-    // Modal control methods
     editNhomMedia(nhom) {
       this.editNhomForm = { ...nhom };
       this.showEditNhomModal = true;
     },
-    
     closeEditNhomModal() {
       this.showEditNhomModal = false;
       this.editNhomForm = { maNhomMedia: '', tenNhom: '', moTa: '' };
     },
-    
     openUpdateMediaModal(media) {
       this.updateMediaForm = { ...media };
       this.showUpdateMediaModal = true;
       this.previewImage = null;
       this.selectedFile = null;
     },
-    
     closeUpdateMediaModal() {
       this.showUpdateMediaModal = false;
       this.updateMediaForm = { maMedia: '', tenMedia: '', moTa: '', duongDan: '' };
       this.previewImage = null;
       this.selectedFile = null;
     },
-    
     openDeleteMediaModal(maMedia) {
       this.deleteMediaId = maMedia;
       this.showDeleteMediaModal = true;
     },
-    
     closeDeleteMediaModal() {
       this.showDeleteMediaModal = false;
       this.deleteMediaId = null;
     },
-    
-    // CRUD operations
     async saveNhomMedia() {
       if (this.isProcessing) return;
       this.isProcessing = true;
-      
       try {
-        await axios.put(`${this.apiUrl}/nhom-media-san-pham/${this.editNhomForm.maNhomMedia}`, {
+        await api.put(`admin/nhom-media-san-pham/${this.editNhomForm.maNhomMedia}`, {
           tenNhom: this.editNhomForm.tenNhom,
           moTa: this.editNhomForm.moTa
-        }, {
-          headers: { 'Content-Type': 'application/json' }
         });
-        
         this.closeEditNhomModal();
-        await this.fetchNhomMediaList();
         this.showNotification('success', 'Thành công', 'Cập nhật nhóm media thành công');
+        setTimeout(async () => {
+          await this.fetchNhomMediaList();
+        }, 1000);
       } catch (error) {
         console.error('Lỗi khi cập nhật nhóm media:', error);
         this.showNotification('error', 'Lỗi', 'Không thể cập nhật nhóm media');
@@ -560,16 +500,13 @@ export default {
         this.isProcessing = false;
       }
     },
-    
     async updateMedia() {
       if (this.isProcessing) return;
       if (!this.updateMediaForm.tenMedia) {
         this.showNotification('error', 'Lỗi', 'Vui lòng nhập tên media');
         return;
       }
-      
       this.isProcessing = true;
-      
       try {
         const formData = new FormData();
         const mediaData = {
@@ -578,25 +515,18 @@ export default {
           moTa: this.updateMediaForm.moTa || '',
           laChinh: this.updateMediaForm.laChinh || false
         };
-        
         formData.append('media', new Blob([JSON.stringify(mediaData)], { type: 'application/json' }));
-        
         if (this.selectedFile) {
           formData.append('file', this.selectedFile);
         }
-        
-        await axios.put(`${this.apiUrl}/media-san-pham/${this.updateMediaForm.maMedia}`, formData, {
+        await api.put(`admin/media-san-pham/${this.updateMediaForm.maMedia}`, formData, {
           headers: { 'Content-Type': 'multipart/form-data' }
         });
-        
         this.closeUpdateMediaModal();
-        
-        // Wait a bit for server to process the image
+        this.showNotification('success', 'Thành công', 'Cập nhật media thành công');
         setTimeout(async () => {
           await this.fetchMediaList(this.selectedNhomMa);
-          this.showNotification('success', 'Thành công', 'Cập nhật media thành công');
-        }, 500);
-        
+        }, 1000);
       } catch (error) {
         console.error('Lỗi khi cập nhật media:', error);
         this.showNotification('error', 'Lỗi', 'Không thể cập nhật media');
@@ -604,13 +534,11 @@ export default {
         this.isProcessing = false;
       }
     },
-    
     async confirmDeleteMedia() {
       if (this.isProcessing) return;
       this.isProcessing = true;
-      
       try {
-        await axios.delete(`${this.apiUrl}/media-san-pham/${this.deleteMediaId}`);
+        await api.delete(`admin/media-san-pham/${this.deleteMediaId}`);
         this.closeDeleteMediaModal();
         await this.fetchMediaList(this.selectedNhomMa);
         this.showNotification('success', 'Thành công', 'Xóa media thành công');
@@ -621,51 +549,37 @@ export default {
         this.isProcessing = false;
       }
     },
-    
     async activateMedia(maMedia) {
       try {
-        const response = await axios.put(`${this.apiUrl}/media-san-pham/activate/${maMedia}`);
-        if (response.status === 200) {
-          await this.fetchMediaList(this.selectedNhomMa);
-          this.showNotification('success', 'Thành công', 'Kích hoạt media thành công');
-        }
+        await api.put(`admin/media-san-pham/activate/${maMedia}`);
+        await this.fetchMediaList(this.selectedNhomMa);
+        this.showNotification('success', 'Thành công', 'Kích hoạt media thành công');
       } catch (error) {
         console.error('Lỗi khi kích hoạt media:', error);
         this.showNotification('error', 'Lỗi', error.response?.data?.message || 'Không thể kích hoạt media');
       }
     },
-    
-    // Navigation and view methods
     viewMedia(maNhomMedia) {
       this.selectedNhomMa = maNhomMedia;
       this.fetchMediaList(maNhomMedia);
-      
-      // Switch to media tab
       const mediaTab = document.querySelector('#media-tab');
       if (mediaTab) {
         const tab = new bootstrap.Tab(mediaTab);
         tab.show();
       }
     },
-    
-    // File handling methods
     handleFileChange(event) {
       const file = event.target.files[0];
       this.selectedFile = file;
-      
       if (file) {
-        // Validate file type
         if (!file.type.startsWith('image/')) {
           this.showNotification('error', 'Lỗi', 'Vui lòng chọn file ảnh hợp lệ');
           return;
         }
-        
-        // Validate file size (max 5MB)
         if (file.size > 5 * 1024 * 1024) {
           this.showNotification('error', 'Lỗi', 'Kích thước file không được vượt quá 5MB');
           return;
         }
-        
         const reader = new FileReader();
         reader.onload = (e) => {
           this.previewImage = e.target.result;
@@ -675,50 +589,41 @@ export default {
         this.previewImage = null;
       }
     },
-    
     removePreview() {
       this.previewImage = null;
       this.selectedFile = null;
-      // Reset file input
       const fileInput = document.querySelector('input[type="file"]');
-      if (fileInput) {
-        fileInput.value = '';
-      }
+      if (fileInput) fileInput.value = '';
     },
-    
-    // Image handling methods
     getImageUrl(maMedia, duongDan) {
-      if (!duongDan) return '';
-      const baseUrl = duongDan.startsWith('http') ? duongDan : `http://localhost:8080${duongDan}`;
-      return `${baseUrl}?refresh=${this.imageRefreshKey}&t=${Date.now()}`;
-    },
-    
+  if (!duongDan || duongDan.trim() === '') return '';
+
+  if (duongDan.startsWith('http')) {
+    return `${duongDan}?refresh=${this.imageRefreshKey}&t=${Date.now()}`;
+  }
+
+  return `http://localhost:8080${duongDan}?refresh=${this.imageRefreshKey}&t=${Date.now()}`;
+},
+
     refreshImages() {
       this.imageRefreshKey = Date.now();
     },
-    
     onImageError(event) {
       console.error('Lỗi tải ảnh:', event.target.src);
-      event.target.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGggPSA2MCBoZWlnaHQgPSA2MCBmaWxsPSIjRjNGNEY2Ii8+CjxwYXRoIGQ9Ik0yMCAyMEg0MFY0MEgyMFYyMFoiIGZpbGw9IiNEMUQ1REIiLz4KPHN2Zz4K';
+      event.target.src = '';
     },
-    
     onImageLoad(event) {
       console.log('Ảnh đã tải thành công:', event.target.src);
     },
-    
-    // Notification methods
     showNotification(type, title, message) {
       this.toastType = type;
       this.toastTitle = title;
       this.toastMessage = message;
       this.showToast = true;
-      
-      // Auto hide after 5 seconds
       setTimeout(() => {
         this.hideToast();
       }, 5000);
     },
-    
     hideToast() {
       this.showToast = false;
     }
@@ -726,180 +631,156 @@ export default {
 };
 </script>
 
+
 <style scoped>
 @import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css');
 
-/* Main container and layout */
-.container-fluid {
-  background: linear-gradient(135deg, #e6f0fa 0%, #d6e4ff 100%);
-  min-height: 100vh;
-  padding: 2rem 1rem;
+/* Main container */
+.media-management {
+  width: 100%;
+  padding: 0 0.5rem;
 }
 
+/* Card */
 .main-card {
-  background: white;
-  border-radius: 16px;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
   overflow: hidden;
 }
 
+/* Card Header */
 .card-header {
-  background: linear-gradient(135deg, #4c6ef5 0%, #364fc7 100%);
+  background: linear-gradient(135deg, #2d3748 0%, #4a5568 100%);
   color: white;
-  padding: 2rem;
+  padding: 1.5rem;
+  text-align: center;
   border: none;
 }
 
 .title {
-  font-size: 2.2rem;
+  font-family: 'Roboto', sans-serif;
+  font-size: 1.75rem;
   font-weight: 700;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  margin-bottom: 0.5rem;
 }
 
 .header-subtitle {
-  color: #718096;
+  font-family: 'Roboto', sans-serif;
   font-size: 1rem;
-  font-weight: 400;
+  color: #e2e8f0;
 }
 
 /* Navigation */
 .nav-container {
-  background: #f8f9fa;
-  padding: 0.5rem 0;
+  background: #f7fafc;
+  padding: 1rem;
 }
 
 .nav-pills .nav-link {
-  border-radius: 0;
-  background: transparent;
+  font-family: 'Roboto', sans-serif;
+  font-size: 1rem;
+  font-weight: 500;
   color: #4a5568;
-  font-weight: 600;
-  padding: 1rem 1.5rem;
-  border: none;
+  background: transparent;
+  border-radius: 10px;
+  padding: 0.75rem 1.5rem;
   transition: all 0.3s ease;
-  font-size: 0.95rem;
 }
 
 .nav-pills .nav-link:hover {
-  background: rgba(76, 110, 245, 0.1);
-  color: #4c6ef5;
-  transform: translateY(-2px);
+  background: rgba(45, 55, 72, 0.1);
+  color: #2d3748;
 }
 
 .nav-pills .nav-link.active {
-  background: linear-gradient(135deg, #4c6ef5 0%, #364fc7 100%);
+  background: linear-gradient(135deg, #2d3748 0%, #4a5568 100%);
   color: white;
-  box-shadow: 0 4px 12px rgba(76, 110, 245, 0.3);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
-.nav-pills .nav-link.active::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 0;
-  height: 0;
-  border-left: 10px solid transparent;
-  border-right: 10px solid transparent;
-  border-bottom: 10px solid white;
-}
-
-/* Content sections */
-.tab-content {
-  background: white;
-  border: none;
-}
-
+/* Content Section */
 .content-section {
-  padding: 2rem;
+  padding: 1.5rem;
 }
 
 .section-header {
-  margin-bottom: 1.5rem;
-  padding-bottom: 1rem;
+  margin-bottom: 1rem;
   border-bottom: 2px solid #e2e8f0;
+  padding-bottom: 0.5rem;
 }
 
 .section-title {
+  font-family: 'Roboto', sans-serif;
+  font-size: 1.3rem;
+  font-weight: 600;
   color: #2d3748;
-  font-weight: 700;
-  font-size: 1.2rem;
-  margin: 0;
 }
 
-/* Search container */
+/* Search Bar */
 .search-container {
-  max-width: 100%;
-}
-
-.search-input {
-  border: 2px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 0.75rem 1rem;
-  font-size: 0.95rem;
-  transition: all 0.3s ease;
-  width: 100%;
-}
-
-.search-input:focus {
-  border-color: #4c6ef5;
-  box-shadow: 0 0 0 4px rgba(76, 110, 245, 0.2);
+  max-width: 450px;
 }
 
 .input-group-text {
   background: #f7fafc;
-  border: 2px solid #e2e8f0;
+  border: 1px solid #e2e8f0;
   border-right: none;
-  border-radius: 12px 0 0 12px;
+  border-radius: 10px 0 0 10px;
   color: #718096;
-  padding: 0.75rem 1rem;
+  padding: 0.75rem;
 }
 
-/* Modern table styles */
+.search-input {
+  font-family: 'Roboto', sans-serif;
+  font-size: 1rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 0 10px 10px 0;
+  padding: 0.75rem;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.search-input:focus {
+  border-color: #2d3748;
+  box-shadow: 0 0 0 4px rgba(45, 55, 72, 0.1);
+}
+
+/* Table */
 .table-container {
-  background: white;
   border-radius: 12px;
   overflow: hidden;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
 }
 
 .modern-table {
-  margin: 0;
-  border: none;
+  font-family: 'Roboto', sans-serif;
+  background: #ffffff;
 }
 
 .modern-table thead {
   background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
 }
 
-.modern-table thead th {
-  border: none;
-  padding: 1.2rem 1.5rem;
-  font-weight: 700;
+.modern-table th {
+  font-size: 0.9rem;
+  font-weight: 600;
   color: #2d3748;
-  font-size: 0.95rem;
+  padding: 1rem;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
 }
 
-.modern-table tbody td {
-  border: none;
-  padding: 1.2rem 1.5rem;
+.modern-table td {
+  font-size: 0.95rem;
+  padding: 1rem;
   vertical-align: middle;
-  border-bottom: 1px solid #f1f5f9;
-}
-
-.table-row {
-  transition: all 0.3s ease;
+  border-bottom: 1px solid #e2e8f0;
 }
 
 .table-row:hover {
-  background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  background: rgba(45, 55, 72, 0.05);
 }
 
-/* Image handling */
+/* Images */
 .image-container {
   display: flex;
   align-items: center;
@@ -907,33 +788,31 @@ export default {
 }
 
 .media-thumbnail {
-  width: 60px;
-  height: 60px;
+  width: 70px;
+  height: 70px;
   object-fit: cover;
-  border: 3px solid #e2e8f0;
-  border-radius: 12px;
-  transition: all 0.3s ease;
-  cursor: pointer;
+  border-radius: 10px;
+  border: 2px solid #e2e8f0;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
 .media-thumbnail:hover {
   transform: scale(1.1);
-  border-color: #4c6ef5;
-  box-shadow: 0 4px 12px rgba(76, 110, 245, 0.3);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
 }
 
 .no-image {
-  width: 60px;
-  height: 60px;
+  width: 70px;
+  height: 70px;
   background: #f7fafc;
   border: 2px dashed #cbd5e0;
-  border-radius: 12px;
+  border-radius: 10px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  color: #a0aec0;
-  font-size: 0.75rem;
+  color: #718096;
+  font-size: 0.9rem;
 }
 
 .no-image i {
@@ -941,92 +820,113 @@ export default {
   margin-bottom: 0.25rem;
 }
 
-/* Current and preview images */
-.current-image-container,
+.current-image,
+.preview-image {
+  max-width: 350px;
+  max-height: 250px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 2px solid #e2e8f0;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
 .preview-container {
   position: relative;
   display: inline-block;
 }
 
-.current-image,
-.preview-image {
-  max-width: 300px;
-  max-height: 300px;
-  object-fit: cover;
-  border: 3px solid #e2e8f0;
-  border-radius: 16px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-}
-
 .remove-preview {
   position: absolute;
-  top: -8px;
-  right: -8px;
-  width: 32px;
-  height: 32px;
+  top: -10px;
+  right: -10px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.8rem;
+  padding: 0;
+  background-color: #dc2626;
+  color: white;
+  border: none;
+  transition: transform 0.3s ease;
+  z-index: 1052;
+}
+
+.remove-preview:hover {
+  transform: scale(1.1);
 }
 
 /* Buttons */
 .action-btn {
-  padding: 0.5rem 0.9rem;
-  border-radius: 8px;
-  font-weight: 600;
-  transition: all 0.3s ease;
-  border: none;
-  margin: 0 0.25rem;
+  font-family: 'Roboto', sans-serif;
   font-size: 0.9rem;
+  padding: 0.6rem 1rem;
+  border-radius: 10px;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
 .action-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
 }
 
 .modern-btn {
+  font-family: 'Roboto', sans-serif;
+  font-size: 1rem;
+  font-weight: 500;
   padding: 0.75rem 1.5rem;
   border-radius: 10px;
-  font-weight: 600;
-  border: none;
   transition: all 0.3s ease;
-  font-size: 0.95rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
 .modern-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
 }
 
-.btn-primary.modern-btn {
-  background: linear-gradient(135deg, #4c6ef5 0%, #364fc7 100%);
+.btn-primary {
+  background: linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%);
+  border: none;
+  color: white;
 }
 
-.btn-secondary.modern-btn {
-  background: #6c757d;
+.btn-secondary {
+  background: #9ca3af;
+  border: none;
+  color: white;
 }
 
-.btn-danger.modern-btn {
-  background: #dc3545;
+.btn-danger {
+  background: #ef4444;
+  border: none;
+  color: white;
 }
 
-.btn-success.modern-btn {
-  background: #28a745;
+.btn-success {
+  background: #10b981;
+  border: none;
+  color: white;
 }
 
-.btn-warning.modern-btn {
-  background: #ffc107;
+.btn-warning {
+  background: #f59e0b;
+  border: none;
+  color: white;
+}
+
+.btn-info {
+  background: #3b82f6;
+  border: none;
+  color: white;
 }
 
 /* Badges */
 .badge {
-  font-size: 0.85rem;
-  padding: 0.5rem 0.75rem;
-  border-radius: 12px;
-  font-weight: 600;
+  font-family: 'Roboto', sans-serif;
+  font-size: 0.9rem;
+  padding: 0.5rem 1rem;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
 }
 
 /* Modals */
@@ -1036,65 +936,83 @@ export default {
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(0, 0, 0, 0.3);
-  z-index: -1;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1040;
+  pointer-events: auto;
 }
 
 .modern-modal {
+  border-radius: 12px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+  background-color: #ffffff;
   border: none;
-  border-radius: 15px;
   overflow: hidden;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-  transform: scale(1.02);
-  background: white;
-  animation: modalFadeIn 0.3s ease-out;
+  z-index: 1051;
 }
 
-.modern-modal .modal-header {
-  border: none;
-  padding: 1.5rem 2rem;
+.modal-header {
+  padding: 1rem;
+  border-bottom: 2px solid #e2e8f0;
 }
 
-.modern-modal .modal-body {
-  padding: 2rem;
+.modal-title {
+  font-family: 'Roboto', sans-serif;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: white;
 }
 
-.modern-modal .modal-footer {
-  border: none;
-  padding: 1rem 2rem 2rem;
-  background: #f8f9fa;
+.modal-body {
+  padding: 1.5rem;
 }
 
-/* Form inputs */
-.modern-input {
-  border: 2px solid #e2e8f0;
-  border-radius: 10px;
-  padding: 0.75rem 1rem;
-  font-size: 0.95rem;
-  transition: all 0.3s ease;
-}
-
-.modern-input:focus {
-  border-color: #4c6ef5;
-  box-shadow: 0 0 0 4px rgba(76, 110, 245, 0.2);
+.form-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  background-color: #ffffff;
+  color: #2d3748;
 }
 
 .form-label {
-  font-weight: 600;
+  font-family: 'Roboto', sans-serif;
+  font-size: 1rem;
+  font-weight: 500;
   color: #2d3748;
-  margin-bottom: 0.5rem;
-  font-size: 0.95rem;
+  margin-bottom: 0.25rem;
 }
 
-/* Empty state */
+.modern-input {
+  font-family: 'Roboto', sans-serif;
+  font-size: 1rem;
+  border: 2px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 0.75rem;
+  background-color: #ffffff;
+  color: #2d3748;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.modern-input:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2);
+}
+
+.modal-footer {
+  padding: 1rem;
+  border-top: 2px solid #e2e8f0;
+  background-color: #f9fafb;
+}
+
+.warning-icon {
+  font-size: 2rem;
+  text-align: center;
+}
+
+/* Empty State */
 .empty-state {
   text-align: center;
-  padding: 3rem 2rem;
-}
-
-.empty-state-content {
-  max-width: 400px;
-  margin: 0 auto;
+  padding: 2rem;
 }
 
 .empty-state-icon {
@@ -1104,77 +1022,87 @@ export default {
 }
 
 .empty-state-title {
+  font-family: 'Roboto', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 600;
   color: #4a5568;
-  font-weight: 700;
-  font-size: 1.2rem;
-  margin-bottom: 0.75rem;
 }
 
 .empty-state-text {
-  color: #718096;
+  font-family: 'Roboto', sans-serif;
   font-size: 1rem;
+  color: #718096;
 }
 
-/* Warning icon in delete modal */
-.warning-icon i {
-  font-size: 3rem;
-}
-
-/* Toast notifications */
+/* Toast Notifications */
 .toast-container {
-  z-index: 1080;
+  z-index: 1050;
 }
 
 .toast {
-  border: none;
-  border-radius: 10px;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
-  min-width: 300px;
+  font-family: 'Roboto', sans-serif;
+  background: #2d3748;
+  border: 2px solid #4a5568;
+  border-radius: 12px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+  animation: fadeIn 0.3s ease-out;
 }
 
 .toast-header {
+  background: transparent;
   border: none;
-  padding: 1rem 1.5rem 0.75rem;
-  font-weight: 600;
+  padding: 1rem;
 }
 
 .toast-body {
-  padding: 0.75rem 1.5rem 1rem;
+  padding: 1rem;
 }
 
-/* Loading spinner */
+.bg-success {
+  background: #10b981 !important;
+}
+
+.bg-error {
+  background: #ef4444 !important;
+}
+
+.bg-warning {
+  background: #f59e0b !important;
+}
+
+/* Spinner */
 .spinner-border {
-  width: 3rem;
-  height: 3rem;
+  width: 2.5rem;
+  height: 2.5rem;
 }
 
-/* Responsive design */
+/* Responsive */
 @media (max-width: 768px) {
-  .container-fluid {
-    padding: 1.5rem 0.5rem;
-  }
-
-  .title {
-    font-size: 1.8rem;
+  .media-management {
+    padding: 0;
   }
 
   .card-header {
-    padding: 1.5rem;
+    padding: 1rem;
   }
 
-  .content-section {
-    padding: 1.5rem;
+  .title {
+    font-size: 1.5rem;
+  }
+
+  .section-title {
+    font-size: 1.2rem;
   }
 
   .nav-pills .nav-link {
-    padding: 0.8rem 1rem;
     font-size: 0.9rem;
+    padding: 0.5rem 1rem;
   }
 
-  .modern-table thead th,
-  .modern-table tbody td {
-    padding: 0.8rem 1rem;
-    font-size: 0.9rem;
+  .modern-table th,
+  .modern-table td {
+    font-size: 0.85rem;
+    padding: 0.75rem;
   }
 
   .media-thumbnail {
@@ -1183,8 +1111,17 @@ export default {
   }
 
   .action-btn {
-    padding: 0.4rem 0.7rem;
-    font-size: 0.85rem;
+    padding: 0.5rem;
+    font-size: 0.8rem;
+  }
+
+  .btn-group {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .btn-group .action-btn {
+    width: 100%;
   }
 
   .modal-dialog {
@@ -1194,77 +1131,39 @@ export default {
   .current-image,
   .preview-image {
     max-width: 100%;
-    max-height: 200px;
+    max-height: 150px;
+  }
+
+  .modal-header {
+    padding: 0.5rem;
+  }
+
+  .modal-body {
+    padding: 1rem;
+  }
+
+  .modal-footer {
+    padding: 0.5rem;
   }
 }
 
 @media (max-width: 576px) {
-  .btn-group {
-    flex-direction: column;
-    gap: 0.3rem;
+  .modal-dialog {
+    margin: 0.25rem;
   }
 
-  .btn-group .action-btn {
-    margin: 0;
-    width: 100%;
+  .section-title {
+    font-size: 1.1rem;
   }
 
-  .table-responsive {
-    font-size: 0.85rem;
-  }
-
-  .search-container {
-    max-width: 100%;
+  .modern-input {
+    padding: 0.5rem;
   }
 }
 
-/* Animation keyframes */
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes modalFadeIn {
-  from {
-    opacity: 0;
-    transform: scale(0.95);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1.02);
-  }
-}
-
-.table-row {
-  animation: fadeInUp 0.3s ease-out;
-}
-
-.modern-modal {
-  animation: modalFadeIn 0.3s ease-out;
-}
-
-/* Custom scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: #f1f1f1;
-  border-radius: 10px;
-}
-
-::-webkit-scrollbar-thumb {
-  background: linear-gradient(135deg, #4c6ef5 0%, #364fc7 100%);
-  border-radius: 10px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(135deg, #3b5bdb 0%, #2b41a9 100%);
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 </style>

@@ -32,14 +32,12 @@ public class ThongSoSanPhamController {
     @PostMapping
     public ResponseEntity<ThongSoSanPhamResponseDTO> createThongSoSanPham(@RequestBody ThongSoSanPhamRequestDTO requestDTO) {
         ThongSoSanPhamEntity entity = new ThongSoSanPhamEntity();
-        entity.setMaThongSo(java.util.UUID.randomUUID().toString()); // Tự sinh maThongSo
+        entity.setMaThongSo(java.util.UUID.randomUUID().toString());
 
-        // Ánh xạ maSanPham
         SanPhamEntity sanPham = sanPhamService.getSanPhamById(requestDTO.getMaSanPham())
                 .orElseThrow(() -> new RuntimeException("Sản phẩm không tồn tại"));
         entity.setSanPham(sanPham);
 
-        // Ánh xạ maDanhMucThongSo
         DanhMucThongSoEntity danhMucThongSo = danhMucThongSoService.getDanhMucThongSoById(requestDTO.getMaDanhMucThongSo())
                 .orElseThrow(() -> new RuntimeException("Danh mục thông số không tồn tại"));
         entity.setDanhMucThongSo(danhMucThongSo);
@@ -57,14 +55,12 @@ public class ThongSoSanPhamController {
         ThongSoSanPhamEntity existing = thongSoSanPhamService.getThongSoSanPhamById(maThongSo)
                 .orElseThrow(() -> new RuntimeException("Thông số sản phẩm không tồn tại"));
 
-        // Ánh xạ maSanPham (nếu cần cập nhật)
         if (requestDTO.getMaSanPham() != null) {
             SanPhamEntity sanPham = sanPhamService.getSanPhamById(requestDTO.getMaSanPham())
                     .orElseThrow(() -> new RuntimeException("Sản phẩm không tồn tại"));
             existing.setSanPham(sanPham);
         }
 
-        // Ánh xạ maDanhMucThongSo (nếu cần cập nhật)
         if (requestDTO.getMaDanhMucThongSo() != null) {
             DanhMucThongSoEntity danhMucThongSo = danhMucThongSoService.getDanhMucThongSoById(requestDTO.getMaDanhMucThongSo())
                     .orElseThrow(() -> new RuntimeException("Danh mục thông số không tồn tại"));
@@ -129,7 +125,7 @@ public class ThongSoSanPhamController {
         dto.setNgayCapNhat(entity.getNgayCapNhat());
         dto.setDaXoa(entity.isDaXoa());
         dto.setNgayXoa(entity.getNgayXoa());
-        dto.setNguoiTao(entity.getNguoiTao() != null ? entity.getNguoiTao().getMaTaiKhoan() : null); // Giả sử có trường maTaiKhoan
+        dto.setNguoiTao(entity.getNguoiTao() != null ? entity.getNguoiTao().getMaTaiKhoan() : null);
         dto.setNguoiCapNhat(entity.getNguoiCapNhat() != null ? entity.getNguoiCapNhat().getMaTaiKhoan() : null);
         dto.setNguoiXoa(entity.getNguoiXoa() != null ? entity.getNguoiXoa().getMaTaiKhoan() : null);
         return dto;

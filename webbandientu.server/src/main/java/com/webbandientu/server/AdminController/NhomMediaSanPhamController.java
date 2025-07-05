@@ -15,7 +15,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 @RestController
-@RequestMapping("/api/nhom-media-san-pham")
+@RequestMapping("/api/admin/nhom-media-san-pham")
 public class NhomMediaSanPhamController {
 
     @Autowired

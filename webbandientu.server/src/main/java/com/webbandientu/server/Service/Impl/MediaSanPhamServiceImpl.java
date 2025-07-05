@@ -77,7 +77,7 @@ public class MediaSanPhamServiceImpl implements MediaSanPhamService {
     @Autowired
     private NoiDungChiTietRepository noiDungChiTietRepository;
 
-    private static final String UPLOAD_DIR = "C:/Users/My Lenovo/git/WebBanDienTu/webbandientu.server/src/main/resources/static/uploads/img/";
+    private static final String UPLOAD_DIR = "src/main/resources/static/uploads/img/";
   
     @Override
     public List<MediaSanPhamEntity> getMediaByNhomMediaId(String maNhomMedia) {
@@ -106,8 +106,8 @@ public class MediaSanPhamServiceImpl implements MediaSanPhamService {
                     MediaSanPhamEntity media = new MediaSanPhamEntity();
                     media.setSanPham(sanPham);
                     media.setTenMedia(file.getOriginalFilename());
-                    media.setDuongDan("/uploads/" + fileName);
-                    media.setLaChinh(false); // Ảnh phụ cho nội dung
+                    media.setDuongDan(fileName);
+                    media.setLaChinh(false); 
                     media.setNhomMedia(nhomMedia);
                     TaiKhoanEntity currentUser = getCurrentUser();
                     if (currentUser != null) {
@@ -130,7 +130,7 @@ public class MediaSanPhamServiceImpl implements MediaSanPhamService {
                 MediaSanPhamEntity media = new MediaSanPhamEntity();
                 media.setSanPham(sanPham);
                 media.setTenMedia(file.getOriginalFilename());
-                media.setDuongDan("/uploads/" + fileName);
+                media.setDuongDan( fileName);
                 media.setLaChinh(true); // Ảnh chính cho sản phẩm
                 media.setNhomMedia(nhomMedia);
                 TaiKhoanEntity currentUser = getCurrentUser();
@@ -173,7 +173,7 @@ public class MediaSanPhamServiceImpl implements MediaSanPhamService {
             Path filePath = Paths.get(UPLOAD_DIR + fileName);
             Files.createDirectories(filePath.getParent());
             Files.write(filePath, file.getBytes());
-            existing.setDuongDan("/uploads/" + fileName);
+            existing.setDuongDan( fileName);
             existing.setTenMedia(file.getOriginalFilename()); // Cập nhật tên file mới
         }
         existing.setLaChinh(media.isLaChinh());

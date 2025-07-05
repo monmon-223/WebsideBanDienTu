@@ -39,14 +39,24 @@ public class ThongSoSanPhamEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "nguoiTao")
+    @com.fasterxml.jackson.annotation.JsonIgnore
     private TaiKhoanEntity nguoiTao;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "nguoiCapNhat")
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    private TaiKhoanEntity nguoiCapNhat;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "nguoiXoa")
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    private TaiKhoanEntity nguoiXoa;
+
 
     @Column(name = "ngayCapNhat")
     private LocalDateTime ngayCapNhat;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "nguoiCapNhat")
-    private TaiKhoanEntity nguoiCapNhat;
+    
 
     @Column(name = "daXoa", nullable = false)
     private boolean daXoa;
@@ -54,9 +64,7 @@ public class ThongSoSanPhamEntity {
     @Column(name = "ngayXoa")
     private LocalDateTime ngayXoa;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "nguoiXoa")
-    private TaiKhoanEntity nguoiXoa;
+    
 
     @PrePersist
     public void prePersist() {

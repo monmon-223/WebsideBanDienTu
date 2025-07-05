@@ -1,5 +1,5 @@
 <template>
-  <Layout>
+
     <div class="container my-5">
       <div class="row">
         <!-- Giỏ hàng -->
@@ -126,7 +126,7 @@
 
       </div>
     </div>
-  </Layout>
+
 </template>
 
 <script setup>

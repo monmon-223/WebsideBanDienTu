@@ -1,5 +1,5 @@
 <template>
-  <Layout>
+
     <div class=" py-5 d-flex justify-content-center align-items-center min-vh-100 position-relative">
       
       <div class="card shadow-lg border-0 rounded-4 overflow-hidden" style="width: 100%; max-width: 500px;">
@@ -40,7 +40,7 @@
         </div>
       </div>
     </div>
-  </Layout>
+
 </template>
 
 <script setup>

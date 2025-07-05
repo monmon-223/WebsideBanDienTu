@@ -1,5 +1,5 @@
 <template>
-  <Layout>
+
     <div class="container mx-auto px-4 py-6 mt-2">
 
       <nav aria-label="breadcrumb" class="breadcrumb-nav" >
@@ -143,7 +143,7 @@
         </div>
       </div>
     </div>
-  </Layout>
+
 </template>
 
 <script setup>
