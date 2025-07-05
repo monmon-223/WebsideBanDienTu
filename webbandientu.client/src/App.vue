@@ -34,6 +34,7 @@ onMounted(() => {
 <style>
 
 
+
 .custom-toast-no-bg {
   background: transparent !important;
   box-shadow: none !important;

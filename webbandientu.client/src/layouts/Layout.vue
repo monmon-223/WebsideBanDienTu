@@ -2,8 +2,11 @@
   <div class="d-flex flex-column min-vh-100">
     <Navbar />
 
-    <main class="flex-grow-1">
-      <slot />
+    <main class="flex-grow-1 bg-gray-50">
+      <div class=" p-1 ">
+        <slot />
+      </div>
+      
     </main>
 
     <!-- <Footer /> -->

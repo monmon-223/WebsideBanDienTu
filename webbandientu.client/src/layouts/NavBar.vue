@@ -15,7 +15,7 @@
 
     <!-- Main nav -->
 
-    <nav :class="['navbar navbar-expand-lg  py-2 d-none d-md-flex', { sticky: isSticky }]">
+    <nav :class="['navbar navbar-expand-lg bg-white  py-2 d-none d-md-flex', { sticky: isSticky }]">
       <div class="container d-flex align-items-center">
         <!-- Logo -->
         <RouterLink to="/" class="navbar-brand fw-bold text-primary fs-4">Tech Store</RouterLink>

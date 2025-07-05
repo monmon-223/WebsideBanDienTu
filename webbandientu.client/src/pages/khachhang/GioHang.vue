@@ -1,10 +1,10 @@
 <template>
   <Layout>
-    <div class="container my-5">
+    <div class=" my-5">
       <div class="row">
         <!-- Giỏ hàng -->
         <div class="col-lg-8">
-            <div class="cart-container p-4 bg-white rounded-3 shadow-sm">
+            <div class="cart-container p-4 bg-white rounded-3 shadow">
                 <div class="cart-header d-flex justify-content-between align-items-center mb-3">
                     <h3 class="fw-bold">Giỏ hàng của bạn</h3>
                     <span>{{ cartCount }} sản phẩm</span>
