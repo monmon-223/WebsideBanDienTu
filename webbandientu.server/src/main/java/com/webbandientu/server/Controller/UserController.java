@@ -12,7 +12,6 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.security.Principal;
 import java.util.Map;
-import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/user")
@@ -22,6 +21,7 @@ public class UserController {
     private final TaiKhoanService taiKhoanService;
     private final PasswordEncoder passwordEncoder;
 
+    // ✅ Lấy thông tin người dùng
     @GetMapping("/info")
     public ResponseEntity<?> getUserInfo(Principal principal) {
         if (principal == null) {
@@ -32,11 +32,8 @@ public class UserController {
         TaiKhoanEntity tk = taiKhoanService.getByEmail(email).orElse(null);
         if (tk == null) return ResponseEntity.badRequest().body("Không tìm thấy tài khoản");
 
-        // Tìm thông tin người dùng liên kết với tài khoản
-        ThongTinNguoiDungEntity info = taiKhoanService.getThongTinByTaiKhoanId(tk.getMaTaiKhoan())
-                .orElse(null);
+        ThongTinNguoiDungEntity info = taiKhoanService.getThongTinByTaiKhoanId(tk.getMaTaiKhoan()).orElse(null);
 
-        // Tạo DTO để trả về
         ThongTinNguoiDungDTO dto = new ThongTinNguoiDungDTO();
         dto.setEmail(tk.getEmail());
 
@@ -52,24 +49,26 @@ public class UserController {
         return ResponseEntity.ok(dto);
     }
 
-
-
-
+    // ✅ Cập nhật thông tin người dùng
     @PutMapping("/update")
     public ResponseEntity<?> updateUserInfo(@RequestBody ThongTinNguoiDungEntity updatedInfo, Principal principal) {
         String email = principal.getName();
         TaiKhoanEntity tk = taiKhoanService.getByEmail(email).orElse(null);
         if (tk == null) return ResponseEntity.badRequest().body("Không tìm thấy tài khoản");
 
-        ThongTinNguoiDungEntity info = taiKhoanService.getThongTinByTaiKhoanId(tk.getMaTaiKhoan()).orElse(new ThongTinNguoiDungEntity());
+        ThongTinNguoiDungEntity info = taiKhoanService.getThongTinByTaiKhoanId(tk.getMaTaiKhoan())
+                .orElse(new ThongTinNguoiDungEntity());
+
         info.setHoTen(updatedInfo.getHoTen());
         info.setDienThoai(updatedInfo.getDienThoai());
         info.setGioiTinh(updatedInfo.getGioiTinh());
+        info.setNgaySinh(updatedInfo.getNgaySinh());
         info.setTaiKhoan(tk);
 
         return ResponseEntity.ok(taiKhoanService.saveThongTin(info));
     }
 
+    // ✅ Đổi mật khẩu
     @PostMapping("/change-password")
     public ResponseEntity<?> changePassword(@RequestBody Map<String, String> payload, Principal principal) {
         String email = principal.getName();
@@ -77,15 +76,21 @@ public class UserController {
         String newPass = payload.get("newPassword");
 
         TaiKhoanEntity tk = taiKhoanService.getByEmail(email).orElse(null);
-        if (tk == null || !passwordEncoder.matches(oldPass, tk.getMatKhau())) {
-            return ResponseEntity.badRequest().body("Mật khẩu cũ không chính xác");
+        if (tk == null) {
+            return ResponseEntity.status(404).body("Tài khoản không tồn tại");
+        }
+
+        if (!passwordEncoder.matches(oldPass, tk.getMatKhau())) {
+            return ResponseEntity.badRequest().body("Mật khẩu cũ không đúng");
         }
 
         tk.setMatKhau(passwordEncoder.encode(newPass));
         taiKhoanService.save(tk);
-        return ResponseEntity.ok("Đổi mật khẩu thành công");
+
+        return ResponseEntity.ok(Map.of("message", "Đổi mật khẩu thành công"));
     }
 
+    // ✅ Upload avatar
     @PostMapping("/upload-avatar")
     public ResponseEntity<?> uploadAvatar(@RequestParam("file") MultipartFile file, Principal principal) {
         String email = principal.getName();
@@ -95,4 +100,4 @@ public class UserController {
         String path = taiKhoanService.uploadAvatar(file, tk.getMaTaiKhoan());
         return ResponseEntity.ok(Map.of("status", "success", "path", path));
     }
-} 
+}

@@ -35,9 +35,9 @@
           <div class="col-md-6 mb-3">
             <label>Giới tính</label>
             <select v-model="form.gioiTinh" class="form-select">
-            <option value="Nam">Nam</option>
-            <option value="Nu">Nữ</option> <!-- ✅ dùng 'Nu' nhưng hiển thị 'Nữ' -->
-            <option value="Khac">Khác</option>
+              <option value="Nam">Nam</option>
+              <option value="Nu">Nữ</option>
+              <option value="Khac">Khác</option>
             </select>
           </div>
           <div class="col-md-6 mb-3">
@@ -51,6 +51,28 @@
           </div>
         </div>
         <button class="btn btn-primary" @click="saveInfo">Lưu thay đổi</button>
+      </div>
+    </div>
+
+    <!-- Đổi mật khẩu -->
+    <div class="card">
+      <div class="card-body">
+        <h5 class="card-title">Đổi mật khẩu</h5>
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <label>Mật khẩu cũ</label>
+            <input v-model="password.oldPassword" type="password" class="form-control" />
+          </div>
+          <div class="col-md-4 mb-3">
+            <label>Mật khẩu mới</label>
+            <input v-model="password.newPassword" type="password" class="form-control" />
+          </div>
+          <div class="col-md-4 mb-3">
+            <label>Xác nhận mật khẩu mới</label>
+            <input v-model="password.confirmPassword" type="password" class="form-control" />
+          </div>
+        </div>
+        <button class="btn btn-warning" @click="changePassword">Đổi mật khẩu</button>
       </div>
     </div>
   </Layout>
@@ -82,6 +104,12 @@ const form = ref({
 });
 
 const avatarFile = ref(null);
+
+const password = ref({
+  oldPassword: '',
+  newPassword: '',
+  confirmPassword: ''
+});
 
 function fullImageUrl(path) {
   if (!path) return '';
@@ -131,13 +159,43 @@ function handleAvatar(e) {
 }
 
 function saveInfo() {
-  axios.put('/api/user/update', form.value)
+  axios.post('/api/user/update', form.value) // 👉 Nếu bạn đã đổi trên BE từ PUT → POST
     .then(() => {
       toast.success('Cập nhật thông tin thành công');
       Object.assign(originalInfo.value, form.value);
     })
     .catch(() => {
       toast.error('Lỗi khi cập nhật thông tin');
+    });
+}
+
+function changePassword() {
+  const oldPass = password.value.oldPassword.trim();
+  const newPass = password.value.newPassword.trim();
+  const confirmPass = password.value.confirmPassword.trim();
+
+  if (!oldPass || !newPass || !confirmPass) {
+    toast.error("Vui lòng nhập đầy đủ các trường");
+    return;
+  }
+
+  if (newPass !== confirmPass) {
+    toast.error("Mật khẩu xác nhận không khớp");
+    return;
+  }
+
+  axios.post('/api/user/change-password', {
+    oldPassword: oldPass,
+    newPassword: newPass
+  })
+    .then(() => {
+      toast.success("Đổi mật khẩu thành công");
+      password.value.oldPassword = '';
+      password.value.newPassword = '';
+      password.value.confirmPassword = '';
+    })
+    .catch(err => {
+      toast.error(err.response?.data || "Lỗi khi đổi mật khẩu");
     });
 }
 
