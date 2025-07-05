@@ -1,6 +1,6 @@
 <template>
     <Layout>
-        
+        <div class="container my-2">
             <!-- Breadcrumb -->
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb mb-4">
@@ -142,6 +142,11 @@
                     </div>
                 </div>
             </div>
+
+
+        </div>
+        
+            
         
     </Layout>
 </template>

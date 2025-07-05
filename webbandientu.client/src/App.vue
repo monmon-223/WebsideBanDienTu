@@ -23,6 +23,8 @@ onMounted(() => {
 })
 </script>
 
+
+
 <template>
   <div class="bg-gray-50">
     <router-view />
