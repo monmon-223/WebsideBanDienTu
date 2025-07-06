@@ -8,53 +8,39 @@ import org.springframework.web.servlet.config.annotation.*;
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
 
-    // Cấu hình CORS cho toàn bộ API
-	
-	@Override
+    // ✅ Cấu hình CORS cho toàn bộ API
+    @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/**")
-            .allowedOrigins("http://localhost:5173") // ✅ URL dev (Vue)
-            // Nếu deploy thật, thêm domain thật, ví dụ:
-            // .allowedOrigins("https://webbandientu.vn")
+            .allowedOrigins("http://localhost:5173") // URL của frontend (Vue)
             .allowedMethods("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS")
             .allowedHeaders("*")
             .allowCredentials(true)
             .exposedHeaders("Authorization", "Content-Type");
     }
 
-
-    // Cấu hình tài nguyên tĩnh (nếu bạn dùng frontend tích hợp vào Spring Boot)
-//    @Override
-//    public void addResourceHandlers(ResourceHandlerRegistry registry) {
-//        // Dùng cho ảnh hoặc media được lưu trong thư mục ngoài
-//        registry.addResourceHandler("/uploads/spimg/**")
-//            .addResourceLocations("file:C:/Users/My Lenovo/git/WebBanDienTu/webbandientu.client/public/uploads/spimg/");
-//    }
+    // ✅ Cấu hình ánh xạ đường dẫn ảnh static từ resources/static/uploads/**
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        // Ánh xạ /uploads/** đến thư mục static/uploads/spimg/ trong resources
         registry.addResourceHandler("/uploads/**")
-                .addResourceLocations("classpath:/static/uploads/img/");
+                .addResourceLocations("file:" + System.getProperty("user.dir") + "/uploads/");
     }
-    
+
+
+    // ✅ Bean ModelMapper (nếu bạn có dùng để map DTO <-> Entity)
     @Bean
     public ModelMapper modelMapper() {
         return new ModelMapper();
     }
-    // Cấu hình mặc định chuyển về index.html (SPA support cho React/Vue Router)
-//    @Override
-//    public void addViewControllers(ViewControllerRegistry registry) {
-//        registry.addViewController("/{spring:\\w+}")
-//            .setViewName("forward:/index.html");
-//        registry.addViewController("/**/{spring:\\w+}")
-//            .setViewName("forward:/index.html");
-//        registry.addViewController("/{spring:\\w+}/**{spring:?!(\\.js|\\.css)$}")
-//            .setViewName("forward:/index.html");
-//    }
 
-    // Nếu bạn muốn thêm Interceptor (vd: kiểm tra token, log request)
+    // (Tùy chọn) Nếu dùng SPA mode cần enable forwarding về index.html
     // @Override
-    // public void addInterceptors(InterceptorRegistry registry) {
-    //     registry.addInterceptor(new YourCustomInterceptor());
+    // public void addViewControllers(ViewControllerRegistry registry) {
+    //     registry.addViewController("/{spring:\\w+}")
+    //         .setViewName("forward:/index.html");
+    //     registry.addViewController("/**/{spring:\\w+}")
+    //         .setViewName("forward:/index.html");
+    //     registry.addViewController("/{spring:\\w+}/**{spring:?!(\\.js|\\.css)$}")
+    //         .setViewName("forward:/index.html");
     // }
 }
