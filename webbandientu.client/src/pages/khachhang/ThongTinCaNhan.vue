@@ -1,91 +1,259 @@
 <template>
-  <Layout>
-    <!-- Tổng quan -->
-    <div class="card mb-4">
-      <div class="card-body">
-        <h5 class="card-title">Tổng quan</h5>
-        <div class="row">
-          <div class="col-md-8">
-            <p><strong>Email:</strong> {{ originalInfo.email }}</p>
-            <p><strong>Họ và tên:</strong> {{ originalInfo.hoTen }}</p>
-            <p><strong>Số điện thoại:</strong> {{ originalInfo.dienThoai }}</p>
-            <p><strong>Giới tính:</strong> {{ originalInfo.gioiTinh }}</p>
-            <p><strong>Ngày sinh:</strong> {{ originalInfo.ngaySinh }}</p>
+  <div class="container my-5">
+    <div class="row">
+      <!-- Cột trái: Avatar & info -->
+      <div class="col-md-3 text-center">
+        <div class="card shadow border-0 p-3 ">
+          <img 
+            :src="fullImageUrl(originalInfo.anhDaiDien)" 
+            class="rounded-circle m-auto mb-4 mt-2 border border-primary shadow" 
+            width="130" 
+            height="130" 
+            style="object-fit: cover; border-width: 3px !important; box-shadow: 0 0 0 4px rgba(13,110,253,0.5);" 
+          />
+          <h5>{{ originalInfo.hoTen }}</h5>
+          <p class="text-muted mb-1">{{ originalInfo.email }}</p>
+          <p class="text-muted mb-1">{{ originalInfo.dienThoai }}</p>
+          <p class="text-muted">{{ formatGioiTinh(originalInfo.gioiTinh) }}</p>
+          <button class="btn btn-outline-primary mt-2" @click="openEditModal">
+            <i class="fas fa-edit me-1"></i> Cập nhật thông tin
+          </button>
+        </div>
+      </div>
+
+      <!-- Cột phải: Tabs -->
+      <div class="col-md-9">
+        <div class="card shadow border-0 p-3">
+
+          <div class="border-bottom mb-3">
+            <ul class="nav" id="profileTabs" role="tablist">
+              <li class="nav-item" role="presentation">
+                <button 
+                  class="nav-link d-flex align-items-center fw-semibold px-4 py-2 text-sm border-0"
+                  :class="[
+                    activeTab === 'profile'
+                      ? 'border-bottom border-2 border-primary text-primary'
+                      : 'border-0 text-muted',
+                    'tab-hover'
+                  ]"
+                  @click="activeTab = 'profile'"
+                >
+                  <i class="fas fa-user-circle me-1 p-2"></i> Hồ sơ
+                </button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button 
+                  class="nav-link d-flex align-items-center px-4 fw-semibold py-2 text-sm border-0"
+                  :class="[
+                    activeTab === 'security'
+                      ? 'border-bottom border-2 border-primary text-primary'
+                      : 'border-0 text-muted',
+                    'tab-hover'
+                  ]"
+                  @click="activeTab = 'security'"
+                >
+                  <i class="fas fa-lock me-1 p-2"></i> Bảo mật
+                </button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button 
+                  class="nav-link d-flex align-items-center px-4 py-2 fw-semibold text-sm border-0"
+                  :class="[
+                    activeTab === 'settings'
+                      ? 'border-bottom border-2 border-primary text-primary'
+                      : 'border-0 text-muted',
+                    'tab-hover'
+                  ]"
+                  @click="activeTab = 'settings'"
+                >
+                  <i class="fas fa-cog me-1 p-2"></i> Cài đặt
+                </button>
+              </li>
+            </ul>
           </div>
-          <div class="col-md-4 text-center">
-            <img :src="fullImageUrl(originalInfo.anhDaiDien)" class="rounded-circle mb-2" width="100" height="100" />
+
+
+
+          <div class="tab-content">
+            <!-- Hồ sơ -->
+            <div v-show="activeTab === 'profile'">
+              <h6 class="border-bottom pb-2 mb-3">Thông tin liên hệ</h6>
+              <div class="row mb-3">
+                <div class="col-md-6">
+                  <p class="mb-1"><small class="text-muted">Email</small></p>
+                  <p>{{ originalInfo.email }}</p>
+                </div>
+                <div class="col-md-6">
+                  <p class="mb-1"><small class="text-muted">Số điện thoại</small></p>
+                  <p>{{ originalInfo.dienThoai }}</p>
+                </div>
+              </div>
+
+              <h6 class="border-bottom pb-2 mb-3">Chi tiết hồ sơ</h6>
+              <div class="row mb-3">
+                <div class="col-md-6">
+                  <p class="mb-1"><small class="text-muted">Họ và tên</small></p>
+                  <p>{{ originalInfo.hoTen }}</p>
+                </div>
+                <div class="col-md-6">
+                  <p class="mb-1"><small class="text-muted">Giới tính</small></p>
+                  <p>{{ formatGioiTinh(originalInfo.gioiTinh) }}</p>
+                </div>
+                <div class="col-md-6">
+                  <p class="mb-1"><small class="text-muted">Ngày sinh</small></p>
+                  <p>{{ originalInfo.ngaySinh }}</p>
+                </div>
+              </div>
+
+              <h6 class="border-bottom pb-2 mb-3">Ghi chú</h6>
+              <p class="text-muted">
+                Đây là hồ sơ chi tiết của bạn. Hãy cập nhật thông tin đầy đủ để sử dụng các tính năng tốt nhất.
+              </p>
+            </div>
+
+            <!-- Bảo mật -->
+            <div v-show="activeTab === 'security'">
+              <h6>Đổi mật khẩu</h6>
+              <button class="btn btn-warning mt-2" @click="openPasswordModal">
+                <i class="fas fa-key me-1"></i> Đổi mật khẩu
+              </button>
+            </div>
+
+            <!-- Cài đặt -->
+            <div v-show="activeTab === 'settings'">
+              <p class="text-muted">Chức năng cài đặt (ví dụ: thông báo, ngôn ngữ...) sẽ được bổ sung tại đây.</p>
+            </div>
+
+            <!-- <div v-show="activeTab === 'settings'">
+              <h6 class="border-bottom pb-2 mb-3">Thông báo</h6>
+              <div class="form-check form-switch mb-2">
+                <input class="form-check-input" type="checkbox" id="notifyEmail" v-model="settings.notifyEmail">
+                <label class="form-check-label" for="notifyEmail">Nhận thông báo qua Email</label>
+              </div>
+              <div class="form-check form-switch mb-4">
+                <input class="form-check-input" type="checkbox" id="notifySMS" v-model="settings.notifySMS">
+                <label class="form-check-label" for="notifySMS">Nhận thông báo qua SMS</label>
+              </div>
+
+              <h6 class="border-bottom pb-2 mb-3">Ngôn ngữ</h6>
+              <select class="form-select w-auto mb-4" v-model="settings.language">
+                <option value="vi">Tiếng Việt</option>
+                <option value="en">English</option>
+              </select>
+
+              <h6 class="border-bottom pb-2 mb-3">Chủ đề</h6>
+              <select class="form-select w-auto mb-4" v-model="settings.theme">
+                <option value="light">Sáng</option>
+                <option value="dark">Tối</option>
+              </select>
+
+              <h6 class="border-bottom pb-2 mb-3">Phiên hoạt động</h6>
+              <p class="text-muted">Thiết bị hiện tại: Windows 10 - Chrome</p>
+              <button class="btn btn-outline-danger btn-sm" @click="logoutOtherSessions">
+                Đăng xuất tất cả các thiết bị khác
+              </button>
+            </div> -->
+            
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Cập nhật thông tin -->
-    <div class="card mb-4">
-      <div class="card-body">
-        <h5 class="card-title">Cập nhật thông tin cá nhân</h5>
-        <div class="row">
-          <div class="col-md-6 mb-3">
-            <label>Họ tên</label>
-            <input v-model="form.hoTen" class="form-control" />
+    <!-- Modal Cập nhật thông tin -->
+    <div class="modal fade" id="editInfoModal" tabindex="-1" aria-hidden="true" >
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Cập nhật thông tin cá nhân</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
           </div>
-          <div class="col-md-6 mb-3">
-            <label>Số điện thoại</label>
-            <input v-model="form.dienThoai" class="form-control" />
+          <div class="modal-body">
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label>Họ tên</label>
+                <input v-model="form.hoTen" class="form-control" placeholder="Nhập họ tên" />
+              </div>
+              <div class="col-md-6 mb-3">
+                <label>Số điện thoại</label>
+                <input v-model="form.dienThoai" class="form-control" placeholder="Nhập số điện thoại" />
+              </div>
+              <div class="col-md-6 mb-3">
+                <label>Giới tính</label>
+                <select v-model="form.gioiTinh" class="form-select">
+                  <option value="">-- Chọn giới tính --</option>
+                  <option value="Nam">Nam</option>
+                  <option value="Nu">Nữ</option>
+                  <option value="Khac">Khác</option>
+                </select>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label>Ngày sinh</label>
+                <input v-model="form.ngaySinh" type="date" class="form-control" />
+              </div>
+              <div class="col-md-6 mb-3">
+                <label>Ảnh đại diện</label>
+                <input type="file" @change="handleAvatar" class="form-control" />
+                <div v-if="avatarPreview" class="mt-2 text-center">
+                  <img :src="avatarPreview" alt="Preview" class="rounded-circle shadow" width="100" height="100" style="object-fit: cover;" />
+                </div>
+              </div>
+            </div>
           </div>
-          <div class="col-md-6 mb-3">
-            <label>Giới tính</label>
-            <select v-model="form.gioiTinh" class="form-select">
-              <option value="Nam">Nam</option>
-              <option value="Nu">Nữ</option>
-              <option value="Khac">Khác</option>
-            </select>
-          </div>
-          <div class="col-md-6 mb-3">
-            <label>Ngày sinh</label>
-            <input v-model="form.ngaySinh" type="date" class="form-control" />
-          </div>
-          <div class="col-md-6 mb-3">
-            <label>Ảnh đại diện</label>
-            <input type="file" @change="handleAvatar" class="form-control" />
-            <small class="text-muted">Vui lòng chọn ảnh nhỏ hơn 5MB</small>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+            <button class="btn btn-success" @click="saveInfo">
+              <i class="fas fa-save me-1"></i> Lưu
+            </button>
           </div>
         </div>
-        <button class="btn btn-primary" @click="saveInfo">Lưu thay đổi</button>
       </div>
     </div>
 
-    <!-- Đổi mật khẩu -->
-    <div class="card">
-      <div class="card-body">
-        <h5 class="card-title">Đổi mật khẩu</h5>
-        <div class="row">
-          <div class="col-md-4 mb-3">
-            <label>Mật khẩu cũ</label>
-            <input v-model="password.oldPassword" type="password" class="form-control" />
+    <!-- Modal Đổi mật khẩu -->
+    <div class="modal fade" id="passwordModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Đổi mật khẩu</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
           </div>
-          <div class="col-md-4 mb-3">
-            <label>Mật khẩu mới</label>
-            <input v-model="password.newPassword" type="password" class="form-control" />
+          <div class="modal-body">
+            <div class="mb-3">
+              <label>Mật khẩu cũ</label>
+              <input v-model="password.oldPassword" type="password" class="form-control" placeholder="Nhập mật khẩu cũ" />
+            </div>
+            <div class="mb-3">
+              <label>Mật khẩu mới</label>
+              <input v-model="password.newPassword" type="password" class="form-control" placeholder="Nhập mật khẩu mới" />
+            </div>
+            <div class="mb-3">
+              <label>Xác nhận mật khẩu mới</label>
+              <input v-model="password.confirmPassword" type="password" class="form-control" placeholder="Xác nhận mật khẩu mới" />
+            </div>
+            <div class="text-end">
+              <a href="/quen-mat-khau" class="text-decoration-none text-primary">Quên mật khẩu?</a>
+            </div>
           </div>
-          <div class="col-md-4 mb-3">
-            <label>Xác nhận mật khẩu mới</label>
-            <input v-model="password.confirmPassword" type="password" class="form-control" />
+          <div class="modal-footer">
+            <button class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+            <button class="btn btn-success" @click="changePassword">
+              <i class="fas fa-check me-1"></i> Xác nhận
+            </button>
           </div>
         </div>
-        <button class="btn btn-warning" @click="changePassword">Đổi mật khẩu</button>
       </div>
     </div>
-  </Layout>
+  </div>
 </template>
 
 <script setup>
 import { ref, onMounted } from 'vue';
-import axios from 'axios';
 import { useToast } from 'vue-toastification';
-import Layout from '@/layouts/Layout.vue';
+import { api } from '../../services/api';
 
 const toast = useToast();
 const API_BASE = import.meta.env.VITE_IMAGE_BASE_URL || 'http://localhost:8080';
+const activeTab = ref('profile');
 
 const originalInfo = ref({
   hoTen: '',
@@ -96,14 +264,9 @@ const originalInfo = ref({
   anhDaiDien: ''
 });
 
-const form = ref({
-  hoTen: '',
-  dienThoai: '',
-  gioiTinh: '',
-  ngaySinh: ''
-});
-
+const form = ref({});
 const avatarFile = ref(null);
+const avatarPreview = ref('');
 
 const password = ref({
   oldPassword: '',
@@ -118,9 +281,7 @@ function fullImageUrl(path) {
 
 async function loadUserInfo() {
   try {
-    const res = await axios.get('/api/user/info');
-    const data = res.data;
-
+    const data = await api.get('/user/info');
     originalInfo.value = {
       hoTen: data.hoTen || '',
       dienThoai: data.dienThoai || '',
@@ -129,81 +290,101 @@ async function loadUserInfo() {
       email: data.email || '',
       anhDaiDien: data.anhDaiDien || ''
     };
-
-    form.value = {
-      hoTen: data.hoTen || '',
-      dienThoai: data.dienThoai || '',
-      gioiTinh: data.gioiTinh || '',
-      ngaySinh: data.ngaySinh ? data.ngaySinh.substring(0, 10) : ''
-    };
+    form.value = { ...originalInfo.value };
+    avatarPreview.value = fullImageUrl(data.anhDaiDien || '');
   } catch (error) {
     toast.error("Không thể tải thông tin người dùng");
-    console.error(error);
   }
 }
 
 function handleAvatar(e) {
-  avatarFile.value = e.target.files[0];
-
-  const formData = new FormData();
-  formData.append('file', avatarFile.value);
-
-  axios.post('/api/user/upload-avatar', formData)
-    .then(res => {
-      toast.success('Cập nhật ảnh thành công');
-      originalInfo.value.anhDaiDien = res.data.path;
-    })
-    .catch(() => {
-      toast.error('Lỗi khi upload ảnh đại diện');
-    });
+  const file = e.target.files[0];
+  if (!file) return;
+  avatarFile.value = file;
+  avatarPreview.value = URL.createObjectURL(file);
 }
 
-function saveInfo() {
-  axios.post('/api/user/update', form.value) // 👉 Nếu bạn đã đổi trên BE từ PUT → POST
-    .then(() => {
-      toast.success('Cập nhật thông tin thành công');
-      Object.assign(originalInfo.value, form.value);
-    })
-    .catch(() => {
-      toast.error('Lỗi khi cập nhật thông tin');
-    });
+async function saveInfo() {
+  try {
+    if (avatarFile.value) {
+      const res = await api.uploadFile('/user/upload-avatar', avatarFile.value);
+      form.value.anhDaiDien = res.path;
+    }
+    await api.put('/user/update', form.value);
+    toast.success('Cập nhật thành công');
+    Object.assign(originalInfo.value, form.value);
+    avatarFile.value = null;
+    const modal = bootstrap.Modal.getInstance(document.getElementById('editInfoModal'));
+    modal.hide();
+  } catch (error) {
+    toast.error('Lỗi khi cập nhật');
+  }
 }
 
 function changePassword() {
   const oldPass = password.value.oldPassword.trim();
   const newPass = password.value.newPassword.trim();
   const confirmPass = password.value.confirmPassword.trim();
-
   if (!oldPass || !newPass || !confirmPass) {
-    toast.error("Vui lòng nhập đầy đủ các trường");
+    toast.error("Vui lòng nhập đầy đủ");
     return;
   }
-
   if (newPass !== confirmPass) {
     toast.error("Mật khẩu xác nhận không khớp");
     return;
   }
-
-  axios.post('/api/user/change-password', {
-    oldPassword: oldPass,
-    newPassword: newPass
-  })
+  api.post('/user/change-password', { oldPassword: oldPass, newPassword: newPass })
     .then(() => {
       toast.success("Đổi mật khẩu thành công");
       password.value.oldPassword = '';
       password.value.newPassword = '';
       password.value.confirmPassword = '';
+      const modal = bootstrap.Modal.getInstance(document.getElementById('passwordModal'));
+      modal.hide();
     })
     .catch(err => {
-      toast.error(err.response?.data || "Lỗi khi đổi mật khẩu");
+      toast.error(err.data || "Lỗi đổi mật khẩu");
     });
+}
+
+function openEditModal() {
+  avatarPreview.value = form.value.anhDaiDien ? fullImageUrl(form.value.anhDaiDien) : '';
+  const modal = new bootstrap.Modal(document.getElementById('editInfoModal'));
+  modal.show();
+}
+
+function openPasswordModal() {
+  const modal = new bootstrap.Modal(document.getElementById('passwordModal'));
+  modal.show();
+}
+
+function formatGioiTinh(value) {
+  if (value === 'Nu') return 'Nữ';
+  if (value === 'Nam') return 'Nam';
+  if (value === 'Khac') return 'Khác';
+  return value || '';
 }
 
 onMounted(loadUserInfo);
 </script>
 
+
 <style scoped>
+
 img.rounded-circle {
   object-fit: cover;
+
 }
+
+.text-muted{
+  color: rgb(137, 137, 137) !important;
+}
+.tab-content{
+  min-height: 450px;
+}
+.tab-hover:hover {
+  color: #0d6efd !important; /* Màu primary của Bootstrap */
+}
+
+
 </style>
