@@ -27,7 +27,7 @@ public class BannerQuangCaoServiceImpl implements BannerQuangCaoService {
     @Autowired
     private BannerQuangCaoRepository bannerQuangCaoRepository;
 
-    private static final String UPLOAD_DIR = "C:/Users/My Lenovo/git/WebBanDienTu/webbandientu.server/src/main/resources/static/uploads/img/";
+    
 
     @Override
     @Transactional
@@ -38,32 +38,27 @@ public class BannerQuangCaoServiceImpl implements BannerQuangCaoService {
 
         BannerQuangCaoEntity banner = convertToEntity(bannerDTO);
         if (image != null && !image.isEmpty()) {
+            // Tạo tên file duy nhất
             String fileName = UUID.randomUUID().toString() + "_" + image.getOriginalFilename();
-            Path filePath = Paths.get(UPLOAD_DIR + fileName);
-            Files.createDirectories(filePath.getParent());
-            Files.write(filePath, image.getBytes());
-            banner.setDuongDanHinhAnh("/uploads/" + fileName);
+
+            // Tạo thư mục uploads/img/banner/
+            String uploadPath = System.getProperty("user.dir") + "/uploads/img/banner/";
+            java.io.File uploadDir = new java.io.File(uploadPath);
+            if (!uploadDir.exists()) uploadDir.mkdirs();
+
+            // Ghi file
+            java.io.File destination = new java.io.File(uploadPath + fileName);
+            image.transferTo(destination);
+
+            // Đường dẫn public FE
+            String publicPath = "uploads/img/banner/" + fileName;
+            banner.setDuongDanHinhAnh(publicPath);
         } else {
             throw new IllegalArgumentException("Hình ảnh không được để trống.");
         }
 
         BannerQuangCaoEntity savedBanner = bannerQuangCaoRepository.save(banner);
         return convertToResponseDTO(savedBanner);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public Optional<BannerQuangCaoResponseDTO> getBannerById(String maBanner) {
-        return bannerQuangCaoRepository.findById(maBanner)
-                .map(this::convertToResponseDTO);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<BannerQuangCaoResponseDTO> getAllBanners() {
-        return bannerQuangCaoRepository.findAll().stream()
-                .map(this::convertToResponseDTO)
-                .collect(Collectors.toList());
     }
 
     @Override
@@ -83,16 +78,44 @@ public class BannerQuangCaoServiceImpl implements BannerQuangCaoService {
         existing.setLaHoatDong(bannerDTO.isLaHoatDong());
 
         if (image != null && !image.isEmpty()) {
+            // Tạo tên file duy nhất
             String fileName = UUID.randomUUID().toString() + "_" + image.getOriginalFilename();
-            Path filePath = Paths.get(UPLOAD_DIR + fileName);
-            Files.createDirectories(filePath.getParent());
-            Files.write(filePath, image.getBytes());
-            existing.setDuongDanHinhAnh("/uploads/" + fileName);
+
+            // Tạo thư mục uploads/img/banner/
+            String uploadPath = System.getProperty("user.dir") + "/uploads/img/banner/";
+            java.io.File uploadDir = new java.io.File(uploadPath);
+            if (!uploadDir.exists()) uploadDir.mkdirs();
+
+            // Ghi file
+            java.io.File destination = new java.io.File(uploadPath + fileName);
+            image.transferTo(destination);
+
+            // Đường dẫn public FE
+            String publicPath = "uploads/img/banner/" + fileName;
+            existing.setDuongDanHinhAnh(publicPath);
         }
 
         BannerQuangCaoEntity updatedBanner = bannerQuangCaoRepository.save(existing);
         return convertToResponseDTO(updatedBanner);
     }
+
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<BannerQuangCaoResponseDTO> getBannerById(String maBanner) {
+        return bannerQuangCaoRepository.findById(maBanner)
+                .map(this::convertToResponseDTO);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<BannerQuangCaoResponseDTO> getAllBanners() {
+        return bannerQuangCaoRepository.findAll().stream()
+                .map(this::convertToResponseDTO)
+                .collect(Collectors.toList());
+    }
+
+  
 
     @Override
     @Transactional

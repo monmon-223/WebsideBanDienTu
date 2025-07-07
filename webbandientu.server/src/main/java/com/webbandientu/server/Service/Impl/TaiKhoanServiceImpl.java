@@ -74,7 +74,7 @@ public class TaiKhoanServiceImpl implements TaiKhoanService {
             String fileName = UUID.randomUUID() + "_" + file.getOriginalFilename();
 
             // Ghi vào thư mục ngoài resources: uploads/img (trong root của project)
-            String uploadPath = System.getProperty("user.dir") + "/uploads/img/";
+            String uploadPath = System.getProperty("user.dir") + "/uploads/img/avatar/";
             File uploadDir = new File(uploadPath);
             if (!uploadDir.exists()) uploadDir.mkdirs();
 
@@ -82,7 +82,7 @@ public class TaiKhoanServiceImpl implements TaiKhoanService {
             file.transferTo(destination);
 
             // Đường dẫn public để FE sử dụng
-            String publicPath = "uploads/img/" + fileName;
+            String publicPath = "uploads/img/avatar/" + fileName;
 
             // Cập nhật vào DB
             TaiKhoanEntity taiKhoan = taiKhoanRepository.findById(maTaiKhoan)

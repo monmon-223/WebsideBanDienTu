@@ -76,6 +76,8 @@ const loadCartCount = inject("loadCartCount");
 
 const toast = useToast();
 const isHover = ref(false);
+const API_BASE = import.meta.env.VITE_IMAGE_BASE_URL || 'http://localhost:8080';
+
 
 const props = defineProps({
   product: {
@@ -118,8 +120,9 @@ const getImageSrc = (anhChinh) => {
     return anhChinh;
   }
   // Nếu không phải link, lấy ảnh từ thư mục uploads/spimg
-  return `/uploads/spimg/${anhChinh}`;
+  return `${API_BASE}/${anhChinh}`;
 };
+ 
 
 </script>
 

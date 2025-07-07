@@ -293,7 +293,7 @@
                 <table class="table table-hover modern-table">
                   <thead>
                     <tr>
-                      <th style="min-width: 100px;">Mã Sản Phẩm</th>
+                      
                       <th style="min-width: 200px;">Tên Sản Phẩm</th>
                       <th style="min-width: 120px;">Giá</th>
                       <th style="min-width: 120px;">Giá Khuyến Mãi</th>
@@ -307,7 +307,7 @@
                   </thead>
                   <tbody>
                     <tr v-for="item in filteredList" :key="item.maSanPham" class="table-row">
-                      <td class="fw-bold text-primary text-nowrap">{{ item.maSanPham }}</td>
+                     
                       <td class="fw-medium tenSanPham">{{ item.tenSanPham }}</td>
                       <td>{{ item.gia.toString() }} VNĐ</td>
                       <td>{{ item.giaKhuyenMai ? item.giaKhuyenMai.toString() + ' VNĐ' : 'N/A' }}</td>
@@ -394,8 +394,11 @@
 </template>
 
 <script>
-import { api } from '../../services/api';
-import { Toast } from 'bootstrap';
+import { api } from "../../services/api"; // Đảm bảo import đúng path file api.js
+import { Toast } from "bootstrap";
+
+const API_BASE = import.meta.env.VITE_IMAGE_BASE_URL || 'http://localhost:8080';
+
 
 export default {
   data() {
@@ -436,6 +439,8 @@ export default {
       danhMucList: [],
       currentMaSanPham: '',
       currentMaNhomMedia: '',
+      apiUrl: '/admin/san-pham',
+      mediaApiUrl: '/admin',
       toastInstance: null
     };
   },
@@ -448,40 +453,43 @@ export default {
   methods: {
     async fetchSanPhamList() {
       try {
-        const sanPhamRes = await api.get('admin/san-pham');
-        const nhomRes = await api.get('admin/nhom-media-san-pham');
-        const nhomData = Array.isArray(nhomRes) ? nhomRes : [];
+        const sanPhamList = await api.get(this.apiUrl);
+        const sanPhamMapped = sanPhamList.map(item => ({
+          ...item,
+          ngayTao: item.ngayTao ? new Date(item.ngayTao) : null
+        }));
 
-
-        this.sanPhamList = await Promise.all(sanPhamRes.map(async (sp) => {
+        const nhomData = await api.get(`${this.mediaApiUrl}/nhom-media-san-pham`);
+        this.sanPhamList = await Promise.all(sanPhamMapped.map(async (sp) => {
           const nhomMedia = nhomData.find(nm => nm.maSanPham === sp.maSanPham && !nm.daXoa);
           let mainImage = null;
           let mainMediaId = null;
           if (nhomMedia && nhomMedia.mediaCount > 0) {
-            const mediaRes = await api.get(`admin/media-san-pham/nhom/${nhomMedia.maNhomMedia}`);
-            const mainMedia = mediaRes.find(m => m.laChinh);
+            const mediaData = await api.get(`${this.mediaApiUrl}/media-san-pham/nhom/${nhomMedia.maNhomMedia}`);
+            const mainMedia = mediaData.find(m => m.laChinh);
             mainImage = mainMedia?.duongDan || null;
             mainMediaId = mainMedia?.maMedia || null;
           }
-          console.log("SanPham:", sp.tenSanPham, "| mainImage:", mainImage);
           return { ...sp, mainImage, mainMediaId };
         }));
+
         this.applyFilters();
         this.showNotification('Thành công', 'Danh sách sản phẩm đã được tải.', 'success');
       } catch (error) {
-        this.showNotification('Lỗi', `Không thể tải danh sách sản phẩm: ${error.message}`, 'danger');
+        this.showNotification('Lỗi', `Không thể tải danh sách sản phẩm. Chi tiết: ${error.message}`, 'danger');
+        console.error('Lỗi khi tải danh sách:', error);
       }
     },
     async fetchThuongHieuList() {
       try {
-        this.thuongHieuList = await api.get('admin/thuong-hieu');
+        this.thuongHieuList = await api.get('/admin/thuong-hieu');
       } catch (error) {
         console.error('Lỗi khi tải thương hiệu:', error);
       }
     },
     async fetchDanhMucList() {
       try {
-        this.danhMucList = await api.get('admin/danh-muc');
+        this.danhMucList = await api.get('/admin/danh-muc');
       } catch (error) {
         console.error('Lỗi khi tải danh mục:', error);
       }
@@ -515,19 +523,20 @@ export default {
       };
       try {
         if (this.editingItem) {
-          await api.put(`admin/san-pham/${this.editingItem.maSanPham}`, dataToSend);
+          await api.put(`${this.apiUrl}/${this.editingItem.maSanPham}`, dataToSend);
           this.showNotification('Thành công', 'Cập nhật sản phẩm thành công.', 'success');
         } else {
-          const res = await api.post('admin/san-pham', dataToSend);
-          this.currentMaSanPham = res.maSanPham;
+          const createdSanPham = await api.post(this.apiUrl, dataToSend);
+          this.currentMaSanPham = createdSanPham.maSanPham;
           this.formData.maSanPham = this.currentMaSanPham;
           this.showNotification('Thành công', 'Thêm sản phẩm thành công.', 'success');
           this.showCreateNhomModal = true;
         }
         await this.fetchSanPhamList();
       } catch (error) {
-        this.errorMessage = error.response?.data?.message || 'Đã xảy ra lỗi khi lưu sản phẩm.';
+        this.errorMessage = error.data?.message || 'Đã xảy ra lỗi khi lưu sản phẩm.';
         this.showNotification('Lỗi', this.errorMessage, 'danger');
+        console.error('Lỗi khi lưu sản phẩm:', error);
       }
     },
     editSanPham(item) {
@@ -538,8 +547,8 @@ export default {
         gia: item.gia,
         giaKhuyenMai: item.giaKhuyenMai || null,
         soLuong: item.soLuong,
-        maThuongHieu: item.maThuongHieu || '',
-        maDanhMuc: item.maDanhMuc || ''
+        maThuongHieu: item.maThuongHieu || item.thuongHieu?.maThuongHieu || '',
+        maDanhMuc: item.maDanhMuc || item.danhMuc?.maDanhMuc || ''
       };
       this.errorMessage = '';
       this.currentMaSanPham = item.maSanPham;
@@ -548,24 +557,31 @@ export default {
       const tab = new bootstrap.Tab(document.querySelector('#form-tab'));
       tab.show();
     },
+    openDeleteModal(maSanPham) {
+      const item = this.sanPhamList.find(sp => sp.maSanPham === maSanPham);
+      this.deleteItem = { ...item };
+      this.showDeleteModal = true;
+    },
     async confirmDelete() {
       try {
-        await api.delete(`admin/san-pham/${this.deleteItem.maSanPham}`);
+        await api.delete(`${this.apiUrl}/${this.deleteItem.maSanPham}`);
         await this.fetchSanPhamList();
         this.showNotification('Thành công', 'Xóa sản phẩm thành công.', 'success');
       } catch (error) {
         this.showNotification('Lỗi', 'Không thể xóa sản phẩm.', 'danger');
+        console.error('Lỗi khi xóa sản phẩm:', error);
       } finally {
         this.showDeleteModal = false;
       }
     },
     async activateSanPham(maSanPham) {
       try {
-        await api.put(`admin/san-pham/activate/${maSanPham}`);
+        await api.put(`${this.apiUrl}/activate/${maSanPham}`);
         await this.fetchSanPhamList();
         this.showNotification('Thành công', 'Kích hoạt lại sản phẩm thành công.', 'success');
       } catch (error) {
         this.showNotification('Lỗi', 'Không thể kích hoạt lại sản phẩm.', 'danger');
+        console.error('Lỗi khi kích hoạt lại:', error);
       }
     },
     resetForm() {
@@ -603,17 +619,90 @@ export default {
       this.toastType = type;
       this.toastMessage = `${title}: ${message}`;
       this.showToast = true;
-      if (this.toastInstance) this.toastInstance.show();
-      setTimeout(() => this.hideToast(), 3000);
+      if (this.toastInstance) {
+        this.toastInstance.show();
+      }
+      setTimeout(() => {
+        this.hideToast();
+      }, 3000);
     },
     hideToast() {
       this.showToast = false;
-      if (this.toastInstance) this.toastInstance.hide();
+      if (this.toastInstance) {
+        this.toastInstance.hide();
+      }
     },
     initializeToast() {
       const toastElement = this.$refs.toastElement;
       if (toastElement) {
-        this.toastInstance = new Toast(toastElement, { autohide: false });
+        this.toastInstance = new Toast(toastElement, {
+          autohide: false
+        });
+      }
+    },
+    handleFileChange(event) {
+      this.selectedFile = event.target.files[0];
+      if (this.selectedFile) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          this.previewImage = e.target.result;
+        };
+        reader.readAsDataURL(this.selectedFile);
+      }
+    },
+    async createNhomMedia() {
+      const dataToSend = {
+        tenNhom: this.nhomMediaForm.tenNhom,
+        moTa: this.nhomMediaForm.moTa,
+        maSanPham: this.currentMaSanPham
+      };
+      try {
+        const createdNhom = await api.post(`${this.mediaApiUrl}/nhom-media-san-pham`, dataToSend);
+        this.showCreateNhomModal = false;
+        this.nhomMediaForm = { tenNhom: '', moTa: '' };
+        this.currentMaNhomMedia = createdNhom.maNhomMedia;
+        this.showMediaUploadModal = true;
+        this.showNotification('Thành công', 'Tạo nhóm media thành công.', 'success');
+      } catch (error) {
+        this.showNotification('Lỗi', `Không thể tạo nhóm media. Chi tiết: ${error.message}`, 'danger');
+        console.error('Lỗi khi tạo nhóm media:', error);
+      }
+    },
+    async uploadMedia() {
+      if (!this.formData.maSanPham || !this.currentMaNhomMedia) return;
+      try {
+        let response;
+        if (this.editingItem && this.currentMainMediaId) {
+          response = await api.uploadFile(`${this.mediaApiUrl}/media-san-pham/${this.currentMainMediaId}`, this.selectedFile, {
+            laChinh: true,
+            tenMedia: this.formData.tenSanPham,
+            moTa: `Ảnh chính của ${this.formData.tenSanPham}`,
+            maSanPham: this.formData.maSanPham,
+            maNhomMedia: this.currentMaNhomMedia
+          });
+          this.showNotification('Thành công', 'Cập nhật media thành công.', 'success');
+        } else {
+          response = await api.uploadFile(`${this.mediaApiUrl}/media-san-pham/upload`, this.selectedFile, {
+            laChinh: true,
+            tenMedia: this.formData.tenSanPham,
+            moTa: `Ảnh chính của ${this.formData.tenSanPham}`,
+            maSanPham: this.formData.maSanPham,
+            maNhomMedia: this.currentMaNhomMedia
+          });
+          this.showNotification('Thành công', 'Tải lên media thành công.', 'success');
+        }
+        setTimeout(async () => {
+          this.currentMainImage = response.duongDan || null;
+          this.currentMainMediaId = response.maMedia || null;
+          await this.fetchSanPhamList();
+          this.showMediaUploadModal = false;
+          this.selectedFile = null;
+          this.previewImage = null;
+          if (!this.editingItem) this.resetForm();
+        }, 1000);
+      } catch (error) {
+        this.showNotification('Lỗi', `Không thể tải lên/cập nhật media. Chi tiết: ${error.message}`, 'danger');
+        console.error('Lỗi khi upload media:', error);
       }
     },
     onImageError(event) {
@@ -621,14 +710,13 @@ export default {
       event.target.src = '';
     },
     getThuongHieuName(maThuongHieu) {
-      const th = this.thuongHieuList.find(x => x.maThuongHieu === maThuongHieu);
-      return th ? th.tenThuongHieu : 'N/A';
+      const thuongHieu = this.thuongHieuList.find(th => th.maThuongHieu === maThuongHieu);
+      return thuongHieu ? thuongHieu.tenThuongHieu : 'N/A';
     },
     getDanhMucName(maDanhMuc) {
-      const dm = this.danhMucList.find(x => x.maDanhMuc === maDanhMuc);
-      return dm ? dm.tenDanhMuc : 'N/A';
+      const danhMuc = this.danhMucList.find(dm => dm.maDanhMuc === maDanhMuc);
+      return danhMuc ? danhMuc.tenDanhMuc : 'N/A';
     },
-
     getImageSrc(anhChinh) {
       if (!anhChinh) {
         return "https://via.placeholder.com/300x200?text=No+Image";
@@ -637,12 +725,14 @@ export default {
       if (isLink) {
         return anhChinh;
       }
-      return `/uploads/spimg/${anhChinh}`;
+      // Nếu ảnh nằm ở server, gắn base URL
+      return `${API_BASE}/${anhChinh}`;
     }
 
   }
 };
 </script>
+
 
 <style scoped>
 @import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css');

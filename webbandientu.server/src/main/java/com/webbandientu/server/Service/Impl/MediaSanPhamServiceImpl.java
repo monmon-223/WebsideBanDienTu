@@ -19,7 +19,9 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 
+import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -77,12 +79,13 @@ public class MediaSanPhamServiceImpl implements MediaSanPhamService {
     @Autowired
     private NoiDungChiTietRepository noiDungChiTietRepository;
 
-    private static final String UPLOAD_DIR = "src/main/resources/static/uploads/img/";
+    
   
     @Override
     public List<MediaSanPhamEntity> getMediaByNhomMediaId(String maNhomMedia) {
         return mediaSanPhamRepository.findByNhomMedia_MaNhomMedia(maNhomMedia);
     }
+    
 
     @Override
     @Transactional
@@ -91,10 +94,19 @@ public class MediaSanPhamServiceImpl implements MediaSanPhamService {
             throw new IOException("File is empty");
         }
 
-        String fileName = UUID.randomUUID().toString() + "_" + file.getOriginalFilename();
-        Path filePath = Paths.get(UPLOAD_DIR + fileName);
-        Files.createDirectories(filePath.getParent());
-        Files.write(filePath, file.getBytes());
+        // Tạo tên file duy nhất
+        String fileName = UUID.randomUUID() + "_" + file.getOriginalFilename();
+
+        // Ghi vào thư mục uploads/img/sanpham (trong root của project)
+        String uploadPath = System.getProperty("user.dir") + "/uploads/img/sanpham/";
+        File uploadDir = new File(uploadPath);
+        if (!uploadDir.exists()) uploadDir.mkdirs();
+
+        File destination = new File(uploadPath + fileName);
+        file.transferTo(destination);
+
+        // Đường dẫn public để lưu DB và FE sử dụng
+        String publicPath = "uploads/img/sanpham/" + fileName;
 
         if (maNoiDung != null) {
             Optional<NoiDungChiTietEntity> noiDungOpt = noiDungChiTietRepository.findById(maNoiDung);
@@ -106,16 +118,17 @@ public class MediaSanPhamServiceImpl implements MediaSanPhamService {
                     MediaSanPhamEntity media = new MediaSanPhamEntity();
                     media.setSanPham(sanPham);
                     media.setTenMedia(file.getOriginalFilename());
-                    media.setDuongDan(fileName);
-                    media.setLaChinh(false); 
+                    media.setDuongDan(publicPath);
+                    media.setLaChinh(false);
                     media.setNhomMedia(nhomMedia);
+
                     TaiKhoanEntity currentUser = getCurrentUser();
                     if (currentUser != null) {
                         media.setNguoiTao(currentUser);
                     }
                     media.setNgayTao(LocalDateTime.now());
                     media = createMedia(media);
-                    noiDung.setMedia(media); // Liên kết media với nội dung
+                    noiDung.setMedia(media);
                     noiDungChiTietRepository.save(noiDung);
                     nhomMediaSanPhamService.updateNhomMediaDescription(nhomMedia);
                     return media;
@@ -130,9 +143,10 @@ public class MediaSanPhamServiceImpl implements MediaSanPhamService {
                 MediaSanPhamEntity media = new MediaSanPhamEntity();
                 media.setSanPham(sanPham);
                 media.setTenMedia(file.getOriginalFilename());
-                media.setDuongDan( fileName);
-                media.setLaChinh(true); // Ảnh chính cho sản phẩm
+                media.setDuongDan(publicPath);
+                media.setLaChinh(true);
                 media.setNhomMedia(nhomMedia);
+
                 TaiKhoanEntity currentUser = getCurrentUser();
                 if (currentUser != null) {
                     media.setNguoiTao(currentUser);
@@ -145,6 +159,7 @@ public class MediaSanPhamServiceImpl implements MediaSanPhamService {
         }
         throw new RuntimeException("SanPham or NoiDungChiTiet not found");
     }
+
 
     @Override
     @Transactional
@@ -168,14 +183,26 @@ public class MediaSanPhamServiceImpl implements MediaSanPhamService {
     public MediaSanPhamEntity updateMedia(String maMedia, MultipartFile file, MediaSanPhamEntity media) throws IOException {
         MediaSanPhamEntity existing = mediaSanPhamRepository.findById(maMedia)
                 .orElseThrow(() -> new RuntimeException("Media không tồn tại"));
+
         if (file != null && !file.isEmpty()) {
+            // Tạo tên file duy nhất
             String fileName = UUID.randomUUID().toString() + "_" + file.getOriginalFilename();
-            Path filePath = Paths.get(UPLOAD_DIR + fileName);
-            Files.createDirectories(filePath.getParent());
-            Files.write(filePath, file.getBytes());
-            existing.setDuongDan( fileName);
+
+            // Tạo thư mục uploads/img/sanpham/ (ngoài root)
+            String uploadPath = System.getProperty("user.dir") + "/uploads/img/sanpham/";
+            File uploadDir = new File(uploadPath);
+            if (!uploadDir.exists()) uploadDir.mkdirs();
+
+            // Ghi file
+            File destination = new File(uploadPath + fileName);
+            file.transferTo(destination);
+
+            // Đường dẫn public
+            String publicPath = "uploads/img/sanpham/" + fileName;
+            existing.setDuongDan(publicPath);
             existing.setTenMedia(file.getOriginalFilename()); // Cập nhật tên file mới
         }
+
         existing.setLaChinh(media.isLaChinh());
         TaiKhoanEntity currentUser = getCurrentUser();
         if (currentUser != null) {
@@ -184,6 +211,7 @@ public class MediaSanPhamServiceImpl implements MediaSanPhamService {
         existing.setNgayCapNhat(LocalDateTime.now());
         return mediaSanPhamRepository.save(existing);
     }
+
 
     @Override
     @Transactional

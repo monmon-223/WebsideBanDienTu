@@ -177,8 +177,9 @@
                               :alt="media.tenMedia"
                               :key="`img-${media.maMedia}-${imageRefreshKey}`"
                               class="media-thumbnail"
-                              @error="onImageError"
+                              
                               @load="onImageLoad"
+                              @click="openImagePreview(getImageUrl(media.maMedia, media.duongDan))"
                             />
                             <div v-else class="no-image">
                               <i class="fas fa-image"></i>
@@ -376,10 +377,20 @@
       </div>
     </div>
   </div>
+
+  <div v-if="showImagePreview" class="image-preview-overlay" @click.self="closeImagePreview">
+  <div class="image-preview-container">
+    <img :src="previewImageUrl" alt="Preview" />
+    <button type="button" class="btn-close btn-close-white preview-close-btn" @click="closeImagePreview"></button>
+  </div>
+</div>
+
 </template>
 
 <script>
 import { api } from '../../services/api';
+
+const API_BASE = import.meta.env.VITE_IMAGE_BASE_URL || 'http://localhost:8080';
 
 export default {
   data() {
@@ -406,6 +417,9 @@ export default {
       toastType: 'success',
       toastTitle: '',
       toastMessage: '',
+      previewImageUrl: '',
+      showImagePreview: false,
+
 
     };
   },
@@ -480,6 +494,16 @@ export default {
       this.showDeleteMediaModal = false;
       this.deleteMediaId = null;
     },
+
+    openImagePreview(url) {
+      this.previewImageUrl = url;
+      this.showImagePreview = true;
+    },
+    closeImagePreview() {
+      this.showImagePreview = false;
+      this.previewImageUrl = '';
+    },
+
     async saveNhomMedia() {
       if (this.isProcessing) return;
       this.isProcessing = true;
@@ -596,14 +620,18 @@ export default {
       if (fileInput) fileInput.value = '';
     },
     getImageUrl(maMedia, duongDan) {
-  if (!duongDan || duongDan.trim() === '') return '';
+      if (!duongDan) {
+        return "https://via.placeholder.com/300x200?text=No+Image";
+      }
+      const isLink = duongDan.startsWith("http") || duongDan.startsWith("//");
+      if (isLink) {
+        return duongDan;
+      }
+      // Gắn base URL từ biến
+      return `${API_BASE}/${duongDan}`;
+    },
 
-  if (duongDan.startsWith('http')) {
-    return `${duongDan}?refresh=${this.imageRefreshKey}&t=${Date.now()}`;
-  }
 
-  return `http://localhost:8080${duongDan}?refresh=${this.imageRefreshKey}&t=${Date.now()}`;
-},
 
     refreshImages() {
       this.imageRefreshKey = Date.now();
@@ -1166,4 +1194,37 @@ export default {
   from { opacity: 0; transform: translateY(20px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+.image-preview-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1100;
+}
+
+.image-preview-container {
+  position: relative;
+  max-width: 30%;
+  max-height: 100%;
+}
+
+.image-preview-container img {
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+}
+
+.preview-close-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+
 </style>
