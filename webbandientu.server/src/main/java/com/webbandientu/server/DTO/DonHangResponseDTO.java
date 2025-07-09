@@ -20,4 +20,10 @@ public class DonHangResponseDTO {
     private LocalDateTime ngayXoa;
     private String nguoiXoa; // ID hoặc username
     private String nguoiDuyet; // ID hoặc username
-}
+
+    // ✅ Thêm cho phần thanh toán
+    private long tongTien;
+    private String phuongThucThanhToan;
+    private String noiDungChuyenKhoan;
+} 
+	

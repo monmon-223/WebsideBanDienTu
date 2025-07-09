@@ -12,4 +12,6 @@ public interface ChiTietGioHangRepository extends JpaRepository<ChiTietGioHangEn
     List<ChiTietGioHangEntity> findByGioHang(GioHangEntity gioHang);
 
     Optional<ChiTietGioHangEntity> findByGioHangAndSanPham(GioHangEntity gioHang, SanPhamEntity sanPham);
+    void deleteAllByGioHang(GioHangEntity gioHang);
+
 }

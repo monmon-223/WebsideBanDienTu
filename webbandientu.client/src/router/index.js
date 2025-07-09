@@ -23,12 +23,14 @@ import HoTroKhachHang from '../pages/nhanvien/HoTroKhachHang.vue';
 import DonHangCuaToi from '../pages/khachhang/DonHangCuaToi.vue';
 import ThongTinCaNhan from '../pages/khachhang/ThongTinCaNhan.vue';
 import GioHang from '../pages/khachhang/GioHang.vue';
+import ThanhToan from '../pages/khachhang/ThanhToan.vue';
 
 const routes = [
   { path: '/', component: TrangChu },
   { path: '/san-pham/:id', component: ChiTietSanPham },
   { path: '/lien-he', component: LienHe },
   { path: '/gio-hang', component: GioHang },
+  { path: '/thanh-toan', component: ThanhToan, meta: { layout: 'public' } },
   { path: '/auth', component: Auth },
   { path: '/dang-nhap', component: DangNhap },
   { path: '/dang-ky', component: DangKy },

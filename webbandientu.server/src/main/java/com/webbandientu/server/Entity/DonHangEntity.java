@@ -62,6 +62,15 @@ public class DonHangEntity {
     @JoinColumn(name = "nguoiDuyet")
     private TaiKhoanEntity nguoiDuyet;
 
+    @Column(name = "tongTien")
+    private Long tongTien;  // ✅ dùng Long thay vì Integer
+
+    @Column(name = "phuongThucThanhToan", length = 50)
+    private String phuongThucThanhToan; // "Vietcombank", "Momo"
+
+    @Column(name = "noiDungChuyenKhoan", length = 255)
+    private String noiDungChuyenKhoan;
+
     @PrePersist
     public void prePersist() {
         if (maDonHang == null || maDonHang.isEmpty()) {

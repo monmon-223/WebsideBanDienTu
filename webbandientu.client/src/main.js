@@ -30,6 +30,9 @@ const toastOptions = {
 // ✅ Tạo app trước
 const app = createApp(App);
 
+// ✅ Cung cấp router để Toast và các component không thuộc route dùng được
+app.provide('router', router); // 👈 Thêm dòng này
+
 app.use(router);
 app.use(Toast, toastOptions);
 

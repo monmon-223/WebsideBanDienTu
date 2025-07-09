@@ -1,9 +1,8 @@
 package com.webbandientu.server.Service;
 
-import com.webbandientu.server.Entity.DonHangEntity;
 import com.webbandientu.server.DTO.DonHangResponseDTO;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
+import com.webbandientu.server.DTO.TaoDonHangRequestDTO;
+import com.webbandientu.server.Entity.DonHangEntity;
 
 import java.util.List;
 import java.util.Optional;
@@ -18,4 +17,10 @@ public interface DonHangService {
     List<DonHangEntity> getDonHangsByNguoiTao(String nguoiTaoId);
     List<DonHangEntity> getDonHangsByTrangThaiAndNguoiTao(String trangThai, String nguoiTaoId);
     DonHangResponseDTO convertToResponseDTO(DonHangEntity entity);
+
+    // ✅ Dùng để tạo đơn từ giỏ hàng và tính tổng tiền
+    DonHangEntity taoDonHang(TaoDonHangRequestDTO request);
+
+    // ✅ Dùng để xoá giỏ hàng sau khi khách xác nhận đã chuyển khoản
+    void xoaGioHangCuaNguoiDungHienTai();
 }
