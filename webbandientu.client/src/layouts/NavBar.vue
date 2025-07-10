@@ -31,7 +31,7 @@
           </button>
           <ul class="dropdown-menu">
             <li v-for="category in categories" :key="category.maDanhMuc">
-              <RouterLink class="dropdown-item" :to="`/danh-muc/${category.maDanhMuc}`">
+              <RouterLink class="dropdown-item" :to="`/danh-muc?maDanhMuc=${category.maDanhMuc}`">
                 <span v-html="category.icon" class="me-2"></span>{{ category.tenDanhMuc }}
               </RouterLink>
             </li>
@@ -63,11 +63,16 @@
             >
               <div
                 class="rounded-circle d-flex justify-content-center align-items-center border"
-                style="width: 40px; height: 40px;"
+                style="width: 40px; height: 40px; overflow: hidden;"
               >
-                <!-- <i class="fas fa-user"></i> -->
-                <img src="https://images.icon-icons.com/1378/PNG/512/avatardefault_92824.png" alt="" style="width: 40px; height: 40px;">
+                <img 
+                  :src="getImageSrc(user.anhDaiDien)" 
+                  alt="" 
+                  class="rounded-circle"
+                  style="width: 95%; height: 95%; object-fit: cover; margin: auto;"
+                >
               </div>
+
               <span class="fw-bold ms-2">{{ user.username }}</span>
             </button>
             <ul class="dropdown-menu dropdown-menu-end">
@@ -194,6 +199,8 @@ const router = useRouter()
 const route = useRoute()
 const cartCount = inject('cartCount')
 const loadCartCount = inject('loadCartCount')
+const API_BASE = import.meta.env.VITE_IMAGE_BASE_URL || 'http://localhost:8080';
+
 
 const loadCategories = async () => {
   try {
@@ -204,6 +211,19 @@ const loadCategories = async () => {
     categories.value = []
   }
 }
+// Kiểm tra xem chuỗi ảnh có bắt đầu bằng "http", "https" hoặc "//" không
+const getImageSrc = (anhChinh) => {
+  if (!anhChinh) {
+    return "https://via.placeholder.com/300x200?text=No+Image";
+  }
+  const isLink = anhChinh.startsWith("http") || anhChinh.startsWith("//");
+  if (isLink) {
+    return anhChinh;
+  }
+
+  // Nếu không phải link, lấy ảnh từ thư mục uploads/spimg
+  return `${API_BASE}/${anhChinh}`;
+};
 
 onMounted(() => {
   loadCategories()

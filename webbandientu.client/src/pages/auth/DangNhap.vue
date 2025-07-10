@@ -113,6 +113,7 @@ const handleLogin = async () => {
       role: res.role,
       maTaiKhoan: res.maTaiKhoan,
       gioiTinh: res.gioiTinh,
+      anhDaiDien: res.anhDaiDien,
     });
 
     router.push(res.role === "QuanTri" ? "/admin" : "/").then(() => {

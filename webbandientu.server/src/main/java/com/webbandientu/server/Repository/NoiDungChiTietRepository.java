@@ -9,4 +9,5 @@ import java.util.Optional;
 public interface NoiDungChiTietRepository extends JpaRepository<NoiDungChiTietEntity, String> {
     Optional<NoiDungChiTietEntity> findByThongTinSanPham_MaThongTin(String maThongTin);
     List<NoiDungChiTietEntity> findAllByThongTinSanPham_MaThongTin(String maThongTin);
+    
 }

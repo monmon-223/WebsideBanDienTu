@@ -4,6 +4,7 @@ package com.webbandientu.server.Service;
 import java.util.List;
 import java.util.Optional;
 
+import com.webbandientu.server.DTO.SanPhamChiTietDTO;
 import com.webbandientu.server.Entity.SanPhamEntity;
 
 public interface SanPhamService {
@@ -16,4 +17,5 @@ public interface SanPhamService {
     Optional<SanPhamEntity> getSanPhamById(String maSanPham);
     List<SanPhamEntity> getAllSanPhams();
     void activateSanPham(String maSanPham);
+    SanPhamChiTietDTO getChiTietSanPham(String maSanPham);
 }

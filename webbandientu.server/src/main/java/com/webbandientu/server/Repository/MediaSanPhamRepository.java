@@ -13,4 +13,6 @@ public interface MediaSanPhamRepository extends JpaRepository<MediaSanPhamEntity
     List<MediaSanPhamEntity> findByNhomMedia_MaNhomMedia(String maNhomMedia);
     // Thêm nếu có quan hệ trực tiếp với NoiDungChiTiet
     // List<MediaSanPhamEntity> findByNoiDungChiTiet_MaNoiDung(String maNoiDung);
+    List<MediaSanPhamEntity> findBySanPham_MaSanPham(String maSanPham);
+
 }

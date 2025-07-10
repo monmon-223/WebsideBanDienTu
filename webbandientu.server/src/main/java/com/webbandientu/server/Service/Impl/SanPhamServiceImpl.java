@@ -7,16 +7,26 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.webbandientu.server.Entity.MediaSanPhamEntity;
+import com.webbandientu.server.Entity.NoiDungChiTietEntity;
 import com.webbandientu.server.Entity.SanPhamEntity;
 import com.webbandientu.server.Entity.ThongTinNguoiDungEntity;
+import com.webbandientu.server.Entity.ThongTinSanPhamEntity;
 import com.webbandientu.server.Repository.MediaSanPhamRepository;
+import com.webbandientu.server.Repository.NoiDungChiTietRepository;
 import com.webbandientu.server.Repository.SanPhamRepository;
+import com.webbandientu.server.Repository.ThongSoSanPhamRepository;
 import com.webbandientu.server.Repository.ThongTinNguoiDungRepository;
+import com.webbandientu.server.Repository.ThongTinSanPhamRepository;
 import com.webbandientu.server.Service.MediaSanPhamService;
 import com.webbandientu.server.Service.SanPhamService;
+import com.webbandientu.server.DTO.MediaSanPhamResponseDTO;
+import com.webbandientu.server.DTO.NoiDungChiTietResponseDTO;
+import com.webbandientu.server.DTO.SanPhamChiTietDTO;
+import com.webbandientu.server.DTO.ThongSoSanPhamResponseDTO;
 import com.webbandientu.server.Entity.DanhMucSanPhamEntity;
 import com.webbandientu.server.Entity.SanPhamEntity;
 import com.webbandientu.server.Entity.TaiKhoanEntity;
+import com.webbandientu.server.Entity.ThongSoSanPhamEntity;
 import com.webbandientu.server.Entity.ThuongHieuSanPhamEntity;
 import com.webbandientu.server.Repository.DanhMucSanPhamRepository;
 import com.webbandientu.server.Repository.SanPhamRepository;
@@ -33,11 +43,31 @@ import java.util.Optional;
 @Service
 public class SanPhamServiceImpl implements SanPhamService {
 
-    @Autowired
-    private SanPhamRepository sanPhamRepository;
+    
     
     @Autowired
     private MediaSanPhamService mediaSanPhamService;
+    
+    @Autowired
+    private SanPhamRepository sanPhamRepository;
+
+    @Autowired
+    private MediaSanPhamRepository mediaSanPhamRepository;
+
+    @Autowired
+    private ThuongHieuSanPhamRepository thuongHieuRepository;
+
+    @Autowired
+    private DanhMucSanPhamRepository danhMucRepository;
+
+    @Autowired
+    private ThongTinSanPhamRepository thongTinSanPhamRepository;
+
+    @Autowired
+    private NoiDungChiTietRepository noiDungChiTietRepository;
+
+    @Autowired
+    private ThongSoSanPhamRepository thongSoSanPhamRepository;
 
     @Override
     public List<SanPhamEntity> getAll() {
@@ -94,11 +124,7 @@ public class SanPhamServiceImpl implements SanPhamService {
     
     
 
-    @Autowired
-    private ThuongHieuSanPhamRepository thuongHieuRepository;
 
-    @Autowired
-    private DanhMucSanPhamRepository danhMucRepository;
 
     @Override
     public SanPhamEntity createSanPham(SanPhamEntity sanPham) {
@@ -204,4 +230,122 @@ public class SanPhamServiceImpl implements SanPhamService {
         }
         return null;
     }
+    
+    
+    //chi tiết sản phẩm
+ // 🚀 Phương thức chi tiết sản phẩm
+    @Override
+    public SanPhamChiTietDTO getChiTietSanPham(String maSanPham) {
+        SanPhamEntity sp = sanPhamRepository.findById(maSanPham)
+            .orElseThrow(() -> new RuntimeException("Không tìm thấy sản phẩm"));
+
+        SanPhamChiTietDTO dto = new SanPhamChiTietDTO();
+        dto.setMaSanPham(sp.getMaSanPham());
+        dto.setTenSanPham(sp.getTenSanPham());
+        dto.setGia(sp.getGia());
+        dto.setGiaKhuyenMai(sp.getGiaKhuyenMai());
+        dto.setSoLuong(sp.getSoLuong());
+
+        // Danh mục
+        if (sp.getDanhMuc() != null) {
+            dto.setTenDanhMuc(sp.getDanhMuc().getTenDanhMuc());
+            dto.setIconDanhMuc(sp.getDanhMuc().getIcon());
+        }
+
+        // Thương hiệu
+        if (sp.getThuongHieu() != null) {
+            dto.setTenThuongHieu(sp.getThuongHieu().getTenThuongHieu());
+            dto.setQuocGia(sp.getThuongHieu().getQuocGia());
+        }
+
+        // Khuyến mãi
+        if (sp.getKhuyenMai() != null) {
+            dto.setTenKhuyenMai(sp.getKhuyenMai().getTenKhuyenMai());
+            dto.setPhanTramGiam(sp.getKhuyenMai().getPhanTramGiam());
+        }
+
+        // Thông tin sản phẩm (moTa, dacTinh)
+        List<ThongTinSanPhamEntity> thongTinList = thongTinSanPhamRepository.findBySanPham_MaSanPhamAndDaXoaFalse(maSanPham);
+        if (!thongTinList.isEmpty()) {
+            ThongTinSanPhamEntity thongTin = thongTinList.get(0);
+            dto.setMoTaSanPham(thongTin.getMoTa());
+
+            // Nội dung chi tiết
+            List<NoiDungChiTietEntity> noiDungEntities = noiDungChiTietRepository.findAllByThongTinSanPham_MaThongTin(thongTin.getMaThongTin());
+            List<NoiDungChiTietResponseDTO> noiDungDTOs = noiDungEntities.stream().map(n -> {
+                NoiDungChiTietResponseDTO nd = new NoiDungChiTietResponseDTO();
+                nd.setMaNoiDung(n.getMaNoiDung());
+                nd.setTenPhan(n.getTenPhan());
+                nd.setNoiDung(n.getNoiDung());
+                nd.setThuTu(n.getThuTu());
+                nd.setMaThongTin(n.getThongTinSanPham().getMaThongTin());
+                nd.setNgayTao(n.getNgayTao());
+                nd.setNgayCapNhat(n.getNgayCapNhat());
+                nd.setDaXoa(n.isDaXoa());
+                nd.setNgayXoa(n.getNgayXoa());
+                return nd;
+            }).toList();
+            dto.setNoiDungChiTiets(noiDungDTOs);
+        }
+
+        // Thông số kỹ thuật
+        List<ThongSoSanPhamEntity> thongSoEntities = thongSoSanPhamRepository.findBySanPham_MaSanPham(maSanPham);
+        List<ThongSoSanPhamResponseDTO> thongSoDTOs = thongSoEntities.stream().map(ts -> {
+            ThongSoSanPhamResponseDTO tsDto = new ThongSoSanPhamResponseDTO();
+            tsDto.setMaThongSo(ts.getMaThongSo());
+            tsDto.setMaSanPham(ts.getSanPham().getMaSanPham());
+            tsDto.setMaDanhMucThongSo(ts.getDanhMucThongSo().getMaDanhMucThongSo());
+            tsDto.setTenThongSo(ts.getTenThongSo());
+            tsDto.setGiaTri(ts.getGiaTri());
+            tsDto.setThuTu(ts.getThuTu());
+            tsDto.setNgayTao(ts.getNgayTao());
+            tsDto.setNguoiTao(ts.getNguoiTao() != null ? ts.getNguoiTao().getMaTaiKhoan() : null);
+            tsDto.setNgayCapNhat(ts.getNgayCapNhat());
+            tsDto.setNguoiCapNhat(ts.getNguoiCapNhat() != null ? ts.getNguoiCapNhat().getMaTaiKhoan() : null);
+            tsDto.setDaXoa(ts.isDaXoa());
+            tsDto.setNgayXoa(ts.getNgayXoa());
+            tsDto.setNguoiXoa(ts.getNguoiXoa() != null ? ts.getNguoiXoa().getMaTaiKhoan() : null);
+            return tsDto;
+        }).toList();
+        dto.setThongSos(thongSoDTOs);
+
+     // Media
+        List<MediaSanPhamEntity> mediaEntities = mediaSanPhamRepository.findBySanPham_MaSanPham(maSanPham);
+
+        // Lọc bỏ media đã xóa
+        List<MediaSanPhamEntity> filteredMedia = mediaEntities.stream()
+            .filter(m -> !m.isDaXoa())
+            .toList();
+
+        List<MediaSanPhamResponseDTO> mediaDTOs = filteredMedia.stream().map(m -> {
+            MediaSanPhamResponseDTO mDto = new MediaSanPhamResponseDTO();
+            mDto.setMaMedia(m.getMaMedia());
+            mDto.setMaSanPham(m.getSanPham().getMaSanPham());
+            mDto.setTenMedia(m.getTenMedia());
+            mDto.setDuongDan(m.getDuongDan());
+            mDto.setLaChinh(m.isLaChinh());
+            mDto.setMaNhomMedia(m.getNhomMedia() != null ? m.getNhomMedia().getMaNhomMedia() : null);
+            mDto.setNgayTao(m.getNgayTao());
+            mDto.setNgayCapNhat(m.getNgayCapNhat());
+            mDto.setDaXoa(m.isDaXoa());
+            mDto.setNgayXoa(m.getNgayXoa());
+            return mDto;
+        }).toList();
+        dto.setMediaList(mediaDTOs);
+
+        // Ảnh chính
+        Optional<MediaSanPhamEntity> mediaChinh = filteredMedia.stream().filter(MediaSanPhamEntity::isLaChinh).findFirst();
+        dto.setMediaChinh(mediaChinh.map(MediaSanPhamEntity::getDuongDan).orElse(null));
+
+
+        
+
+        // Đánh giá (phần này bạn chưa gửi repository nên có thể bổ sung sau)
+        dto.setDiemDanhGiaTrungBinh(0.0);
+        dto.setTongSoDanhGia(0L);
+
+        return dto;
+    }
+
+
 }

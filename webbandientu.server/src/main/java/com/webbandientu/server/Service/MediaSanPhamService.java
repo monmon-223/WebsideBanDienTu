@@ -24,4 +24,5 @@ public interface MediaSanPhamService {
     List<MediaSanPhamEntity> getMediaByNoiDungId(String maNoiDung);
     MediaSanPhamEntity activateMedia(String maMedia);
     List<MediaSanPhamEntity> getMediaBySanPhamId(String maSanPham); // Thêm mới
+    void setLaChinh(String maMedia, boolean laChinh);
 }

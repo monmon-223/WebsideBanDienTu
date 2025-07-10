@@ -26,7 +26,7 @@ import GioHang from '../pages/khachhang/GioHang.vue';
 
 const routes = [
   { path: '/', component: TrangChu },
-  { path: '/san-pham/:id', component: ChiTietSanPham },
+  { path: '/san-pham/:maSanPham', component: ChiTietSanPham, name: 'ChiTietSanPham' },
   { path: '/lien-he', component: LienHe },
   { path: '/gio-hang', component: GioHang },
   { path: '/auth', component: Auth },
