@@ -374,7 +374,8 @@
 </template>
 
 <script>
-import axios from 'axios';
+import { api } from '../../services/api';
+const API_BASE = import.meta.env.VITE_IMAGE_BASE_URL || 'http://localhost:8080';
 
 export default {
   data() {
@@ -383,7 +384,7 @@ export default {
       filteredList: [],
       filterText: '',
       showFormModal: false,
-      formMode: 'view', // 'create', 'edit', 'view'
+      formMode: 'view',
       isEditing: false,
       thongTinForm: {
         maThongTin: '',
@@ -393,7 +394,7 @@ export default {
       },
       selectedMaThongTin: '',
       showDetailModal: false,
-      detailMode: 'add', // 'add', 'edit'
+      detailMode: 'add',
       detailForm: {
         maNoiDung: '',
         tenPhan: '',
@@ -407,22 +408,13 @@ export default {
       existingMedia: [],
       selectedMediaFile: null,
       selectedMediaPreview: '',
-      mediaName: '',
       showDeleteConfirmModal: false,
-      apiUrlThongTin: 'http://localhost:8080/api/admin/thong-tin-san-pham',
-      apiUrlNoiDung: 'http://localhost:8080/api/admin/noi-dung-chi-tiet',
-      apiUrlMedia: 'http://localhost:8080/api/admin/media-san-pham',
-      notification: {
-        message: '',
-        type: 'success',
-        show: false
-      }
+      notification: { message: '', type: 'success', show: false }
     };
   },
   computed: {
     sortedNoiDungChiTietList() {
       return [...this.noiDungChiTietList].sort((a, b) => {
-        // Sắp xếp theo thuTu, nếu thuTu là null thì đẩy xuống cuối
         if (a.thuTu === null) return 1;
         if (b.thuTu === null) return -1;
         return a.thuTu - b.thuTu;
@@ -435,11 +427,11 @@ export default {
   methods: {
     async fetchSanPhamList() {
       try {
-        const response = await axios.get('http://localhost:8080/api/admin/san-pham');
-        this.sanPhamList = response.data.filter(item => !item.daXoa);
+        const res = await api.get('admin/san-pham');
+        this.sanPhamList = res.filter(item => !item.daXoa);
         this.filteredList = [...this.sanPhamList];
-      } catch (error) {
-        console.error('Lỗi khi tải danh sách sản phẩm:', error);
+      } catch (e) {
+        this.showNotification('Không thể tải danh sách sản phẩm', 'error');
       }
     },
     filterSanPham() {
@@ -449,47 +441,41 @@ export default {
     },
     async checkThongTin(maSanPham) {
       try {
-        const checkResponse = await axios.get(`${this.apiUrlThongTin}/check/${maSanPham}`);
-        if (checkResponse.data) {
-          const thongTinResponse = await axios.get(`${this.apiUrlThongTin}/by-ma-san-pham/${maSanPham}`);
+        const checkRes = await api.get(`admin/thong-tin-san-pham/check/${maSanPham}`);
+        if (checkRes) {
+          const infoRes = await api.get(`admin/thong-tin-san-pham/by-ma-san-pham/${maSanPham}`);
           this.thongTinForm = {
-            maThongTin: thongTinResponse.data[0].maThongTin,
-            moTa: thongTinResponse.data[0].moTa || '',
-            danhSachDacTinh: thongTinResponse.data[0].danhSachDacTinh || '',
+            maThongTin: infoRes[0].maThongTin,
+            moTa: infoRes[0].moTa || '',
+            danhSachDacTinh: infoRes[0].danhSachDacTinh || '',
             maSanPham
           };
           this.formMode = 'view';
-          this.isEditing = false;
         } else {
           this.thongTinForm = { maThongTin: '', moTa: '', danhSachDacTinh: '', maSanPham };
           this.formMode = 'create';
         }
+        this.isEditing = false;
         this.showFormModal = true;
-      } catch (error) {
-        console.error('Lỗi khi kiểm tra thông tin:', error);
-        this.showNotification('Đã xảy ra lỗi khi kiểm tra thông tin sản phẩm.', 'error');
+      } catch (e) {
+        this.showNotification('Lỗi khi kiểm tra thông tin sản phẩm', 'error');
       }
     },
     async editThongTin(maSanPham) {
       try {
-        const thongTinResponse = await axios.get(`${this.apiUrlThongTin}/by-ma-san-pham/${maSanPham}`);
+        const infoRes = await api.get(`admin/thong-tin-san-pham/by-ma-san-pham/${maSanPham}`);
         this.thongTinForm = {
-          maThongTin: thongTinResponse.data[0].maThongTin,
-          moTa: thongTinResponse.data[0].moTa || '',
-          danhSachDacTinh: thongTinResponse.data[0].danhSachDacTinh || '',
+          maThongTin: infoRes[0].maThongTin,
+          moTa: infoRes[0].moTa || '',
+          danhSachDacTinh: infoRes[0].danhSachDacTinh || '',
           maSanPham
         };
         this.formMode = 'edit';
         this.isEditing = true;
         this.showFormModal = true;
-      } catch (error) {
-        console.error('Lỗi khi tải thông tin để sửa:', error);
-        this.showNotification('Đã xảy ra lỗi khi tải thông tin sản phẩm.', 'error');
+      } catch (e) {
+        this.showNotification('Lỗi khi tải thông tin sản phẩm', 'error');
       }
-    },
-    closeFormModal() {
-      this.showFormModal = false;
-      this.isEditing = false;
     },
     enableEdit() {
       this.formMode = 'edit';
@@ -497,26 +483,41 @@ export default {
     },
     async saveThongTin() {
       try {
-        const dataToSend = {
+        const data = {
           moTa: this.thongTinForm.moTa,
           danhSachDacTinh: this.thongTinForm.danhSachDacTinh,
           sanPham: { maSanPham: this.thongTinForm.maSanPham }
         };
         if (this.formMode === 'create') {
-          const response = await axios.post(this.apiUrlThongTin, dataToSend);
-          this.thongTinForm.maThongTin = response.data.maThongTin;
-          this.formMode = 'view';
-          this.showNotification('Lưu thông tin sản phẩm thành công!', 'success');
+          const res = await api.post('admin/thong-tin-san-pham', data);
+          this.thongTinForm.maThongTin = res.maThongTin;
+          this.showNotification('Lưu thông tin thành công!', 'success');
         } else if (this.formMode === 'edit' && this.isEditing) {
-          await axios.put(`${this.apiUrlThongTin}/${this.thongTinForm.maThongTin}`, dataToSend);
-          this.isEditing = false;
-          this.showNotification('Cập nhật thông tin sản phẩm thành công!', 'success');
+          await api.put(`admin/thong-tin-san-pham/${this.thongTinForm.maThongTin}`, data);
+          this.showNotification('Cập nhật thông tin thành công!', 'success');
         }
         this.showFormModal = false;
+        this.isEditing = false;
         await this.fetchNoiDungChiTietList();
-      } catch (error) {
-        console.error('Lỗi khi lưu thông tin:', error);
-        this.showNotification('Đã xảy ra lỗi khi lưu thông tin sản phẩm.', 'error');
+      } catch (e) {
+        this.showNotification('Lỗi khi lưu thông tin sản phẩm', 'error');
+      }
+    },
+    async fetchNoiDungChiTietList() {
+      if (!this.selectedMaThongTin) return;
+      try {
+        const res = await api.get(`admin/noi-dung-chi-tiet/by-thong-tin/${this.selectedMaThongTin}`);
+        this.noiDungChiTietList = res.map(d => ({ ...d, media: [] }));
+        for (const d of this.noiDungChiTietList) {
+          try {
+            const mediaRes = await api.get(`admin/media-san-pham/by-noi-dung/${d.maNoiDung}`);
+            d.media = Array.isArray(mediaRes) ? mediaRes : [];
+          } catch {
+            d.media = [];
+          }
+        }
+      } catch (e) {
+        this.showNotification('Lỗi khi tải nội dung chi tiết', 'error');
       }
     },
     viewDetails() {
@@ -525,42 +526,14 @@ export default {
       const tab = new bootstrap.Tab(document.querySelector('#detail-tab'));
       tab.show();
     },
-    async fetchNoiDungChiTietList() {
-      try {
-        if (this.selectedMaThongTin) {
-          const response = await axios.get(`${this.apiUrlNoiDung}/by-thong-tin/${this.selectedMaThongTin}`);
-          this.noiDungChiTietList = response.data.map(item => ({
-            ...item,
-            media: []
-          }));
-          for (const detail of this.noiDungChiTietList) {
-            try {
-              const mediaResponse = await axios.get(`${this.apiUrlMedia}/by-noi-dung/${detail.maNoiDung}`);
-              detail.media = Array.isArray(mediaResponse.data) ? mediaResponse.data : [];
-              if (detail.maMedia) {
-                const matchedMedia = detail.media.find(m => m.maMedia === detail.maMedia);
-                detail.media = matchedMedia ? [matchedMedia] : [];
-              } else {
-                detail.media = [];
-              }
-            } catch (error) {
-              console.error(`Lỗi khi tải media cho maNoiDung ${detail.maNoiDung}:`, error);
-              detail.media = [];
-            }
-          }
-        }
-      } catch (error) {
-        console.error('Lỗi khi tải nội dung chi tiết:', error);
-        this.showNotification('Đã xảy ra lỗi khi tải nội dung chi tiết.', 'error');
-      }
-    },
     openAddDetailModal() {
+      // Fix ở đây: luôn gán maThongTin từ thongTinForm hoặc selectedMaThongTin
       this.detailForm = {
         maNoiDung: '',
         tenPhan: '',
         noiDung: '',
         thuTu: null,
-        maThongTin: this.selectedMaThongTin,
+        maThongTin: this.thongTinForm.maThongTin,
         maMedia: null
       };
       this.detailMode = 'add';
@@ -568,179 +541,116 @@ export default {
       this.selectedMediaFile = null;
       this.selectedMediaPreview = '';
       this.showDetailModal = true;
+      
+    },
+    async saveDetail() {
+  try {
+    let maMedia = this.detailForm.maMedia;
+
+    // Nếu có file mới
+    if (this.selectedMediaFile) {
+      // 👉 Sử dụng api.uploadFile chuẩn
+      const mediaRes = await api.uploadFile(
+        'admin/media-san-pham/upload',
+        this.selectedMediaFile,
+        {
+          maSanPham: this.thongTinForm.maSanPham,
+          maNoiDung: this.detailForm.maNoiDung || ''
+        }
+      );
+
+      maMedia = mediaRes.maMedia;
+      this.existingMedia = [{ maMedia, duongDan: mediaRes.duongDan }];
+    }
+
+    // Dữ liệu text
+    const data = {
+      tenPhan: this.detailForm.tenPhan,
+      noiDung: this.detailForm.noiDung,
+      thuTu: this.detailForm.thuTu,
+      maThongTin: this.detailForm.maThongTin,
+      maMedia: maMedia || null
+    };
+
+
+    console.log('🟢 Sending data to API:', data);
+
+    if (this.detailMode === 'add') {
+      const res = await api.post('admin/noi-dung-chi-tiet', data);
+      this.detailForm.maNoiDung = res.maNoiDung;
+      this.noiDungChiTietList.push({ ...this.detailForm, media: this.existingMedia });
+      this.showNotification('Thêm nội dung thành công!', 'success');
+    } else {
+      await api.put(`admin/noi-dung-chi-tiet/${this.detailForm.maNoiDung}`, data);
+      const index = this.noiDungChiTietList.findIndex(i => i.maNoiDung === this.detailForm.maNoiDung);
+      if (index !== -1) this.noiDungChiTietList[index] = { ...this.detailForm, media: this.existingMedia };
+      this.showNotification('Cập nhật nội dung thành công!', 'success');
+    }
+
+    this.closeDetailModal();
+    await this.fetchNoiDungChiTietList();
+  } catch (e) {
+    this.showNotification('Lỗi khi lưu nội dung chi tiết', 'error');
+  }
+},
+
+
+    async deleteDetailConfirmed() {
+      try {
+        await api.delete(`admin/noi-dung-chi-tiet/${this.selectedMaNoiDung}`);
+        this.showNotification('Xóa nội dung thành công!', 'success');
+        this.closeDeleteConfirmModal();
+        await this.fetchNoiDungChiTietList();
+      } catch (e) {
+        this.showNotification('Lỗi khi xóa nội dung', 'error');
+      }
+    },
+    async activateDetail(maNoiDung) {
+      try {
+        await api.put(`admin/noi-dung-chi-tiet/activate/${maNoiDung}`);
+        this.showNotification('Kích hoạt nội dung thành công!', 'success');
+        await this.fetchNoiDungChiTietList();
+      } catch (e) {
+        this.showNotification('Lỗi khi kích hoạt nội dung', 'error');
+      }
+    },
+    handleMediaFileChange(e) {
+      this.selectedMediaFile = e.target.files[0];
+      this.selectedMediaPreview = this.selectedMediaFile ? URL.createObjectURL(this.selectedMediaFile) : '';
+    },
+
+
+    // Kiểm tra xem chuỗi ảnh có bắt đầu bằng "http", "https" hoặc "//" không
+    getImageUrl(anhChinh) {
+      if (!anhChinh) {
+        return "https://via.placeholder.com/300x200?text=No+Image";
+      }
+      const isLink = anhChinh.startsWith("http") || anhChinh.startsWith("//");
+      if (isLink) {
+        return anhChinh;
+      }
+      return `${API_BASE}/${anhChinh}`;
+    },
+
+    onImageError(e) {
+      e.target.src = '';
+    },
+    showNotification(message, type = 'success') {
+      this.notification = { message, type, show: true };
+      setTimeout(() => this.clearNotification(), 3000);
+    },
+    clearNotification() {
+      this.notification = { message: '', type: 'success', show: false };
+    },
+    closeFormModal() {
+      this.showFormModal = false;
+      this.isEditing = false;
     },
     closeDetailModal() {
       this.showDetailModal = false;
       this.selectedMediaFile = null;
       this.selectedMediaPreview = '';
       this.existingMedia = [];
-    },
-    async saveDetail() {
-      try {
-        let maMedia = this.detailForm.maMedia;
-        if (this.selectedMediaFile && !maMedia) {
-          const formData = new FormData();
-          formData.append('file', this.selectedMediaFile);
-          formData.append('maSanPham', this.thongTinForm.maSanPham);
-          formData.append('maNoiDung', this.detailForm.maNoiDung || '');
-          const mediaResponse = await axios.post(this.apiUrlMedia + '/upload', formData, {
-            headers: { 'Content-Type': 'multipart/form-data' }
-          });
-          maMedia = mediaResponse.data.maMedia;
-          this.existingMedia = [{ maMedia: mediaResponse.data.maMedia, tenMedia: this.selectedMediaFile.name, duongDan: mediaResponse.data.duongDan }];
-        } else if (this.selectedMediaFile && maMedia) {
-          const formData = new FormData();
-          formData.append('file', this.selectedMediaFile);
-          const mediaData = {
-            maSanPham: this.thongTinForm.maSanPham,
-            maNoiDung: this.detailForm.maNoiDung || '',
-          };
-          formData.append('media', new Blob([JSON.stringify(mediaData)], { type: 'application/json' }));
-          await axios.put(`${this.apiUrlMedia}/${maMedia}`, formData, {
-            headers: { 'Content-Type': 'multipart/form-data' }
-          });
-          const mediaResponse = await axios.get(`${this.apiUrlMedia}/${maMedia}`);
-          this.existingMedia = [{ ...mediaResponse.data, tenMedia: this.selectedMediaFile.name }];
-        }
-
-        const dataToSend = {
-          tenPhan: this.detailForm.tenPhan,
-          noiDung: this.detailForm.noiDung,
-          thuTu: this.detailForm.thuTu,
-          thongTinSanPham: { maThongTin: this.detailForm.maThongTin },
-          media: maMedia ? { maMedia: maMedia } : null
-        };
-
-        if (this.detailMode === 'add') {
-          const response = await axios.post(this.apiUrlNoiDung, dataToSend);
-          this.detailForm.maNoiDung = response.data.maNoiDung;
-          const newDetail = { ...this.detailForm, maNoiDung: response.data.maNoiDung, media: this.existingMedia };
-          this.noiDungChiTietList.push(newDetail);
-          this.showNotification('Thêm nội dung chi tiết thành công!', 'success');
-        } else {
-          await axios.put(`${this.apiUrlNoiDung}/${this.detailForm.maNoiDung}`, dataToSend);
-          const index = this.noiDungChiTietList.findIndex(item => item.maNoiDung === this.detailForm.maNoiDung);
-          if (index !== -1) {
-            this.noiDungChiTietList[index] = { ...this.detailForm, media: this.existingMedia };
-          }
-          this.showNotification('Cập nhật nội dung chi tiết thành công!', 'success');
-        }
-
-        this.closeDetailModal();
-        await this.fetchNoiDungChiTietList(); // Làm mới bảng sau khi lưu
-      } catch (error) {
-        console.error('Lỗi khi lưu nội dung chi tiết:', error);
-        this.showNotification('Đã xảy ra lỗi khi lưu nội dung chi tiết.', 'error');
-      }
-    },
-    async editDetail(maNoiDung) {
-      const detail = this.noiDungChiTietList.find(item => item.maNoiDung === maNoiDung);
-      this.detailForm = {
-        maNoiDung: detail.maNoiDung,
-        tenPhan: detail.tenPhan,
-        noiDung: detail.noiDung,
-        thuTu: detail.thuTu,
-        maThongTin: this.selectedMaThongTin,
-        maMedia: detail.maMedia
-      };
-      this.detailMode = 'edit';
-      this.existingMedia = detail.media || [];
-      this.selectedMediaFile = null;
-      this.selectedMediaPreview = '';
-      this.showDetailModal = true;
-    },
-    async addMedia() {
-      if (this.selectedMediaFile) {
-        const formData = new FormData();
-        formData.append('file', this.selectedMediaFile);
-        formData.append('maSanPham', this.thongTinForm.maSanPham);
-        formData.append('maNoiDung', this.detailForm.maNoiDung || '');
-        try {
-          const response = await axios.post(this.apiUrlMedia + '/upload', formData, {
-            headers: { 'Content-Type': 'multipart/form-data' }
-          });
-          this.detailForm.maMedia = response.data.maMedia;
-          this.existingMedia = [{ maMedia: response.data.maMedia, tenMedia: this.selectedMediaFile.name, duongDan: response.data.duongDan }];
-          if (this.detailForm.maNoiDung) {
-            const index = this.noiDungChiTietList.findIndex(item => item.maNoiDung === this.detailForm.maNoiDung);
-            if (index !== -1) {
-              this.noiDungChiTietList[index].maMedia = this.detailForm.maMedia;
-              this.noiDungChiTietList[index].media = this.existingMedia;
-            }
-          }
-          this.selectedMediaFile = null;
-          this.selectedMediaPreview = '';
-          this.showNotification('Thêm media thành công!', 'success');
-          setTimeout(async () => {
-            await this.fetchNoiDungChiTietList(); // Làm mới bảng sau khi thêm media
-          }, 1000);
-
-
-        } catch (error) {
-          console.error('Lỗi khi thêm media:', error);
-          this.showNotification('Đã xảy ra lỗi khi thêm media.', 'error');
-        }
-      } else {
-        this.showNotification('Vui lòng chọn file để thêm media!', 'warning');
-      }
-    },
-    async updateMedia() {
-      if (this.selectedMediaFile && this.detailForm.maMedia) {
-        const formData = new FormData();
-        formData.append('file', this.selectedMediaFile);
-        const mediaData = {
-          maSanPham: this.thongTinForm.maSanPham,
-          maNoiDung: this.detailForm.maNoiDung || '',
-        };
-        formData.append('media', new Blob([JSON.stringify(mediaData)], { type: 'application/json' }));
-
-        try {
-          const response = await axios.put(`${this.apiUrlMedia}/${this.detailForm.maMedia}`, formData, {
-            headers: { 'Content-Type': 'multipart/form-data' }
-          });
-          this.existingMedia = [{ ...response.data, tenMedia: this.selectedMediaFile.name }];
-          if (this.detailForm.maNoiDung) {
-            const index = this.noiDungChiTietList.findIndex(item => item.maNoiDung === this.detailForm.maNoiDung);
-            if (index !== -1) {
-              this.noiDungChiTietList[index].maMedia = this.detailForm.maMedia;
-              this.noiDungChiTietList[index].media = this.existingMedia;
-            }
-          }
-          this.selectedMediaFile = null;
-          this.selectedMediaPreview = '';
-          this.showNotification('Thêm media thành công!', 'success');
-          setTimeout(async () => {
-            await this.fetchNoiDungChiTietList(); // Làm mới bảng sau khi thêm media
-          }, 1000);
-
- 
-          
-        } catch (error) {
-          console.error('Lỗi khi cập nhật media:', error);
-          this.showNotification('Đã xảy ra lỗi khi cập nhật media.', 'error');
-        }
-      } else {
-        this.showNotification('Vui lòng chọn file để cập nhật media!', 'warning');
-      }
-    },
-    async removeMedia(maMedia) {
-      try {
-        await axios.delete(`${this.apiUrlMedia}/${maMedia}`);
-        this.existingMedia = [];
-        this.detailForm.maMedia = null;
-        if (this.detailForm.maNoiDung) {
-          const index = this.noiDungChiTietList.findIndex(item => item.maNoiDung === this.detailForm.maNoiDung);
-          if (index !== -1) {
-            this.noiDungChiTietList[index].maMedia = null;
-            this.noiDungChiTietList[index].media = [];
-          }
-        }
-        await this.fetchNoiDungChiTietList();
-        this.showNotification('Xóa media thành công!', 'success');
-      } catch (error) {
-        console.error('Lỗi khi xóa media:', error);
-        this.showNotification('Đã xảy ra lỗi khi xóa media.', 'error');
-      }
     },
     confirmDeleteDetail(maNoiDung) {
       this.selectedMaNoiDung = maNoiDung;
@@ -749,56 +659,12 @@ export default {
     closeDeleteConfirmModal() {
       this.showDeleteConfirmModal = false;
       this.selectedMaNoiDung = '';
-    },
-    async deleteDetailConfirmed() {
-      try {
-        await axios.delete(`${this.apiUrlNoiDung}/${this.selectedMaNoiDung}`);
-        this.noiDungChiTietList = this.noiDungChiTietList.filter(item => item.maNoiDung !== this.selectedMaNoiDung);
-        await this.fetchNoiDungChiTietList(); // Làm mới bảng sau khi xóa
-        this.closeDeleteConfirmModal();
-        this.showNotification('Xóa nội dung chi tiết thành công!', 'success');
-      } catch (error) {
-        console.error('Lỗi khi xóa nội dung:', error);
-        this.showNotification('Đã xảy ra lỗi khi xóa nội dung chi tiết.', 'error');
-      }
-    },
-    handleMediaFileChange(event) {
-      this.selectedMediaFile = event.target.files[0];
-      if (this.selectedMediaFile) {
-        this.selectedMediaPreview = URL.createObjectURL(this.selectedMediaFile);
-      } else {
-        this.selectedMediaPreview = '';
-      }
-    },
-    getImageUrl(duongDan) {
-      if (!duongDan) return '';
-      return `http://localhost:8080${duongDan}?t=${Date.now()}`;
-    },
-    onImageError(event) {
-      event.target.src = '';
-    },
-    async activateDetail(maNoiDung) {
-      try {
-        await axios.put(`${this.apiUrlNoiDung}/activate/${maNoiDung}`);
-        await this.fetchNoiDungChiTietList(); // Làm mới bảng sau khi kích hoạt
-        this.showNotification('Kích hoạt nội dung chi tiết thành công!', 'success');
-      } catch (error) {
-        console.error('Lỗi khi kích hoạt nội dung chi tiết:', error);
-        this.showNotification('Đã xảy ra lỗi khi kích hoạt nội dung chi tiết.', 'error');
-      }
-    },
-    showNotification(message, type = 'success') {
-      this.notification = { message, type, show: true };
-      setTimeout(() => {
-        this.clearNotification();
-      }, 3000);
-    },
-    clearNotification() {
-      this.notification = { message: '', type: 'success', show: false };
     }
   }
 };
 </script>
+
+
 
 <style scoped>
 @import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css');

@@ -30,9 +30,12 @@ public class GioHangServiceImpl implements GioHangService {
     private final MediaSanPhamService mediaSanPhamService;
 
     private String getCurrentUserId() {
-        TaiKhoanEntity tk = (TaiKhoanEntity) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        String email = (String) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        TaiKhoanEntity tk = taiKhoanRepository.findByEmailAndDaXoaFalse(email)
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy tài khoản"));
         return tk.getMaTaiKhoan();
     }
+
 
     @Override
     public GioHangEntity getOrCreateCart() {

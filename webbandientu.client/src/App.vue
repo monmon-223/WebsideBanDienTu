@@ -1,5 +1,6 @@
 <template>
-  <div class="app-container">
+
+  <div class="bg-gray-50">
     <component :is="layouts[currentLayout]">
       <router-view />
     </component>
@@ -8,11 +9,13 @@
 
 
 
+
+
 <script setup>
 import { ref, provide, onMounted, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import ManagerLayout from './layouts/managerlaout/ManagerLayout.vue';
-import PublicLayout from './layouts/publiclayout/PublicLayout.vue';
+import PublicLayout from './layouts/Layout.vue';
 import { api } from '@/services/api';
 
 const layouts = {
@@ -54,7 +57,26 @@ router.afterEach((to) => {
 </script>
 
 
-<style scoped>
+
+
+
+
+
+<style>
+
+
+
+.custom-toast-no-bg {
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+.custom-toast-body-no-bg {
+  background: transparent !important;
+  padding: 0 !important;
+}
+
 .app-container {
   min-height: 100vh;
   overflow-x: hidden;

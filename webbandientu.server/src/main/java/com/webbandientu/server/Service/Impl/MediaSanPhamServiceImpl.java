@@ -1,5 +1,21 @@
 package com.webbandientu.server.Service.Impl;
 
+import java.io.File;
+import java.io.IOException;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+
 import com.webbandientu.server.Entity.MediaSanPhamEntity;
 import com.webbandientu.server.Entity.NhomMediaSanPhamEntity;
 import com.webbandientu.server.Entity.NoiDungChiTietEntity;
@@ -11,24 +27,6 @@ import com.webbandientu.server.Repository.NoiDungChiTietRepository;
 import com.webbandientu.server.Repository.SanPhamRepository;
 import com.webbandientu.server.Service.MediaSanPhamService;
 import com.webbandientu.server.Service.NhomMediaSanPhamService;
-import org.hibernate.Hibernate;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.multipart.MultipartFile;
-
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Service
 public class MediaSanPhamServiceImpl implements MediaSanPhamService {
@@ -77,12 +75,13 @@ public class MediaSanPhamServiceImpl implements MediaSanPhamService {
     @Autowired
     private NoiDungChiTietRepository noiDungChiTietRepository;
 
-    private static final String UPLOAD_DIR = "src/main/resources/static/uploads/img/";
+    
   
     @Override
     public List<MediaSanPhamEntity> getMediaByNhomMediaId(String maNhomMedia) {
         return mediaSanPhamRepository.findByNhomMedia_MaNhomMedia(maNhomMedia);
     }
+    
 
     @Override
     @Transactional
@@ -91,10 +90,19 @@ public class MediaSanPhamServiceImpl implements MediaSanPhamService {
             throw new IOException("File is empty");
         }
 
-        String fileName = UUID.randomUUID().toString() + "_" + file.getOriginalFilename();
-        Path filePath = Paths.get(UPLOAD_DIR + fileName);
-        Files.createDirectories(filePath.getParent());
-        Files.write(filePath, file.getBytes());
+        // Tạo tên file duy nhất
+        String fileName = UUID.randomUUID() + "_" + file.getOriginalFilename();
+
+        // Ghi vào thư mục uploads/img/sanpham (trong root của project)
+        String uploadPath = System.getProperty("user.dir") + "/uploads/img/sanpham/";
+        File uploadDir = new File(uploadPath);
+        if (!uploadDir.exists()) uploadDir.mkdirs();
+
+        File destination = new File(uploadPath + fileName);
+        file.transferTo(destination);
+
+        // Đường dẫn public để lưu DB và FE sử dụng
+        String publicPath = "uploads/img/sanpham/" + fileName;
 
         if (maNoiDung != null) {
             Optional<NoiDungChiTietEntity> noiDungOpt = noiDungChiTietRepository.findById(maNoiDung);
@@ -106,16 +114,17 @@ public class MediaSanPhamServiceImpl implements MediaSanPhamService {
                     MediaSanPhamEntity media = new MediaSanPhamEntity();
                     media.setSanPham(sanPham);
                     media.setTenMedia(file.getOriginalFilename());
-                    media.setDuongDan("/uploads/" + fileName);
-                    media.setLaChinh(false); 
+                    media.setDuongDan(publicPath);
+                    media.setLaChinh(false);
                     media.setNhomMedia(nhomMedia);
+
                     TaiKhoanEntity currentUser = getCurrentUser();
                     if (currentUser != null) {
                         media.setNguoiTao(currentUser);
                     }
                     media.setNgayTao(LocalDateTime.now());
                     media = createMedia(media);
-                    noiDung.setMedia(media); // Liên kết media với nội dung
+                    noiDung.setMedia(media);
                     noiDungChiTietRepository.save(noiDung);
                     nhomMediaSanPhamService.updateNhomMediaDescription(nhomMedia);
                     return media;
@@ -130,9 +139,9 @@ public class MediaSanPhamServiceImpl implements MediaSanPhamService {
                 MediaSanPhamEntity media = new MediaSanPhamEntity();
                 media.setSanPham(sanPham);
                 media.setTenMedia(file.getOriginalFilename());
-                media.setDuongDan("/uploads/" + fileName);
-                media.setLaChinh(true); // Ảnh chính cho sản phẩm
+                media.setDuongDan(publicPath);  
                 media.setNhomMedia(nhomMedia);
+
                 TaiKhoanEntity currentUser = getCurrentUser();
                 if (currentUser != null) {
                     media.setNguoiTao(currentUser);
@@ -145,6 +154,7 @@ public class MediaSanPhamServiceImpl implements MediaSanPhamService {
         }
         throw new RuntimeException("SanPham or NoiDungChiTiet not found");
     }
+
 
     @Override
     @Transactional
@@ -168,14 +178,26 @@ public class MediaSanPhamServiceImpl implements MediaSanPhamService {
     public MediaSanPhamEntity updateMedia(String maMedia, MultipartFile file, MediaSanPhamEntity media) throws IOException {
         MediaSanPhamEntity existing = mediaSanPhamRepository.findById(maMedia)
                 .orElseThrow(() -> new RuntimeException("Media không tồn tại"));
+
         if (file != null && !file.isEmpty()) {
+            // Tạo tên file duy nhất
             String fileName = UUID.randomUUID().toString() + "_" + file.getOriginalFilename();
-            Path filePath = Paths.get(UPLOAD_DIR + fileName);
-            Files.createDirectories(filePath.getParent());
-            Files.write(filePath, file.getBytes());
-            existing.setDuongDan("/uploads/" + fileName);
+
+            // Tạo thư mục uploads/img/sanpham/ (ngoài root)
+            String uploadPath = System.getProperty("user.dir") + "/uploads/img/sanpham/";
+            File uploadDir = new File(uploadPath);
+            if (!uploadDir.exists()) uploadDir.mkdirs();
+
+            // Ghi file
+            File destination = new File(uploadPath + fileName);
+            file.transferTo(destination);
+
+            // Đường dẫn public
+            String publicPath = "uploads/img/sanpham/" + fileName;
+            existing.setDuongDan(publicPath);
             existing.setTenMedia(file.getOriginalFilename()); // Cập nhật tên file mới
         }
+
         existing.setLaChinh(media.isLaChinh());
         TaiKhoanEntity currentUser = getCurrentUser();
         if (currentUser != null) {
@@ -184,6 +206,7 @@ public class MediaSanPhamServiceImpl implements MediaSanPhamService {
         existing.setNgayCapNhat(LocalDateTime.now());
         return mediaSanPhamRepository.save(existing);
     }
+
 
     @Override
     @Transactional
@@ -266,4 +289,35 @@ public class MediaSanPhamServiceImpl implements MediaSanPhamService {
         }
         return null;
     }
+    
+    
+    @Override
+    @Transactional
+    public void setLaChinh(String maMedia, boolean laChinh) {
+        MediaSanPhamEntity targetMedia = mediaSanPhamRepository.findById(maMedia)
+                .orElseThrow(() -> new RuntimeException("Media không tồn tại"));
+
+        // Tìm tất cả media cùng sản phẩm và tắt laChinh
+        List<MediaSanPhamEntity> mediaList = mediaSanPhamRepository.findAll()
+                .stream()
+                .filter(m -> !m.isDaXoa() 
+                        && m.getSanPham() != null 
+                        && m.getSanPham().getMaSanPham().equals(targetMedia.getSanPham().getMaSanPham()))
+                .collect(Collectors.toList());
+
+        for (MediaSanPhamEntity m : mediaList) {
+            m.setLaChinh(false);
+            mediaSanPhamRepository.save(m);
+        }
+
+        // Bật laChinh cho media được chọn
+        targetMedia.setLaChinh(laChinh);
+        TaiKhoanEntity currentUser = getCurrentUser();
+        if (currentUser != null) {
+            targetMedia.setNguoiCapNhat(currentUser);
+        }
+        targetMedia.setNgayCapNhat(LocalDateTime.now());
+        mediaSanPhamRepository.save(targetMedia);
+    }
+
 }

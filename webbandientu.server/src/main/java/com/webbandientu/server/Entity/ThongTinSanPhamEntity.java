@@ -2,12 +2,9 @@ package com.webbandientu.server.Entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
 import java.time.LocalDateTime;
 import java.util.List;
-
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-
 
 @Entity
 @Table(name = "ThongTinSanPham")
@@ -15,6 +12,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@JsonIgnoreProperties({"noiDungChiTiets", "hibernateLazyInitializer", "handler"})
 public class ThongTinSanPhamEntity {
 
     @Id
@@ -54,11 +52,11 @@ public class ThongTinSanPhamEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "nguoiXoa")
     private TaiKhoanEntity nguoiXoa;
-    
-    @OneToMany(mappedBy = "thongTinSanPham", fetch = FetchType.LAZY)
-    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
+
+    @OneToMany(mappedBy = "thongTinSanPham", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnoreProperties({"thongTinSanPham", "hibernateLazyInitializer", "handler"})
     private List<NoiDungChiTietEntity> noiDungChiTiets;
-    
+
     @PrePersist
     public void prePersist() {
         if (maThongTin == null || maThongTin.isEmpty()) {
@@ -73,4 +71,3 @@ public class ThongTinSanPhamEntity {
         ngayCapNhat = LocalDateTime.now();
     }
 }
-

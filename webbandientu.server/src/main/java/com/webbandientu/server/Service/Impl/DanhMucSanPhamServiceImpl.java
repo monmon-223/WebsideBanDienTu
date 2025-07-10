@@ -18,6 +18,22 @@ import java.util.Optional;
 @Service
 @RequiredArgsConstructor
 public class DanhMucSanPhamServiceImpl implements DanhMucSanPhamService {
+	
+	@Autowired
+    private DanhMucSanPhamRepository danhMucSanPhamRepository;
+
+    @Override
+    public List<DanhMucSanPhamEntity> getAll() {
+        // Gọi method mới thay vì findAll()
+        return danhMucSanPhamRepository.findByDaXoaFalse();
+    }
+
+
+    @Override
+    public Optional<DanhMucSanPhamEntity> getById(String maDanhMuc) {
+        return danhMucSanPhamRepository.findById(maDanhMuc);
+    }
+
 
     @Autowired
     private DanhMucSanPhamRepository danhmucRepository;

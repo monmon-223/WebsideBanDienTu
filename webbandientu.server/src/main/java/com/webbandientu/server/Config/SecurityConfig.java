@@ -1,6 +1,5 @@
 package com.webbandientu.server.Config;
 
-
 import com.webbandientu.server.Repository.TaiKhoanRepository;
 import com.webbandientu.server.Security.CustomAccessDeniedHandler;
 import com.webbandientu.server.Security.CustomAuthenticationEntryPoint;
@@ -11,33 +10,24 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
-import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity; // ✅ THÊM DÒNG NÀY để Spring Boot biết đây là cấu hình bảo mật
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import org.springframework.security.config.annotation.web.builders.HttpSecurity; // vẫn cần import
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 
-@Configuration // ✅ Đánh dấu đây là một class cấu hình Spring
-@EnableWebSecurity // ✅ Kích hoạt tính năng bảo mật cho Spring Security
-@RequiredArgsConstructor // ✅ Tự động tạo constructor cho các field final
+@Configuration
+@EnableWebSecurity
+@RequiredArgsConstructor
 public class SecurityConfig {
 
-    // ✅ Inject các class cần thiết
-    private final JwtTokenUtil jwtTokenUtil; // Xử lý JWT
-    private final TaiKhoanRepository taiKhoanRepository; // Truy vấn người dùng từ DB
-    
-    private final CustomAuthenticationEntryPoint authenticationEntryPoint; // ✅ Inject
-    private final CustomAccessDeniedHandler accessDeniedHandler;           // ✅ Inject
+    private final JwtTokenUtil jwtTokenUtil;
+    private final TaiKhoanRepository taiKhoanRepository;
+    private final CustomAuthenticationEntryPoint authenticationEntryPoint;
+    private final CustomAccessDeniedHandler accessDeniedHandler;
 
-
-    /**
-     * Cấu hình bảo mật Spring Security
-     * - Tắt CSRF (do dùng JWT, không dùng session)
-     * - Cấu hình các URL được phép truy cập
-     * - Gán custom entrypoint & access denied handler để trả JSON chuẩn
-     */
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
@@ -46,12 +36,13 @@ public class SecurityConfig {
         .csrf().disable()
         .sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)
         .and()
-//        .authorizeHttpRequests(auth -> auth
-//            .requestMatchers("/api/auth/**").permitAll()
-//            .requestMatchers("/api/public/**").permitAll()
-//            .requestMatchers("/api/admin/**").hasRole("QuanTri")
-//            .anyRequest().authenticated()
-//        )
+        .authorizeHttpRequests(auth -> auth
+            .requestMatchers("/api/auth/**").permitAll()
+            .requestMatchers("/api/public/**").permitAll()
+            .requestMatchers("/uploads/**").permitAll()
+            .requestMatchers("/api/admin/**").hasRole("QuanTri")
+            .anyRequest().authenticated()
+        )
         .exceptionHandling(exception -> exception
             .authenticationEntryPoint(authenticationEntryPoint)
             .accessDeniedHandler(accessDeniedHandler)
@@ -67,13 +58,11 @@ public class SecurityConfig {
 
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
-        // ✅ Cấu hình authentication manager dùng để xác thực login
         return config.getAuthenticationManager();
     }
 
     @Bean
     public PasswordEncoder passwordEncoder() {
-        // ✅ Dùng BCrypt để mã hoá password
         return new BCryptPasswordEncoder();
     }
 }

@@ -2,6 +2,7 @@ package com.webbandientu.server.Entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import net.minidev.json.annotate.JsonIgnore;
 
 import java.time.LocalDateTime;
 
@@ -47,7 +48,9 @@ public class BannerQuangCaoEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "nguoiTao")
+    @JsonIgnore
     private TaiKhoanEntity nguoiTao;
+
 
     @Column(name = "ngayCapNhat")
     private LocalDateTime ngayCapNhat;

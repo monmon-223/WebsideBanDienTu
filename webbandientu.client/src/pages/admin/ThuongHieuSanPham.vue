@@ -195,7 +195,7 @@
 </template>
 
 <script>
-import axios from 'axios';
+import { api } from '../../services/api';
 
 export default {
   data() {
@@ -219,8 +219,7 @@ export default {
       showToast: false,
       toastType: 'success',
       toastTitle: '',
-      toastMessage: '',
-      apiUrl: 'http://localhost:8080/api/admin/thuong-hieu'
+      toastMessage: ''
     };
   },
   mounted() {
@@ -229,12 +228,11 @@ export default {
   methods: {
     async fetchThuongHieuList() {
       try {
-        const response = await axios.get(this.apiUrl);
-        this.thuongHieuList = response.data;
+        const res = await api.get('admin/thuong-hieu');
+        this.thuongHieuList = res;
         this.filteredList = [...this.thuongHieuList];
       } catch (error) {
         this.showNotification('error', 'Lỗi', 'Không thể tải danh sách thương hiệu.');
-        console.error('Lỗi khi tải danh sách:', error);
       }
     },
     filterThuongHieu() {
@@ -245,25 +243,23 @@ export default {
     async saveThuongHieu() {
       if (this.isProcessing) return;
       this.isProcessing = true;
-      const dataToSend = {
+      const data = {
         tenThuongHieu: this.formData.tenThuongHieu,
         quocGia: this.formData.quocGia,
         thoiHanBaoHanh: this.formData.thoiHanBaoHanh
       };
-
       try {
         if (this.editingItem) {
-          await axios.put(`${this.apiUrl}/${this.editingItem.maThuongHieu}`, dataToSend);
+          await api.put(`admin/thuong-hieu/${this.editingItem.maThuongHieu}`, data);
           this.showNotification('success', 'Thành công', 'Cập nhật thương hiệu thành công.');
         } else {
-          await axios.post(this.apiUrl, dataToSend);
+          await api.post('admin/thuong-hieu', data);
           this.showNotification('success', 'Thành công', 'Thêm thương hiệu thành công.');
         }
-        this.fetchThuongHieuList();
+        await this.fetchThuongHieuList();
         this.resetForm();
       } catch (error) {
         this.showNotification('error', 'Lỗi', `Không thể lưu thương hiệu: ${error.message}`);
-        console.error('Lỗi khi lưu thương hiệu:', error);
       } finally {
         this.isProcessing = false;
       }
@@ -287,12 +283,11 @@ export default {
       if (this.isProcessing) return;
       this.isProcessing = true;
       try {
-        await axios.delete(`${this.apiUrl}/${this.deleteItem.maThuongHieu}`);
-        this.fetchThuongHieuList();
+        await api.delete(`admin/thuong-hieu/${this.deleteItem.maThuongHieu}`);
         this.showNotification('success', 'Thành công', 'Xóa thương hiệu thành công.');
+        await this.fetchThuongHieuList();
       } catch (error) {
         this.showNotification('error', 'Lỗi', 'Không thể xóa thương hiệu.');
-        console.error('Lỗi khi xóa thương hiệu:', error);
       } finally {
         this.showDeleteModal = false;
         this.isProcessing = false;
@@ -302,12 +297,11 @@ export default {
       if (this.isProcessing) return;
       this.isProcessing = true;
       try {
-        await axios.put(`${this.apiUrl}/activate/${maThuongHieu}`);
-        this.fetchThuongHieuList();
+        await api.put(`admin/thuong-hieu/activate/${maThuongHieu}`);
         this.showNotification('success', 'Thành công', 'Kích hoạt lại thương hiệu thành công.');
+        await this.fetchThuongHieuList();
       } catch (error) {
         this.showNotification('error', 'Lỗi', 'Không thể kích hoạt lại thương hiệu.');
-        console.error('Lỗi khi kích hoạt lại:', error);
       } finally {
         this.isProcessing = false;
       }
@@ -327,7 +321,7 @@ export default {
       this.showToast = true;
       setTimeout(() => {
         this.hideToast();
-      }, 5000);
+      }, 4000);
     },
     hideToast() {
       this.showToast = false;
@@ -335,6 +329,7 @@ export default {
   }
 };
 </script>
+
 
 <style scoped>
 @import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css');

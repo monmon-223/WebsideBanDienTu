@@ -172,13 +172,14 @@
                         <td>
                           <div class="image-container">
                             <img
-                              v-if="media.duongDan"
+                              v-if="media.duongDan !== null && media.duongDan.trim() !== ''"
                               :src="getImageUrl(media.maMedia, media.duongDan)"
                               :alt="media.tenMedia"
                               :key="`img-${media.maMedia}-${imageRefreshKey}`"
                               class="media-thumbnail"
-                              @error="onImageError"
+                              
                               @load="onImageLoad"
+                              @click="openImagePreview(getImageUrl(media.maMedia, media.duongDan))"
                             />
                             <div v-else class="no-image">
                               <i class="fas fa-image"></i>
@@ -187,11 +188,16 @@
                           </div>
                         </td>
                         <td>
-                          <span :class="media.laChinh ? 'badge bg-success' : 'badge bg-secondary'">
-                            <i :class="media.laChinh ? 'fas fa-check' : 'fas fa-times'" class="me-1"></i>
-                            {{ media.laChinh ? 'Có' : 'Không' }}
-                          </span>
+                          <div class="form-check form-switch d-flex align-items-center justify-content-center">
+                            <input 
+                              class="form-check-input" 
+                              type="checkbox" 
+                              :checked="media.laChinh"
+                              @change="toggleLaChinh(media)"
+                            >
+                          </div>
                         </td>
+
                         <td>
                           <span :class="media.daXoa ? 'badge bg-danger' : 'badge bg-success'">
                             <i :class="media.daXoa ? 'fas fa-times' : 'fas fa-check'" class="me-1"></i>
@@ -303,6 +309,7 @@
                       class="current-image"
                     />
                   </div>
+
                 </div>
 
                 <!-- Preview Image -->
@@ -375,10 +382,20 @@
       </div>
     </div>
   </div>
+
+  <div v-if="showImagePreview" class="image-preview-overlay" @click.self="closeImagePreview">
+  <div class="image-preview-container">
+    <img :src="previewImageUrl" alt="Preview" />
+    <button type="button" class="btn-close btn-close-white preview-close-btn" @click="closeImagePreview"></button>
+  </div>
+</div>
+
 </template>
 
 <script>
-import axios from 'axios';
+import { api } from '../../services/api';
+
+const API_BASE = import.meta.env.VITE_IMAGE_BASE_URL || 'http://localhost:8080';
 
 export default {
   data() {
@@ -405,7 +422,10 @@ export default {
       toastType: 'success',
       toastTitle: '',
       toastMessage: '',
-      apiUrl: 'http://localhost:8080/api/admin'
+      previewImageUrl: '',
+      showImagePreview: false,
+
+
     };
   },
   mounted() {
@@ -414,8 +434,8 @@ export default {
   methods: {
     async fetchNhomMediaList() {
       try {
-        const response = await axios.get(`${this.apiUrl}/nhom-media-san-pham`);
-        this.nhomMediaList = Array.isArray(response.data) ? response.data : [];
+        const data = await api.get('admin/nhom-media-san-pham');
+        this.nhomMediaList = Array.isArray(data) ? data : [];
         this.filteredNhomList = [...this.nhomMediaList];
       } catch (error) {
         console.error('Lỗi khi tải danh sách nhóm media:', error);
@@ -425,11 +445,13 @@ export default {
     async fetchMediaList(maNhomMedia) {
       this.isLoadingMedia = true;
       try {
-        const response = await axios.get(`${this.apiUrl}/media-san-pham/nhom/${maNhomMedia}`);
-        this.mediaList = Array.isArray(response.data) ? response.data.map(media => ({
-          ...media,
-          duongDan: media.duongDan || ''
-        })) : [];
+        const data = await api.get(`admin/media-san-pham/nhom/${maNhomMedia}`);
+        this.mediaList = Array.isArray(data) ? data.map(media => ({
+            ...media,
+            duongDan: media.duongDan && media.duongDan.trim() !== '' ? media.duongDan : null
+          })) : [];
+
+        
         this.filteredMediaList = [...this.mediaList];
         this.refreshImages();
       } catch (error) {
@@ -477,22 +499,29 @@ export default {
       this.showDeleteMediaModal = false;
       this.deleteMediaId = null;
     },
+
+    openImagePreview(url) {
+      this.previewImageUrl = url;
+      this.showImagePreview = true;
+    },
+    closeImagePreview() {
+      this.showImagePreview = false;
+      this.previewImageUrl = '';
+    },
+
     async saveNhomMedia() {
       if (this.isProcessing) return;
       this.isProcessing = true;
       try {
-        await axios.put(`${this.apiUrl}/nhom-media-san-pham/${this.editNhomForm.maNhomMedia}`, {
+        await api.put(`admin/nhom-media-san-pham/${this.editNhomForm.maNhomMedia}`, {
           tenNhom: this.editNhomForm.tenNhom,
           moTa: this.editNhomForm.moTa
-        }, {
-          headers: { 'Content-Type': 'application/json' }
         });
         this.closeEditNhomModal();
         this.showNotification('success', 'Thành công', 'Cập nhật nhóm media thành công');
-            setTimeout(async () => {
-            await this.fetchNhomMediaList();
-          }, 1000);
-        
+        setTimeout(async () => {
+          await this.fetchNhomMediaList();
+        }, 1000);
       } catch (error) {
         console.error('Lỗi khi cập nhật nhóm media:', error);
         this.showNotification('error', 'Lỗi', 'Không thể cập nhật nhóm media');
@@ -519,15 +548,14 @@ export default {
         if (this.selectedFile) {
           formData.append('file', this.selectedFile);
         }
-        await axios.put(`${this.apiUrl}/media-san-pham/${this.updateMediaForm.maMedia}`, formData, {
+        await api.put(`admin/media-san-pham/${this.updateMediaForm.maMedia}`, formData, {
           headers: { 'Content-Type': 'multipart/form-data' }
         });
         this.closeUpdateMediaModal();
-            this.showNotification('success', 'Thành công', 'Cập nhật media thành công');
-          setTimeout(async () => {
-             await this.fetchMediaList(this.selectedNhomMa); // Làm mới bảng ngay lập tức
-          }, 1000);
-
+        this.showNotification('success', 'Thành công', 'Cập nhật media thành công');
+        setTimeout(async () => {
+          await this.fetchMediaList(this.selectedNhomMa);
+        }, 1000);
       } catch (error) {
         console.error('Lỗi khi cập nhật media:', error);
         this.showNotification('error', 'Lỗi', 'Không thể cập nhật media');
@@ -539,7 +567,7 @@ export default {
       if (this.isProcessing) return;
       this.isProcessing = true;
       try {
-        await axios.delete(`${this.apiUrl}/media-san-pham/${this.deleteMediaId}`);
+        await api.delete(`admin/media-san-pham/${this.deleteMediaId}`);
         this.closeDeleteMediaModal();
         await this.fetchMediaList(this.selectedNhomMa);
         this.showNotification('success', 'Thành công', 'Xóa media thành công');
@@ -552,16 +580,30 @@ export default {
     },
     async activateMedia(maMedia) {
       try {
-        const response = await axios.put(`${this.apiUrl}/media-san-pham/activate/${maMedia}`);
-        if (response.status === 200) {
-          await this.fetchMediaList(this.selectedNhomMa);
-          this.showNotification('success', 'Thành công', 'Kích hoạt media thành công');
-        }
+        await api.put(`admin/media-san-pham/activate/${maMedia}`);
+        await this.fetchMediaList(this.selectedNhomMa);
+        this.showNotification('success', 'Thành công', 'Kích hoạt media thành công');
       } catch (error) {
         console.error('Lỗi khi kích hoạt media:', error);
         this.showNotification('error', 'Lỗi', error.response?.data?.message || 'Không thể kích hoạt media');
       }
     },
+    async toggleLaChinh(media) {
+      try {
+        // Gửi yêu cầu API cập nhật trạng thái
+        await api.put(`admin/media-san-pham/set-la-chinh/${media.maMedia}`, {
+          laChinh: !media.laChinh
+        });
+        this.showNotification('success', 'Thành công', `Cập nhật trạng thái "Là chính" thành công`);
+
+        // Cập nhật lại danh sách (để đồng bộ)
+        await this.fetchMediaList(this.selectedNhomMa);
+      } catch (error) {
+        console.error('Lỗi khi cập nhật laChinh:', error);
+        this.showNotification('error', 'Lỗi', 'Không thể cập nhật trạng thái "Là chính"');
+      }
+    },
+
     viewMedia(maNhomMedia) {
       this.selectedNhomMa = maNhomMedia;
       this.fetchMediaList(maNhomMedia);
@@ -596,15 +638,22 @@ export default {
       this.previewImage = null;
       this.selectedFile = null;
       const fileInput = document.querySelector('input[type="file"]');
-      if (fileInput) {
-        fileInput.value = '';
-      }
+      if (fileInput) fileInput.value = '';
     },
     getImageUrl(maMedia, duongDan) {
-      if (!duongDan) return '';
-      const baseUrl = duongDan.startsWith('http') ? duongDan : `http://localhost:8080${duongDan}`;
-      return `${baseUrl}?refresh=${this.imageRefreshKey}&t=${Date.now()}`;
+      if (!duongDan) {
+        return "https://via.placeholder.com/300x200?text=No+Image";
+      }
+      const isLink = duongDan.startsWith("http") || duongDan.startsWith("//");
+      if (isLink) {
+        return duongDan;
+      }
+      // Gắn base URL từ biến
+      return `${API_BASE}/${duongDan}`;
     },
+
+
+
     refreshImages() {
       this.imageRefreshKey = Date.now();
     },
@@ -630,6 +679,7 @@ export default {
   }
 };
 </script>
+
 
 <style scoped>
 @import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css');
@@ -1165,4 +1215,37 @@ export default {
   from { opacity: 0; transform: translateY(20px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+.image-preview-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1100;
+}
+
+.image-preview-container {
+  position: relative;
+  max-width: 30%;
+  max-height: 100%;
+}
+
+.image-preview-container img {
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+}
+
+.preview-close-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+
 </style>

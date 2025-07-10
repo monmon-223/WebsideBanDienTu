@@ -214,7 +214,7 @@
 </template>
 
 <script>
-import axios from 'axios';
+import { api } from "../../services/api";
 
 export default {
   data() {
@@ -234,8 +234,7 @@ export default {
       toastMessage: '',
       showDeleteModal: false,
       deleteItem: null,
-      errorMessage: '',
-      apiUrl: 'http://localhost:8080/api/admin/danh-muc-thong-so'
+      errorMessage: ''
     };
   },
   mounted() {
@@ -250,8 +249,8 @@ export default {
     },
     async fetchDanhMucThongSoList() {
       try {
-        const response = await axios.get(this.apiUrl);
-        this.danhMucThongSoList = response.data.map(item => ({
+        const data = await api.get("admin/danh-muc-thong-so");
+        this.danhMucThongSoList = data.map(item => ({
           ...item,
           ngayTao: item.ngayTao ? new Date(item.ngayTao) : null
         }));
@@ -275,16 +274,16 @@ export default {
 
       try {
         if (this.editingItem) {
-          await axios.put(`${this.apiUrl}/${this.editingItem.maDanhMucThongSo}`, dataToSend);
+          await api.put(`admin/danh-muc-thong-so/${this.editingItem.maDanhMucThongSo}`, dataToSend);
           this.showNotification('success', 'Thành công', 'Cập nhật danh mục thông số thành công.');
         } else {
-          await axios.post(this.apiUrl, dataToSend);
+          await api.post(`admin/danh-muc-thong-so`, dataToSend);
           this.showNotification('success', 'Thành công', 'Thêm danh mục thông số thành công.');
         }
         this.fetchDanhMucThongSoList();
         this.resetForm();
       } catch (error) {
-        if (error.response && error.response.data && error.response.data.message) {
+        if (error.response?.data?.message) {
           this.errorMessage = error.response.data.message;
         } else {
           this.errorMessage = 'Đã xảy ra lỗi khi lưu danh mục thông số.';
@@ -310,7 +309,7 @@ export default {
     },
     async confirmDelete() {
       try {
-        await axios.delete(`${this.apiUrl}/${this.deleteItem.maDanhMucThongSo}`);
+        await api.delete(`admin/danh-muc-thong-so/${this.deleteItem.maDanhMucThongSo}`);
         this.fetchDanhMucThongSoList();
         this.showNotification('success', 'Thành công', 'Xóa danh mục thông số thành công.');
       } catch (error) {
@@ -322,7 +321,7 @@ export default {
     },
     async activateDanhMucThongSo(maDanhMucThongSo) {
       try {
-        await axios.put(`${this.apiUrl}/activate/${maDanhMucThongSo}`);
+        await api.put(`admin/danh-muc-thong-so/activate/${maDanhMucThongSo}`);
         this.fetchDanhMucThongSoList();
         this.showNotification('success', 'Thành công', 'Kích hoạt lại danh mục thông số thành công.');
       } catch (error) {
@@ -351,6 +350,7 @@ export default {
   }
 };
 </script>
+
 
 <style scoped>
 @import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css');

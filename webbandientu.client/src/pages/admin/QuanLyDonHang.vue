@@ -442,8 +442,10 @@
  </div>
 </template>
 
+
+
 <script>
-import axios from 'axios';
+import { api } from '../../services/api'; // Đường dẫn import tuỳ dự án của bạn
 
 export default {
   name: 'QuanLyDonHang',
@@ -490,9 +492,7 @@ export default {
         { value: '200000-299000', label: '200,000 - 299,000 VND' },
         { value: '300000-399000', label: '300,000 - 399,000 VND' },
         { value: '400000+', label: '400,000 VND trở lên' }
-      ],
-      baseUrl: 'http://localhost:8080',
-      apiUrl: 'http://localhost:8080/api/admin'
+      ]
     };
   },
   watch: {
@@ -522,64 +522,45 @@ export default {
           if (min) params.giaTu = parseInt(min);
           if (max) params.giaDen = max === '+' ? Infinity : parseInt(max);
         }
-        const response = await axios.get(`${this.apiUrl}/don-hang`, { params });
-        this.donHangList = await Promise.all(response.data.map(async (donHang) => {
+        const response = await api.get(`/admin/don-hang`, { params });
+        this.donHangList = await Promise.all(response.map(async (donHang) => {
           let tongGiaTri = 0;
           let chiPhiVanChuyen = 0;
           if (donHang.nguoiTao) {
             const taiKhoan = await this.fetchTaiKhoanInfo(donHang.nguoiTao);
-            const chiTietResponse = await axios.get(`${this.apiUrl}/don-hang/${donHang.maDonHang}/chi-tiet`);
-            const uniqueChiTiet = Array.from(new Map(chiTietResponse.data.map(item => [item.maChiTiet, item])).values());
+            const chiTietResponse = await api.get(`/admin/don-hang/${donHang.maDonHang}/chi-tiet`);
+            const uniqueChiTiet = Array.from(new Map(chiTietResponse.map(item => [item.maChiTiet, item])).values());
             tongGiaTri = uniqueChiTiet.reduce((sum, item) => sum + item.giaBan, 0);
             try {
-              const vanChuyenResponse = await axios.get(`${this.apiUrl}/van-chuyen/don-hang/${donHang.maDonHang}`);
-              chiPhiVanChuyen = vanChuyenResponse.data[0]?.chiPhiVanChuyen || 0;
+              const vanChuyenResponse = await api.get(`/admin/van-chuyen/don-hang/${donHang.maDonHang}`);
+              chiPhiVanChuyen = vanChuyenResponse[0]?.chiPhiVanChuyen || 0;
             } catch (error) {
-              console.warn(`Không tìm thấy thông tin vận chuyển cho đơn hàng ${donHang.maDonHang}:`, error);
+              console.warn(`Không tìm thấy vận chuyển cho đơn hàng ${donHang.maDonHang}:`, error);
             }
             tongGiaTri += chiPhiVanChuyen;
             return { ...donHang, tenNguoiTao: taiKhoan.hoTen || 'Chưa có tên', tongGiaTri, chiPhiVanChuyen };
           }
           return { ...donHang, tongGiaTri, chiPhiVanChuyen };
         }));
-        this.donHangList = this.donHangList.filter(donHang => {
-          const matchesTenNguoiTao = !this.filterTenNguoiTao || 
-            (donHang.tenNguoiTao && donHang.tenNguoiTao.toLowerCase().includes(this.filterTenNguoiTao.toLowerCase()));
-          const matchesNgayTao = !this.filterNgayTao || 
-            (donHang.ngayTao && donHang.ngayTao.startsWith(this.filterNgayTao));
-          const matchesGiaRange = !this.filterGiaRange || {
-            '0-99000': donHang.tongGiaTri >= 0 && donHang.tongGiaTri <= 99000,
-            '100000-199000': donHang.tongGiaTri >= 100000 && donHang.tongGiaTri <= 199000,
-            '200000-299000': donHang.tongGiaTri >= 200000 && donHang.tongGiaTri <= 299000,
-            '300000-399000': donHang.tongGiaTri >= 300000 && donHang.tongGiaTri <= 399000,
-            '400000+': donHang.tongGiaTri >= 400000
-          }[this.filterGiaRange.split('-')[0]] || false;
-          return matchesTenNguoiTao && matchesNgayTao && matchesGiaRange;
-        });
       } catch (error) {
-        console.error('Lỗi khi tải danh sách đơn hàng:', error);
+        console.error('Lỗi khi tải đơn hàng:', error);
         this.showNotificationFunc('Đã xảy ra lỗi khi tải danh sách đơn hàng.');
       }
     },
     async fetchTaiKhoanInfo(maTaiKhoan) {
       try {
-        const response = await axios.get(`${this.apiUrl}/taikhoan/${maTaiKhoan}`);
-        return response.data || { hoTen: 'Chưa có tên' };
+        const response = await api.get(`/admin/taikhoan/${maTaiKhoan}`);
+        return response || { hoTen: 'Chưa có tên' };
       } catch (error) {
-        console.error('Lỗi khi tải thông tin tài khoản:', error);
+        console.error('Lỗi tải tài khoản:', error);
         return { hoTen: 'Chưa có tên' };
       }
     },
     async showChiTiet(maDonHang) {
       this.selectedMaDonHang = maDonHang;
       try {
-        const response = await axios.get(`${this.apiUrl}/don-hang/${maDonHang}/chi-tiet`);
-        if (!response.data || response.data.length === 0) {
-          this.chiTietList = [];
-          this.showModal = true;
-          return;
-        }
-        const uniqueChiTiet = Array.from(new Map(response.data.map(item => [item.maChiTiet, item])).values());
+        const response = await api.get(`/admin/don-hang/${maDonHang}/chi-tiet`);
+        const uniqueChiTiet = Array.from(new Map(response.map(item => [item.maChiTiet, item])).values());
         this.chiTietList = await Promise.all(uniqueChiTiet.map(async (item) => {
           const sanPham = await this.fetchSanPhamInfo(item.maSanPham);
           const mediaChinhUrl = await this.fetchMediaChinhUrl(item.maSanPham);
@@ -592,41 +573,38 @@ export default {
         }));
         this.showModal = true;
       } catch (error) {
-        console.error('Lỗi khi tải chi tiết đơn hàng:', error);
+        console.error('Lỗi chi tiết:', error);
         this.showNotificationFunc('Đã xảy ra lỗi khi tải chi tiết đơn hàng.');
       }
     },
     async showVanChuyen(maDonHang) {
       this.selectedMaDonHang = maDonHang;
       try {
-        const response = await axios.get(`${this.apiUrl}/van-chuyen/don-hang/${maDonHang}`);
-        this.vanChuyen = response.data[0] || null;
+        const response = await api.get(`/admin/van-chuyen/don-hang/${maDonHang}`);
+        this.vanChuyen = response[0] || null;
         this.showVanChuyenModal = true;
       } catch (error) {
-        console.error('Lỗi khi tải thông tin vận chuyển:', error);
+        console.error('Lỗi vận chuyển:', error);
         this.showNotificationFunc('Đã xảy ra lỗi khi tải thông tin vận chuyển.');
       }
     },
     async updateVanChuyenTrangThai(maVanChuyen, newStatus) {
       try {
-        await axios.put(`${this.apiUrl}/van-chuyen/${maVanChuyen}/status`, { trangThaiGiaoHang: newStatus });
+        await api.put(`/admin/van-chuyen/${maVanChuyen}/status`, { trangThaiGiaoHang: newStatus });
         this.showNotificationFunc('Cập nhật trạng thái vận chuyển thành công!');
       } catch (error) {
-        const errorMessage = error.response?.data?.message || 'Đã xảy ra lỗi khi cập nhật trạng thái vận chuyển.';
-        console.error('Lỗi:', errorMessage);
-        this.showNotificationFunc(errorMessage);
+        console.error('Lỗi:', error);
+        this.showNotificationFunc('Đã xảy ra lỗi khi cập nhật trạng thái vận chuyển.');
       }
     },
     async updateTrangThai(donHang) {
       try {
-        const { maDonHang, trangThai } = donHang;
-        await axios.put(`${this.apiUrl}/don-hang/${maDonHang}/trang-thai`, { trangThai });
+        await api.put(`/admin/don-hang/${donHang.maDonHang}/trang-thai`, { trangThai: donHang.trangThai });
         this.showNotificationFunc('Cập nhật trạng thái thành công!');
         await this.fetchDonHangList();
       } catch (error) {
-        const errorMessage = error.response?.data?.message || 'Đã xảy ra lỗi khi cập nhật trạng thái.';
-        console.error('Lỗi:', errorMessage);
-        this.showNotificationFunc(errorMessage);
+        console.error('Lỗi:', error);
+        this.showNotificationFunc('Đã xảy ra lỗi khi cập nhật trạng thái.');
       }
     },
     closeVanChuyenModal() {
@@ -637,11 +615,8 @@ export default {
       if (!dateString) return 'N/A';
       const date = new Date(dateString);
       return date.toLocaleString('vi-VN', {
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit'
+        year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit'
       });
     },
     getStatusClass(status) {
@@ -673,45 +648,45 @@ export default {
     },
     async fetchSanPhamInfo(maSanPham) {
       try {
-        const response = await axios.get(`${this.apiUrl}/san-pham/${maSanPham}`);
-        const category = this.categories.find(c => c.maDanhMuc === response.data.maDanhMuc)?.tenDanhMuc || 'Chưa có';
-        const brand = this.brands.find(b => b.maThuongHieu === response.data.maThuongHieu)?.tenThuongHieu || 'Chưa có';
+        const response = await api.get(`/admin/san-pham/${maSanPham}`);
+        const category = this.categories.find(c => c.maDanhMuc === response.maDanhMuc)?.tenDanhMuc || 'Chưa có';
+        const brand = this.brands.find(b => b.maThuongHieu === response.maThuongHieu)?.tenThuongHieu || 'Chưa có';
         return {
-          tenSanPham: response.data.tenSanPham,
-          gia: response.data.gia || 0,
-          giaKhuyenMai: response.data.giaKhuyenMai || null,
+          tenSanPham: response.tenSanPham,
+          gia: response.gia || 0,
+          giaKhuyenMai: response.giaKhuyenMai || null,
           category,
           brand
         };
       } catch (error) {
-        console.error('Lỗi khi tải thông tin sản phẩm:', error);
+        console.error('Lỗi sản phẩm:', error);
         return { tenSanPham: 'Chưa có tên', gia: 0, giaKhuyenMai: null, category: 'Chưa có', brand: 'Chưa có' };
       }
     },
     async fetchMediaChinhUrl(maSanPham) {
       try {
-        const response = await axios.get(`${this.apiUrl}/media-san-pham/chinh/${maSanPham}`);
-        return response.data.duongDan ? `${this.baseUrl}${response.data.duongDan}` : '';
+        const response = await api.get(`/admin/media-san-pham/chinh/${maSanPham}`);
+        return response.duongDan ? response.duongDan : '';
       } catch (error) {
-        console.error('Lỗi khi tải media chính:', error);
+        console.error('Lỗi media:', error);
         return '';
       }
     },
     async fetchCategories() {
       try {
-        const response = await axios.get(`${this.apiUrl}/danh-muc`);
-        this.categories = response.data;
+        const response = await api.get(`/admin/danh-muc`);
+        this.categories = response;
       } catch (error) {
-        console.error('Lỗi khi tải danh mục:', error);
+        console.error('Lỗi danh mục:', error);
         this.categories = [];
       }
     },
     async fetchBrands() {
       try {
-        const response = await axios.get(`${this.apiUrl}/thuong-hieu`);
-        this.brands = response.data;
+        const response = await api.get(`/admin/thuong-hieu`);
+        this.brands = response;
       } catch (error) {
-        console.error('Lỗi khi tải thương hiệu:', error);
+        console.error('Lỗi thương hiệu:', error);
         this.brands = [];
       }
     },
@@ -872,6 +847,7 @@ export default {
   }
 };
 </script>
+
 
 <style scoped>
 @import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css');

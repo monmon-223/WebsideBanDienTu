@@ -33,7 +33,7 @@
 </template>
 
 <script>
-import axios from 'axios';
+import { api } from '../../services/api';
 
 export default {
   name: 'Quanlyheader',
@@ -44,8 +44,6 @@ export default {
     return {
       userName: 'Admin',
       userAvatar: 'https://via.placeholder.com/40',
-      baseUrl: 'http://localhost:8080',
-      apiUrl: 'http://localhost:8080/api/admin',
       showUserMenu: false,
       isMobile: window.innerWidth <= 768
     };
@@ -65,16 +63,11 @@ export default {
   methods: {
     async fetchUserInfo() {
       try {
-        const token = localStorage.getItem('token');
-        if (token) {
-          const response = await axios.get(`${this.apiUrl}/taikhoan/me`, {
-            headers: { Authorization: `Bearer ${token}` }
-          });
-          this.userName = response.data.hoTen || 'Admin';
-          this.userAvatar = response.data.avatarUrl
-            ? `${this.baseUrl}${response.data.avatarUrl}`
-            : 'https://via.placeholder.com/40';
-        }
+        const response = await api.get('admin/taikhoan/me');
+        this.userName = response.hoTen || 'Admin';
+        this.userAvatar = response.avatarUrl
+          ? `${api.baseURL}${response.avatarUrl}`
+          : 'https://via.placeholder.com/40';
       } catch (error) {
         console.error('Lỗi khi tải thông tin người dùng:', error);
         this.userName = 'Admin';
@@ -100,6 +93,7 @@ export default {
   }
 };
 </script>
+
 
 <style scoped>
 @import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css');

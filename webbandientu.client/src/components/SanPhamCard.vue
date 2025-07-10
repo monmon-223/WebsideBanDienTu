@@ -76,6 +76,8 @@ const loadCartCount = inject("loadCartCount");
 
 const toast = useToast();
 const isHover = ref(false);
+const API_BASE = import.meta.env.VITE_IMAGE_BASE_URL || 'http://localhost:8080';
+
 
 const props = defineProps({
   product: {
@@ -94,19 +96,35 @@ const handleAddToCart = async () => {
       maSanPham: props.product.maSanPham,
       soLuong: 1,
     });
-    await loadCartCount(); 
+    await loadCartCount();
+
+    // ✅ Lấy lại giỏ hàng mới
+    const res = await api.get(`/gio-hang`);
+    const addedItem = res.find(item => item.maSanPham === props.product.maSanPham);
+
+    if (addedItem) {
+      // Lấy danh sách đã chọn cũ
+      let selected = JSON.parse(localStorage.getItem("selectedItems")) || [];
+
+      // Nếu chưa có thì thêm
+      if (!selected.includes(addedItem.maChiTiet)) {
+        selected.push(addedItem.maChiTiet);
+        localStorage.setItem("selectedItems", JSON.stringify(selected));
+      }
+    }
+
     toast.success({
       component: AddedToCartToast,
       props: {
-        router: router, // 👈 truyền router vào
+        router: router,
       },
     });
-
 
   } catch (error) {
     toast.error("Thêm giỏ hàng thất bại!");
   }
 };
+
 
 // Kiểm tra xem chuỗi ảnh có bắt đầu bằng "http", "https" hoặc "//" không
 const getImageSrc = (anhChinh) => {
@@ -118,8 +136,9 @@ const getImageSrc = (anhChinh) => {
     return anhChinh;
   }
   // Nếu không phải link, lấy ảnh từ thư mục uploads/spimg
-  return `/uploads/spimg/${anhChinh}`;
+  return `${API_BASE}/${anhChinh}`;
 };
+ 
 
 </script>
 

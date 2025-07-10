@@ -185,7 +185,7 @@
                           <i class="fas fa-image me-2"></i>Ảnh Hiện Tại
                         </label>
                         <div class="current-image-container">
-                          <img v-if="currentMainImage" :src="`http://localhost:8080${currentMainImage}?t=${Date.now()}`" alt="Ảnh hiện tại" class="current-image" @error="onImageError" />
+                          <img v-if="currentMainImage" :src="getImageSrc(currentMainImage)" alt="Ảnh hiện tại" class="current-image"  />
                           <span v-else class="no-image">
                             <i class="fas fa-image"></i>
                             <span>Không có ảnh hiện tại</span>
@@ -293,7 +293,7 @@
                 <table class="table table-hover modern-table">
                   <thead>
                     <tr>
-                      <th style="min-width: 100px;">Mã Sản Phẩm</th>
+                      
                       <th style="min-width: 200px;">Tên Sản Phẩm</th>
                       <th style="min-width: 120px;">Giá</th>
                       <th style="min-width: 120px;">Giá Khuyến Mãi</th>
@@ -307,7 +307,7 @@
                   </thead>
                   <tbody>
                     <tr v-for="item in filteredList" :key="item.maSanPham" class="table-row">
-                      <td class="fw-bold text-primary text-nowrap">{{ item.maSanPham }}</td>
+                     
                       <td class="fw-medium tenSanPham">{{ item.tenSanPham }}</td>
                       <td>{{ item.gia.toString() }} VNĐ</td>
                       <td>{{ item.giaKhuyenMai ? item.giaKhuyenMai.toString() + ' VNĐ' : 'N/A' }}</td>
@@ -316,7 +316,8 @@
                       <td>{{ getDanhMucName(item.maDanhMuc) }}</td>
                       <td>
                         <div class="image-container">
-                          <img v-if="item.mainImage" :src="`http://localhost:8080${item.mainImage}?t=${Date.now()}`" alt="Ảnh chính" class="media-thumbnail" @error="onImageError" />
+                          <img v-if="item.mainImage" :src="getImageSrc(item.mainImage)" alt="Ảnh chính" class="media-thumbnail"  />
+
                           <div v-else class="no-image">
                             <i class="fas fa-image"></i>
                             <span>N/A</span>
@@ -393,8 +394,11 @@
 </template>
 
 <script>
-import axios from 'axios';
-import { Toast } from 'bootstrap';
+import { api } from "../../services/api"; // Đảm bảo import đúng path file api.js
+import { Toast } from "bootstrap";
+
+const API_BASE = import.meta.env.VITE_IMAGE_BASE_URL || 'http://localhost:8080';
+
 
 export default {
   data() {
@@ -427,10 +431,6 @@ export default {
         tenNhom: '',
         moTa: ''
       },
-      mediaForm: {
-        tenMedia: '',
-        moTa: ''
-      },
       selectedFile: null,
       previewImage: null,
       currentMainImage: null,
@@ -439,8 +439,8 @@ export default {
       danhMucList: [],
       currentMaSanPham: '',
       currentMaNhomMedia: '',
-      apiUrl: 'http://localhost:8080/api/admin/san-pham',
-      mediaApiUrl: 'http://localhost:8080/api/admin',
+      apiUrl: '/admin/san-pham',
+      mediaApiUrl: '/admin',
       toastInstance: null
     };
   },
@@ -451,51 +451,45 @@ export default {
     this.initializeToast();
   },
   methods: {
-    formatDate(date) {
-      if (!date || !(date instanceof Date)) return 'N/A';
-      return date.toISOString().split('T')[0];
-    },
     async fetchSanPhamList() {
       try {
-        const response = await axios.get(this.apiUrl);
-        const sanPhamList = response.data.map(item => ({
+        const sanPhamList = await api.get(this.apiUrl);
+        const sanPhamMapped = sanPhamList.map(item => ({
           ...item,
           ngayTao: item.ngayTao ? new Date(item.ngayTao) : null
         }));
-        const nhomResponse = await axios.get(`${this.mediaApiUrl}/nhom-media-san-pham`);
-        const nhomData = Array.isArray(nhomResponse.data) ? nhomResponse.data : [];
-        this.sanPhamList = await Promise.all(sanPhamList.map(async (sp) => {
+
+        const nhomData = await api.get(`${this.mediaApiUrl}/nhom-media-san-pham`);
+        this.sanPhamList = await Promise.all(sanPhamMapped.map(async (sp) => {
           const nhomMedia = nhomData.find(nm => nm.maSanPham === sp.maSanPham && !nm.daXoa);
           let mainImage = null;
           let mainMediaId = null;
           if (nhomMedia && nhomMedia.mediaCount > 0) {
-            const mediaResponse = await axios.get(`${this.mediaApiUrl}/media-san-pham/nhom/${nhomMedia.maNhomMedia}`);
-            const mediaData = Array.isArray(mediaResponse.data) ? mediaResponse.data : [];
+            const mediaData = await api.get(`${this.mediaApiUrl}/media-san-pham/nhom/${nhomMedia.maNhomMedia}`);
             const mainMedia = mediaData.find(m => m.laChinh);
             mainImage = mainMedia?.duongDan || null;
             mainMediaId = mainMedia?.maMedia || null;
           }
           return { ...sp, mainImage, mainMediaId };
         }));
+
         this.applyFilters();
         this.showNotification('Thành công', 'Danh sách sản phẩm đã được tải.', 'success');
       } catch (error) {
-        this.showNotification('Lỗi', 'Không thể tải danh sách sản phẩm. Chi tiết: ' + error.message, 'danger');
+        this.showNotification('Lỗi', `Không thể tải danh sách sản phẩm. Chi tiết: ${error.message}`, 'danger');
         console.error('Lỗi khi tải danh sách:', error);
       }
     },
     async fetchThuongHieuList() {
       try {
-        const response = await axios.get('http://localhost:8080/api/admin/thuong-hieu');
-        this.thuongHieuList = response.data;
+        this.thuongHieuList = await api.get('/admin/thuong-hieu');
       } catch (error) {
         console.error('Lỗi khi tải thương hiệu:', error);
       }
     },
     async fetchDanhMucList() {
       try {
-        const response = await axios.get('http://localhost:8080/api/admin/danh-muc');
-        this.danhMucList = response.data;
+        this.danhMucList = await api.get('/admin/danh-muc');
       } catch (error) {
         console.error('Lỗi khi tải danh mục:', error);
       }
@@ -529,20 +523,20 @@ export default {
       };
       try {
         if (this.editingItem) {
-          await axios.put(`${this.apiUrl}/${this.editingItem.maSanPham}`, dataToSend);
+          await api.put(`${this.apiUrl}/${this.editingItem.maSanPham}`, dataToSend);
           this.showNotification('Thành công', 'Cập nhật sản phẩm thành công.', 'success');
         } else {
-          const response = await axios.post(this.apiUrl, dataToSend);
-          this.currentMaSanPham = response.data.maSanPham;
+          const createdSanPham = await api.post(this.apiUrl, dataToSend);
+          this.currentMaSanPham = createdSanPham.maSanPham;
           this.formData.maSanPham = this.currentMaSanPham;
           this.showNotification('Thành công', 'Thêm sản phẩm thành công.', 'success');
           this.showCreateNhomModal = true;
         }
         await this.fetchSanPhamList();
       } catch (error) {
-        this.errorMessage = error.response?.data?.message || 'Đã xảy ra lỗi khi lưu sản phẩm.';
+        this.errorMessage = error.data?.message || 'Đã xảy ra lỗi khi lưu sản phẩm.';
         this.showNotification('Lỗi', this.errorMessage, 'danger');
-        console.error('Lỗi khi lưu sản phẩm:', error.response ? error.response.data : error);
+        console.error('Lỗi khi lưu sản phẩm:', error);
       }
     },
     editSanPham(item) {
@@ -570,7 +564,7 @@ export default {
     },
     async confirmDelete() {
       try {
-        await axios.delete(`${this.apiUrl}/${this.deleteItem.maSanPham}`);
+        await api.delete(`${this.apiUrl}/${this.deleteItem.maSanPham}`);
         await this.fetchSanPhamList();
         this.showNotification('Thành công', 'Xóa sản phẩm thành công.', 'success');
       } catch (error) {
@@ -582,7 +576,7 @@ export default {
     },
     async activateSanPham(maSanPham) {
       try {
-        await axios.put(`${this.apiUrl}/activate/${maSanPham}`);
+        await api.put(`${this.apiUrl}/activate/${maSanPham}`);
         await this.fetchSanPhamList();
         this.showNotification('Thành công', 'Kích hoạt lại sản phẩm thành công.', 'success');
       } catch (error) {
@@ -646,40 +640,6 @@ export default {
         });
       }
     },
-    async openMediaForm() {
-      if (!this.formData.maSanPham) {
-        this.showNotification('Lỗi', 'Vui lòng lưu sản phẩm trước khi thêm ảnh.', 'danger');
-        return;
-      }
-      try {
-        const response = await axios.get(`${this.apiUrl}/${this.formData.maSanPham}`);
-        const sanPham = response.data;
-        const nhomResponse = await axios.get(`${this.mediaApiUrl}/nhom-media-san-pham`);
-        let nhomData = nhomResponse.data;
-        if (nhomResponse.status === 200 && Array.isArray(nhomData)) {
-          const nhomMedia = nhomData.find(nm => nm.maSanPham === sanPham.maSanPham && !nm.daXoa);
-          if (nhomMedia && nhomMedia.mediaCount > 0) {
-            const mediaResponse = await axios.get(`${this.mediaApiUrl}/media-san-pham/nhom/${nhomMedia.maNhomMedia}`);
-            const mediaData = Array.isArray(mediaResponse.data) ? mediaResponse.data : [];
-            const mainMedia = mediaData.find(m => m.laChinh);
-            this.showMediaUploadModal = true;
-            this.currentMaNhomMedia = nhomMedia.maNhomMedia;
-            this.currentMainImage = mainMedia?.duongDan || null;
-            this.currentMainMediaId = mainMedia?.maMedia || null;
-          } else {
-            this.showCreateNhomModal = true;
-          }
-        } else {
-          console.error('Dữ liệu từ API /nhom-media-san-pham không hợp lệ hoặc lỗi server:', nhomData, nhomResponse.status);
-          this.showNotification('Lỗi', 'Không thể tải danh sách nhóm media. Vui lòng tạo mới.', 'danger');
-          this.showCreateNhomModal = true;
-        }
-      } catch (error) {
-        this.showNotification('Lỗi', 'Không thể kiểm tra nhóm media. Chi tiết: ' + error.message, 'danger');
-        console.error('Lỗi trong openMediaForm:', error);
-        this.showCreateNhomModal = true;
-      }
-    },
     handleFileChange(event) {
       this.selectedFile = event.target.files[0];
       if (this.selectedFile) {
@@ -697,81 +657,57 @@ export default {
         maSanPham: this.currentMaSanPham
       };
       try {
-        const response = await axios.post(`${this.mediaApiUrl}/nhom-media-san-pham`, dataToSend, {
-          headers: {
-            'Content-Type': 'application/json'
-          }
-        });
+        const createdNhom = await api.post(`${this.mediaApiUrl}/nhom-media-san-pham`, dataToSend);
         this.showCreateNhomModal = false;
         this.nhomMediaForm = { tenNhom: '', moTa: '' };
-        this.currentMaNhomMedia = response.data.maNhomMedia;
+        this.currentMaNhomMedia = createdNhom.maNhomMedia;
         this.showMediaUploadModal = true;
         this.showNotification('Thành công', 'Tạo nhóm media thành công.', 'success');
       } catch (error) {
-        this.showNotification('Lỗi', 'Không thể tạo nhóm media. Chi tiết: ' + error.message, 'danger');
-        console.error('Lỗi khi tạo nhóm media:', error.response ? error.response.data : error);
+        this.showNotification('Lỗi', `Không thể tạo nhóm media. Chi tiết: ${error.message}`, 'danger');
+        console.error('Lỗi khi tạo nhóm media:', error);
       }
     },
-  async uploadMedia() {
-  if (!this.formData.maSanPham || !this.currentMaNhomMedia) return;
-
-  const formData = new FormData();
-  if (this.selectedFile) {
-    formData.append('file', this.selectedFile);
-  }
-
-  const mediaData = {
-    laChinh: true,
-    tenMedia: this.formData.tenSanPham,
-    moTa: `Ảnh chính của ${this.formData.tenSanPham}`
-  };
-  formData.append('media', new Blob([JSON.stringify(mediaData)], { type: 'application/json' }));
-  formData.append('maSanPham', this.formData.maSanPham);
-  formData.append('maNhomMedia', this.currentMaNhomMedia);
-
-  try {
-    let response;
-    if (this.editingItem && this.currentMainMediaId) {
-      response = await axios.put(`${this.mediaApiUrl}/media-san-pham/${this.currentMainMediaId}`, formData, {
-        headers: { 'Content-Type': 'multipart/form-data' }
-      });
-      this.showNotification('Thành công', 'Cập nhật media thành công.', 'success');
-    } else {
-      response = await axios.post(`${this.mediaApiUrl}/media-san-pham/upload`, formData, {
-        headers: { 'Content-Type': 'multipart/form-data' }
-      });
-      this.showNotification('Thành công', 'Tải lên media thành công.', 'success');
-    }
-
-    // Thêm độ trễ 1 giây trước khi cập nhật danh sách và ảnh
-    setTimeout(async () => {
-      // Cập nhật trực tiếp sản phẩm trong danh sách
-      this.currentMainImage = response.data.duongDan || null;
-      this.currentMainMediaId = response.data.maMedia || null;
-      const updatedSanPhamIndex = this.sanPhamList.findIndex(sp => sp.maSanPham === this.formData.maSanPham);
-      if (updatedSanPhamIndex !== -1) {
-        this.sanPhamList[updatedSanPhamIndex].mainImage = this.currentMainImage;
-        this.sanPhamList[updatedSanPhamIndex].mainMediaId = this.currentMainMediaId;
-        this.filteredList = [...this.sanPhamList]; // Cập nhật filteredList
+    async uploadMedia() {
+      if (!this.formData.maSanPham || !this.currentMaNhomMedia) return;
+      try {
+        let response;
+        if (this.editingItem && this.currentMainMediaId) {
+          response = await api.uploadFile(`${this.mediaApiUrl}/media-san-pham/${this.currentMainMediaId}`, this.selectedFile, {
+            laChinh: true,
+            tenMedia: this.formData.tenSanPham,
+            moTa: `Ảnh chính của ${this.formData.tenSanPham}`,
+            maSanPham: this.formData.maSanPham,
+            maNhomMedia: this.currentMaNhomMedia
+          });
+          this.showNotification('Thành công', 'Cập nhật media thành công.', 'success');
+        } else {
+          response = await api.uploadFile(`${this.mediaApiUrl}/media-san-pham/upload`, this.selectedFile, {
+            laChinh: true,
+            tenMedia: this.formData.tenSanPham,
+            moTa: `Ảnh chính của ${this.formData.tenSanPham}`,
+            maSanPham: this.formData.maSanPham,
+            maNhomMedia: this.currentMaNhomMedia
+          });
+          this.showNotification('Thành công', 'Tải lên media thành công.', 'success');
+        }
+        setTimeout(async () => {
+          this.currentMainImage = response.duongDan || null;
+          this.currentMainMediaId = response.maMedia || null;
+          await this.fetchSanPhamList();
+          this.showMediaUploadModal = false;
+          this.selectedFile = null;
+          this.previewImage = null;
+          if (!this.editingItem) this.resetForm();
+        }, 1000);
+      } catch (error) {
+        this.showNotification('Lỗi', `Không thể tải lên/cập nhật media. Chi tiết: ${error.message}`, 'danger');
+        console.error('Lỗi khi upload media:', error);
       }
-      await this.fetchSanPhamList(); // Tải lại danh sách sản phẩm
-      this.showMediaUploadModal = false;
-      this.selectedFile = null;
-      this.previewImage = null;
-      if (!this.editingItem) this.resetForm();
-    }, 1000); // Độ trễ 1 giây (1000ms)
-
-  } catch (error) {
-    this.showNotification('Lỗi', `Không thể tải lên/cập nhật media. Chi tiết: ${error.response?.data?.message || error.message}`, 'danger');
-    console.error('Lỗi khi tải lên/cập nhật media:', error.response ? error.response.data : error);
-  }
-},
+    },
     onImageError(event) {
       console.error('Lỗi tải ảnh:', event.target.src);
       event.target.src = '';
-    },
-    onComboChange() {
-      console.log('Combo changed - FormData:', this.formData);
     },
     getThuongHieuName(maThuongHieu) {
       const thuongHieu = this.thuongHieuList.find(th => th.maThuongHieu === maThuongHieu);
@@ -780,10 +716,23 @@ export default {
     getDanhMucName(maDanhMuc) {
       const danhMuc = this.danhMucList.find(dm => dm.maDanhMuc === maDanhMuc);
       return danhMuc ? danhMuc.tenDanhMuc : 'N/A';
+    },
+    getImageSrc(anhChinh) {
+      if (!anhChinh) {
+        return "https://via.placeholder.com/300x200?text=No+Image";
+      }
+      const isLink = anhChinh.startsWith("http") || anhChinh.startsWith("//");
+      if (isLink) {
+        return anhChinh;
+      }
+      // Nếu ảnh nằm ở server, gắn base URL
+      return `${API_BASE}/${anhChinh}`;
     }
+
   }
 };
 </script>
+
 
 <style scoped>
 @import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css');

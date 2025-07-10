@@ -469,7 +469,7 @@
 </template>
 
 <script>
-import axios from 'axios';
+import { api } from '../../services/api';
 
 export default {
   name: 'QuanLyBanner',
@@ -508,9 +508,7 @@ export default {
         image: null,
         previewImage: ''
       },
-      imageRefreshKey: 0,
-      apiUrl: 'http://localhost:8080/api/banner-quang-cao',
-      productApiUrl: 'http://localhost:8080/api/admin/san-pham'
+      imageRefreshKey: 0
     };
   },
   computed: {
@@ -588,11 +586,8 @@ export default {
     },
     async fetchBannerList() {
       try {
-        const params = {};
-        if (this.filterStatusActive) params.laHoatDong = this.filterStatusActive;
-        if (this.filterStartDateActive) params.filterStartDate = this.filterStartDateActive;
-        const response = await axios.get(this.apiUrl, { params });
-        this.bannerList = response.data.map(banner => ({
+        const data = await api.get('banner-quang-cao');
+        this.bannerList = data.map(banner => ({
           ...banner,
           ngayBatDau: banner.ngayBatDau || '',
           ngayKetThuc: banner.ngayKetThuc || '',
@@ -607,8 +602,8 @@ export default {
     },
     async fetchProductList() {
       try {
-        const response = await axios.get(this.productApiUrl);
-        this.productList = response.data.map(product => ({
+        const data = await api.get('admin/san-pham');
+        this.productList = data.map(product => ({
           ...product,
           gia: product.gia || 0,
           giaKhuyenMai: product.giaKhuyenMai || null
@@ -634,40 +629,9 @@ export default {
       }
       this.filteredProductList = list;
     },
-    async openAddBannerModal() {
-      try {
-        this.bannerForm = {
-          maBanner: '',
-          tenBanner: '',
-          lienKet: '',
-          thuTu: 1,
-          ngayBatDau: '',
-          ngayKetThuc: '',
-          laHoatDong: true,
-          sanPhamId: '',
-          tenSanPham: '',
-          image: null,
-          previewImage: ''
-        };
-        this.editingBanner = false;
-        this.submitted = false;
-        this.showBannerModal = true; // Đảm bảo modal hiển thị
-      } catch (error) {
-        console.error('Lỗi khi mở modal thêm banner:', error);
-        this.showNotification('error', 'Lỗi', 'Không thể mở modal thêm banner. Vui lòng thử lại.');
-      }
-    },
     async openEditBannerModal(maBanner) {
-      if (!maBanner) {
-        this.showNotification('error', 'Lỗi', 'Mã banner không hợp lệ');
-        return;
-      }
       try {
-        const response = await axios.get(`${this.apiUrl}/${maBanner}`);
-        const banner = response.data;
-        if (!banner) {
-          throw new Error('Không tìm thấy banner');
-        }
+        const banner = await api.get(`banner-quang-cao/${maBanner}`);
         this.bannerForm = {
           maBanner: banner.maBanner || '',
           tenBanner: banner.tenBanner || '',
@@ -692,12 +656,6 @@ export default {
     getProductName(sanPhamId) {
       const product = this.productList.find(p => p.maSanPham === sanPhamId);
       return product ? product.tenSanPham : '';
-    },
-    closeBannerModal() {
-      this.showBannerModal = false;
-      this.submitted = false;
-      this.bannerForm.image = null;
-      this.bannerForm.previewImage = '';
     },
     openProductSelectionModal() {
       this.showProductModal = true;
@@ -736,9 +694,7 @@ export default {
       this.bannerForm.previewImage = null;
       this.bannerForm.image = null;
       const fileInput = document.querySelector('input[type="file"]');
-      if (fileInput) {
-        fileInput.value = '';
-      }
+      if (fileInput) fileInput.value = '';
     },
     async saveBanner() {
       this.submitted = true;
@@ -760,15 +716,10 @@ export default {
         if (this.bannerForm.image) {
           formData.append('image', this.bannerForm.image);
         }
-        let response;
         if (this.editingBanner && this.bannerForm.maBanner) {
-          response = await axios.put(`${this.apiUrl}/${this.bannerForm.maBanner}`, formData, {
-            headers: { 'Content-Type': 'multipart/form-data' }
-          });
+          await api.put(`banner-quang-cao/${this.bannerForm.maBanner}`, formData, { headers: { 'Content-Type': 'multipart/form-data' } });
         } else {
-          response = await axios.post(this.apiUrl, formData, {
-            headers: { 'Content-Type': 'multipart/form-data' }
-          });
+          await api.post('banner-quang-cao', formData, { headers: { 'Content-Type': 'multipart/form-data' } });
         }
         this.closeBannerModal();
         setTimeout(async () => {
@@ -782,26 +733,11 @@ export default {
         this.isProcessing = false;
       }
     },
-    async confirmDeleteBanner(maBanner) {
-      if (!maBanner) {
-        this.showNotification('error', 'Lỗi', 'Mã banner không hợp lệ');
-        return;
-      }
-      this.bannerForm.maBanner = maBanner;
-      this.showDeleteModal = true;
-    },
-    closeDeleteModal() {
-      this.showDeleteModal = false;
-      this.bannerForm.maBanner = '';
-    },
     async deleteBannerConfirmed() {
-      if (!this.bannerForm.maBanner) {
-        this.showNotification('error', 'Lỗi', 'Mã banner không hợp lệ');
-        return;
-      }
+      if (!this.bannerForm.maBanner) return;
       this.isProcessing = true;
       try {
-        await axios.delete(`${this.apiUrl}/${this.bannerForm.maBanner}`);
+        await api.delete(`banner-quang-cao/${this.bannerForm.maBanner}`);
         this.closeDeleteModal();
         await this.fetchBannerList();
         this.showNotification('success', 'Thành công', 'Xóa banner thành công');
@@ -813,18 +749,28 @@ export default {
       }
     },
     async activateBanner(maBanner) {
-      if (!maBanner) {
-        this.showNotification('error', 'Lỗi', 'Mã banner không hợp lệ');
-        return;
-      }
       try {
-        await axios.put(`${this.apiUrl}/${maBanner}/activate`);
+        await api.put(`banner-quang-cao/${maBanner}/activate`);
         await this.fetchBannerList();
         this.showNotification('success', 'Thành công', 'Kích hoạt lại banner thành công');
       } catch (error) {
         console.error('Lỗi khi kích hoạt lại banner:', error);
         this.showNotification('error', 'Lỗi', 'Không thể kích hoạt lại banner');
       }
+    },
+    closeBannerModal() {
+      this.showBannerModal = false;
+      this.submitted = false;
+      this.bannerForm.image = null;
+      this.bannerForm.previewImage = '';
+    },
+    confirmDeleteBanner(maBanner) {
+      this.bannerForm.maBanner = maBanner;
+      this.showDeleteModal = true;
+    },
+    closeDeleteModal() {
+      this.showDeleteModal = false;
+      this.bannerForm.maBanner = '';
     },
     refreshImages() {
       this.imageRefreshKey = Date.now();
@@ -844,6 +790,7 @@ export default {
   }
 };
 </script>
+
 
 <style scoped>
 @import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css');

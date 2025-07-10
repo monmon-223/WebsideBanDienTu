@@ -350,7 +350,7 @@
 </template>
 
 <script>
-import axios from 'axios';
+import { api } from '../../services/api'; // Import api đã config sẵn instance
 
 export default {
   data() {
@@ -376,10 +376,7 @@ export default {
       selectedMaThongSo: '',
       showToast: false,
       toastType: 'success',
-      toastMessage: '',
-      apiUrlSanPham: 'http://localhost:8080/api/admin/san-pham',
-      apiUrlThongSo: 'http://localhost:8080/api/admin/thong-so-san-pham',
-      apiUrlDanhMucThongSo: 'http://localhost:8080/api/admin/danh-muc-thong-so'
+      toastMessage: ''
     };
   },
   computed: {
@@ -400,12 +397,11 @@ export default {
   methods: {
     async fetchSanPhamList() {
       try {
-        const response = await axios.get(this.apiUrlSanPham);
-        this.sanPhamList = response.data.filter(item => !item.daXoa);
+        const res = await api.get('admin/san-pham');
+        this.sanPhamList = res.filter(item => !item.daXoa);
         this.filteredList = [...this.sanPhamList];
       } catch (error) {
-        this.showNotification('Lỗi', 'Đã xảy ra lỗi khi tải danh sách sản phẩm', 'danger');
-        console.error('Lỗi khi tải danh sách sản phẩm:', error);
+        this.showNotification('Lỗi', 'Không thể tải danh sách sản phẩm', 'danger');
       }
     },
     filterSanPham() {
@@ -415,18 +411,17 @@ export default {
     },
     async fetchDanhMucThongSoList() {
       try {
-        const response = await axios.get(this.apiUrlDanhMucThongSo);
-        this.danhMucList = response.data.filter(item => !item.daXoa);
+        const res = await api.get('admin/danh-muc-thong-so');
+        this.danhMucList = res.filter(item => !item.daXoa);
         if (this.danhMucList.length === 0) {
-          this.showNotification('Cảnh báo', 'Không có danh mục thông số nào để chọn. Vui lòng thêm danh mục trước!', 'danger');
+          this.showNotification('Cảnh báo', 'Không có danh mục thông số nào, vui lòng thêm trước!', 'danger');
         }
         this.danhMucMap = this.danhMucList.reduce((map, item) => {
           map[item.maDanhMucThongSo] = item.tenDanhMuc || 'Chưa có tên';
           return map;
         }, {});
       } catch (error) {
-        this.showNotification('Lỗi', 'Đã xảy ra lỗi khi tải danh mục thông số', 'danger');
-        console.error('Lỗi khi tải danh mục thông số:', error);
+        this.showNotification('Lỗi', 'Không thể tải danh mục thông số', 'danger');
       }
     },
     goToThongSo(maSanPham) {
@@ -436,19 +431,16 @@ export default {
       tab.show();
     },
     async fetchThongSoList() {
-      if (this.selectedMaSanPham) {
-        try {
-          const response = await axios.get(`${this.apiUrlThongSo}/by-san-pham/${this.selectedMaSanPham}`);
-          this.thongSoList = response.data;
-        } catch (error) {
-          this.showNotification('Lỗi', 'Đã xảy ra lỗi khi tải thông số sản phẩm', 'danger');
-          console.error('Lỗi khi tải thông số:', error);
-        }
+      if (!this.selectedMaSanPham) return;
+      try {
+        this.thongSoList = await api.get(`admin/thong-so-san-pham/by-san-pham/${this.selectedMaSanPham}`);
+      } catch (error) {
+        this.showNotification('Lỗi', 'Không thể tải thông số sản phẩm', 'danger');
       }
     },
     openCreateModal() {
       if (this.danhMucList.length === 0) {
-        this.showNotification('Cảnh báo', 'Vui lòng thêm ít nhất một danh mục thông số trước khi tạo thông số!', 'danger');
+        this.showNotification('Cảnh báo', 'Vui lòng thêm ít nhất một danh mục thông số!', 'danger');
         return;
       }
       this.thongSoForm = {
@@ -467,35 +459,33 @@ export default {
     },
     async saveThongSo() {
       if (!this.thongSoForm.maDanhMucThongSo) {
-        this.showNotification('Cảnh báo', 'Vui lòng chọn mã danh mục thông số!', 'danger');
+        this.showNotification('Cảnh báo', 'Vui lòng chọn danh mục thông số!', 'danger');
         return;
       }
+      const dataToSend = {
+        maSanPham: this.thongSoForm.maSanPham,
+        maDanhMucThongSo: this.thongSoForm.maDanhMucThongSo,
+        tenThongSo: this.thongSoForm.tenThongSo,
+        giaTri: this.thongSoForm.giaTri,
+        thuTu: this.thongSoForm.thuTu
+      };
       try {
-        const dataToSend = {
-          maSanPham: this.thongSoForm.maSanPham,
-          maDanhMucThongSo: this.thongSoForm.maDanhMucThongSo,
-          tenThongSo: this.thongSoForm.tenThongSo,
-          giaTri: this.thongSoForm.giaTri,
-          thuTu: this.thongSoForm.thuTu
-        };
         if (this.mode === 'create') {
-          await axios.post(this.apiUrlThongSo, dataToSend);
+          await api.post('admin/thong-so-san-pham', dataToSend);
           this.showNotification('Thành công', 'Thêm thông số thành công!', 'success');
         } else {
-          await axios.put(`${this.apiUrlThongSo}/${this.thongSoForm.maThongSo}`, dataToSend);
+          await api.put(`admin/thong-so-san-pham/${this.thongSoForm.maThongSo}`, dataToSend);
           this.showNotification('Thành công', 'Cập nhật thông số thành công!', 'success');
         }
         this.closeModal();
         this.fetchThongSoList();
       } catch (error) {
-        this.showNotification('Lỗi', 'Đã xảy ra lỗi khi lưu thông số', 'danger');
-        console.error('Lỗi khi lưu thông số:', error);
+        this.showNotification('Lỗi', 'Không thể lưu thông số', 'danger');
       }
     },
     async editThongSo(maThongSo) {
       try {
-        const response = await axios.get(`${this.apiUrlThongSo}/${maThongSo}`);
-        const thongSo = response.data;
+        const thongSo = await api.get(`admin/thong-so-san-pham/${maThongSo}`);
         this.thongSoForm = {
           maThongSo: thongSo.maThongSo,
           maSanPham: thongSo.maSanPham,
@@ -507,8 +497,7 @@ export default {
         this.mode = 'edit';
         this.showModal = true;
       } catch (error) {
-        this.showNotification('Lỗi', 'Đã xảy ra lỗi khi tải thông số', 'danger');
-        console.error('Lỗi khi tải thông số để sửa:', error);
+        this.showNotification('Lỗi', 'Không thể tải thông số để sửa', 'danger');
       }
     },
     confirmDeleteThongSo(maThongSo) {
@@ -521,23 +510,21 @@ export default {
     },
     async deleteThongSoConfirmed() {
       try {
-        await axios.delete(`${this.apiUrlThongSo}/${this.selectedMaThongSo}`);
+        await api.delete(`admin/thong-so-san-pham/${this.selectedMaThongSo}`);
         this.showNotification('Thành công', 'Xóa thông số thành công!', 'success');
         this.fetchThongSoList();
         this.closeDeleteModal();
       } catch (error) {
-        this.showNotification('Lỗi', 'Đã xảy ra lỗi khi xóa thông số', 'danger');
-        console.error('Lỗi khi xóa thông số:', error);
+        this.showNotification('Lỗi', 'Không thể xóa thông số', 'danger');
       }
     },
     async activateThongSo(maThongSo) {
       try {
-        await axios.put(`${this.apiUrlThongSo}/activate/${maThongSo}`);
+        await api.put(`admin/thong-so-san-pham/activate/${maThongSo}`);
         this.showNotification('Thành công', 'Khôi phục thông số thành công!', 'success');
         this.fetchThongSoList();
       } catch (error) {
-        this.showNotification('Lỗi', 'Đã xảy ra lỗi khi kích hoạt thông số', 'danger');
-        console.error('Lỗi khi kích hoạt thông số:', error);
+        this.showNotification('Lỗi', 'Không thể kích hoạt thông số', 'danger');
       }
     },
     showNotification(title, message, type) {
@@ -554,6 +541,7 @@ export default {
   }
 };
 </script>
+
 
 <style scoped>
 @import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css');

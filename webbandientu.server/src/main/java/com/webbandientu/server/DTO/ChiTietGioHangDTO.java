@@ -14,4 +14,7 @@ public class ChiTietGioHangDTO {
     private BigDecimal giaKhuyenMai; 
     private String tenDanhMuc; 
     private String anhChinh;
+    private Integer soLuongConLai;
+    private Boolean SpDaXoa;
+    
 }

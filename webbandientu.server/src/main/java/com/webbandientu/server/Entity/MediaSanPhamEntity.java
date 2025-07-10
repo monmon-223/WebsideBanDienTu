@@ -43,8 +43,9 @@ public class MediaSanPhamEntity {
     @Column(name = "duongDan", length = 255, nullable = false)
     private String duongDan;
 
-    @Column(name = "laChinh", nullable = false)
-    private boolean laChinh;
+    @Builder.Default
+    @Column(name = "laChinh", nullable = false, columnDefinition = "bit default 0")
+    private boolean laChinh = false;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "maNhomMedia")

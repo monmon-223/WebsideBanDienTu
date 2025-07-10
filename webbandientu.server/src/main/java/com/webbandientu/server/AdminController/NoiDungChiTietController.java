@@ -1,9 +1,12 @@
 package com.webbandientu.server.AdminController;
 
+import com.webbandientu.server.DTO.NoiDungChiTietRequestDTO;
 import com.webbandientu.server.DTO.NoiDungChiTietResponseDTO;
 import com.webbandientu.server.Entity.MediaSanPhamEntity;
 import com.webbandientu.server.Entity.NoiDungChiTietEntity;
 import com.webbandientu.server.Entity.ThongTinSanPhamEntity;
+import com.webbandientu.server.Repository.MediaSanPhamRepository;
+import com.webbandientu.server.Repository.ThongTinSanPhamRepository;
 import com.webbandientu.server.Service.MediaSanPhamService;
 import com.webbandientu.server.Service.NoiDungChiTietService;
 import org.hibernate.Hibernate;
@@ -28,17 +31,46 @@ public class NoiDungChiTietController {
     @Autowired
     private MediaSanPhamService mediaSanPhamService;
 
+    
     @PostMapping
-    public ResponseEntity<NoiDungChiTietResponseDTO> createNoiDungChiTiet(@RequestBody NoiDungChiTietEntity noiDungChiTiet) {
-        NoiDungChiTietEntity savedEntity = noiDungChiTietService.createNoiDungChiTiet(noiDungChiTiet);
+    public ResponseEntity<NoiDungChiTietResponseDTO> createNoiDungChiTiet(@RequestBody NoiDungChiTietRequestDTO dto) {
+        NoiDungChiTietEntity entity = convertToEntity(dto);
+        NoiDungChiTietEntity savedEntity = noiDungChiTietService.createNoiDungChiTiet(entity);
         return ResponseEntity.ok(convertToDTO(savedEntity));
     }
 
     @PutMapping("/{maNoiDung}")
-    public ResponseEntity<NoiDungChiTietResponseDTO> updateNoiDungChiTiet(@PathVariable String maNoiDung, @RequestBody NoiDungChiTietEntity noiDungChiTiet) {
-        NoiDungChiTietEntity updatedEntity = noiDungChiTietService.updateNoiDungChiTiet(maNoiDung, noiDungChiTiet);
+    public ResponseEntity<NoiDungChiTietResponseDTO> updateNoiDungChiTiet(@PathVariable String maNoiDung, @RequestBody NoiDungChiTietRequestDTO dto) {
+        NoiDungChiTietEntity entity = convertToEntity(dto);
+        NoiDungChiTietEntity updatedEntity = noiDungChiTietService.updateNoiDungChiTiet(maNoiDung, entity);
         return ResponseEntity.ok(convertToDTO(updatedEntity));
     }
+
+    @Autowired
+    private ThongTinSanPhamRepository thongTinSanPhamRepository;
+
+    @Autowired
+    private MediaSanPhamRepository mediaSanPhamRepository;
+
+    public NoiDungChiTietEntity convertToEntity(NoiDungChiTietRequestDTO dto) {
+        NoiDungChiTietEntity entity = new NoiDungChiTietEntity();
+        entity.setTenPhan(dto.getTenPhan());
+        entity.setNoiDung(dto.getNoiDung());
+        entity.setThuTu(dto.getThuTu());
+
+        ThongTinSanPhamEntity thongTin = thongTinSanPhamRepository.findById(dto.getMaThongTin())
+            .orElseThrow(() -> new RuntimeException("Không tìm thấy Thông Tin Sản Phẩm"));
+        entity.setThongTinSanPham(thongTin);
+
+        if (dto.getMaMedia() != null && !dto.getMaMedia().isEmpty()) {
+            MediaSanPhamEntity media = mediaSanPhamRepository.findById(dto.getMaMedia())
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy Media"));
+            entity.setMedia(media);
+        }
+
+        return entity;
+    }
+
 
     @PutMapping("/by-ma-thong-tin/{maThongTin}")
     public ResponseEntity<NoiDungChiTietResponseDTO> updateNoiDungByThongTin(@PathVariable String maThongTin, @RequestBody NoiDungChiTietEntity noiDungChiTiet) {

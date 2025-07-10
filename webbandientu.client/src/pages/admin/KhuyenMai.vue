@@ -145,7 +145,7 @@
 </template>
 
 <script>
-import axios from 'axios';
+import { api } from "../../services/api";
 
 export default {
   data() {
@@ -166,8 +166,7 @@ export default {
       modalTitle: '',
       modalMessage: '',
       showDeleteModal: false,
-      deleteItem: null,
-      apiUrl: 'http://localhost:8080/api/admin/khuyen-mai'
+      deleteItem: null
     };
   },
   mounted() {
@@ -176,12 +175,13 @@ export default {
   methods: {
     formatDate(date) {
       if (!date) return 'N/A';
-      return date.toISOString().split('T')[0]; // Chuyển thành định dạng YYYY-MM-DD
+      const d = new Date(date);
+      return d.toISOString().split('T')[0];
     },
     async fetchKhuyenMaiList() {
       try {
-        const response = await axios.get(this.apiUrl);
-        this.khuyenMaiList = response.data;
+        const data = await api.get("admin/khuyen-mai");
+        this.khuyenMaiList = data;
         this.filteredList = [...this.khuyenMaiList];
       } catch (error) {
         this.showNotification('Lỗi', 'Không thể tải danh sách khuyến mãi.');
@@ -205,10 +205,10 @@ export default {
 
       try {
         if (this.editingItem) {
-          await axios.put(`${this.apiUrl}/${this.editingItem.maKhuyenMai}`, dataToSend);
+          await api.put(`admin/khuyen-mai/${this.editingItem.maKhuyenMai}`, dataToSend);
           this.showNotification('Thành công', 'Cập nhật khuyến mãi thành công.');
         } else {
-          await axios.post(this.apiUrl, dataToSend);
+          await api.post("admin/khuyen-mai", dataToSend);
           this.showNotification('Thành công', 'Thêm khuyến mãi thành công.');
         }
         this.fetchKhuyenMaiList();
@@ -238,7 +238,7 @@ export default {
     },
     async confirmDelete() {
       try {
-        await axios.delete(`${this.apiUrl}/${this.deleteItem.maKhuyenMai}`);
+        await api.delete(`admin/khuyen-mai/${this.deleteItem.maKhuyenMai}`);
         this.fetchKhuyenMaiList();
         this.showNotification('Thành công', 'Xóa khuyến mãi thành công.');
       } catch (error) {
@@ -250,7 +250,7 @@ export default {
     },
     async activateKhuyenMai(maKhuyenMai) {
       try {
-        await axios.put(`${this.apiUrl}/activate/${maKhuyenMai}`);
+        await api.put(`admin/khuyen-mai/activate/${maKhuyenMai}`);
         this.fetchKhuyenMaiList();
         this.showNotification('Thành công', 'Kích hoạt lại khuyến mãi thành công.');
       } catch (error) {
@@ -277,6 +277,7 @@ export default {
   }
 };
 </script>
+
 
 <style scoped>
 .card {
