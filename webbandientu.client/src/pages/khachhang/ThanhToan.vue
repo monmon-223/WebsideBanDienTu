@@ -2,11 +2,73 @@
   <div class="container py-5">
     <h2 class="mb-4 text-center">Thanh toán đơn hàng</h2>
 
+    <!-- Chọn kiểu nhập địa chỉ -->
     <div class="mb-3">
-      <label class="form-label">Địa chỉ giao hàng</label>
-      <input v-model="diaChi" type="text" class="form-control" placeholder="Nhập địa chỉ nhận hàng" />
+      <label class="form-label">Kiểu nhập địa chỉ</label>
+      <select v-model="diaChiMode" class="form-select">
+        <option value="chon">Nhập địa chỉ</option>
+        <option value="nhap">Nhập địa chỉ theo danh sách chuẩn hóa mới VIỆT NAM</option>
+      </select>
     </div>
 
+    <!-- Link mở chuẩn hóa -->
+    <div v-if="diaChiMode === 'chon'" class="mb-3">
+      <button class="btn btn-outline-info" @click="moTrangChuanHoa">
+        Mở trang chuẩn hóa địa chỉ
+      </button>
+    </div>
+
+    <!-- Địa chỉ bằng select box -->
+    <div v-if="diaChiMode === 'chon'" class="mb-3 row">
+      <div class="col-md-4">
+        <label class="form-label">Tỉnh / Thành phố</label>
+        <select v-model="selectedTinh" @change="fetchHuyen" class="form-select">
+          <option disabled value="">-- Chọn tỉnh --</option>
+          <option v-for="t in dsTinh" :key="t.code" :value="t">{{ t.name }}</option>
+        </select>
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label">Quận / Huyện</label>
+        <select v-model="selectedHuyen" @change="fetchXa" class="form-select" :disabled="!selectedTinh">
+          <option disabled value="">-- Chọn huyện --</option>
+          <option v-for="h in dsHuyen" :key="h.code" :value="h">{{ h.name }}</option>
+        </select>
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label">Phường / Xã</label>
+        <select v-model="selectedXa" class="form-select" :disabled="!selectedHuyen">
+          <option disabled value="">-- Chọn xã --</option>
+          <option v-for="x in dsXa" :key="x.code" :value="x">{{ x.name }}</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Nhập tay địa chỉ -->
+    <div class="mb-3" v-if="diaChiMode === 'nhap'">
+      <label class="form-label">Coppy địa chỉ từ trang sau khi convert vào ô dưới đây</label>
+      <input v-model="diaChi" type="text" class="form-control" placeholder="Ví dụ: 123 Nguyễn Văn Cừ, P. Bách Khoa, Hai Bà Trưng, Hà Nội" />
+    </div>
+
+    <!-- Số nhà tên đường -->
+    <div class="mb-3" v-if="diaChiMode === 'chon'">
+      <label class="form-label">Số nhà, tên đường</label>
+      <input v-model="diaChiCuThe" type="text" class="form-control" placeholder="Ví dụ: 123 Nguyễn Văn Cừ" />
+    </div>
+
+    <!-- Địa chỉ hiển thị -->
+    <div class="mb-3" v-if="diaChiMode === 'chon'">
+      <label class="form-label">Địa chỉ giao hàng đầy đủ</label>
+      <div class="input-group">
+        <input type="text" class="form-control" :value="diaChiGop" readonly />
+        <button class="btn btn-outline-secondary" @click="copyToClipboard(diaChiGop)">
+          Sao chép
+        </button>
+      </div>
+    </div>
+
+    <!-- Phương thức thanh toán -->
     <div class="mb-3">
       <label class="form-label">Phương thức thanh toán</label>
       <select v-model="phuongThuc" class="form-select">
@@ -16,6 +78,7 @@
       </select>
     </div>
 
+    <!-- Nút tạo QR -->
     <button class="btn btn-primary" :disabled="loading || qrInfo" @click="handleHienThiQR">
       {{ loading ? 'Đang xử lý...' : 'Tạo QR thanh toán' }}
     </button>
@@ -30,15 +93,15 @@
       <p><strong>Ngân hàng:</strong> {{ qrInfo.nganHang }}</p>
       <p><strong>Số tài khoản:</strong> {{ qrInfo.soTaiKhoan }}</p>
       <p><strong>Tên người nhận:</strong> {{ qrInfo.tenNguoiNhan }}</p>
-      <p><strong>Nội dung:</strong> {{ qrInfo.noiDung }}</p>
+      <p>
+        <strong>Nội dung:</strong>
+        <span @click="copyToClipboard(qrInfo.noiDung)" style="cursor: pointer; color: #0d6efd;" title="Click để sao chép">
+          {{ qrInfo.noiDung }}
+        </span>
+      </p>
       <p><strong>Số tiền:</strong> {{ qrInfo.tongTien?.toLocaleString() }} ₫</p>
 
-      <img
-        :src="qrInfo.qrImage"
-        alt="QR code"
-        class="img-thumbnail mt-3"
-        style="max-width: 300px;"
-      />
+      <img :src="qrInfo.qrImage" alt="QR code" class="img-thumbnail mt-3" style="max-width: 300px;" />
 
       <button class="btn btn-success mt-3" @click="xacNhanChuyenKhoan">
         Tôi đã chuyển khoản
@@ -48,105 +111,161 @@
 </template>
 
 <script setup>
-import { ref } from "vue";
-import { useRouter } from "vue-router";
+import { ref, computed } from "vue";
 import { api } from "@/services/api";
 import Swal from "sweetalert2";
 
-const diaChi = ref("");
+// Địa chỉ
+const dsTinh = ref([]);
+const dsHuyen = ref([]);
+const dsXa = ref([]);
+const selectedTinh = ref("");
+const selectedHuyen = ref("");
+const selectedXa = ref("");
+const diaChiCuThe = ref("");
+const diaChiMode = ref("chon");
+const diaChi = ref(""); // dùng khi chọn "nhap"
+
+const diaChiGop = computed(() => {
+  if (diaChiMode.value === "chon") {
+    if (diaChiCuThe.value && selectedXa.value && selectedHuyen.value && selectedTinh.value) {
+      return `${diaChiCuThe.value}, ${selectedXa.value.name}, ${selectedHuyen.value.name}, ${selectedTinh.value.name}`;
+    }
+    return "";
+  } else {
+    return diaChi.value;
+  }
+});
+
 const phuongThuc = ref("");
 const loading = ref(false);
 const qrInfo = ref(null);
 const maDonHang = ref("");
-const router = useRouter();
 
-// Bước 1: Hiển thị QR + thông tin thanh toán
+// API địa chỉ
+const fetchTinh = async () => {
+  const res = await fetch("https://provinces.open-api.vn/api/?depth=1");
+  dsTinh.value = await res.json();
+};
+
+const fetchHuyen = async () => {
+  selectedHuyen.value = "";
+  selectedXa.value = "";
+  dsXa.value = [];
+  const res = await fetch(`https://provinces.open-api.vn/api/p/${selectedTinh.value.code}?depth=2`);
+  dsHuyen.value = (await res.json()).districts || [];
+};
+
+const fetchXa = async () => {
+  selectedXa.value = "";
+  const res = await fetch(`https://provinces.open-api.vn/api/d/${selectedHuyen.value.code}?depth=2`);
+  dsXa.value = (await res.json()).wards || [];
+};
+
+// Mở trang chuẩn hóa
+const moTrangChuanHoa = async () => {
+  const confirm = await Swal.fire({
+    title: "Xác nhận mở trang mới?",
+    text: "Bạn sẽ được chuyển đến trang chuẩn hóa địa chỉ https://address-converter.io.vn",
+    icon: "info",
+    showCancelButton: true,
+    confirmButtonText: "Mở trang",
+    cancelButtonText: "Huỷ",
+  });
+  if (confirm.isConfirmed) {
+    window.open("https://address-converter.io.vn", "_blank");
+  }
+};
+
+// Sao chép
+const copyToClipboard = (text) => {
+  navigator.clipboard.writeText(text);
+  Swal.fire({
+    toast: true,
+    position: "top-end",
+    icon: "success",
+    title: "Đã sao chép",
+    showConfirmButton: false,
+    timer: 1500,
+  });
+};
+
+// QR
 const handleHienThiQR = async () => {
-  if (!diaChi.value || !phuongThuc.value) {
-    return Swal.fire("Vui lòng nhập đầy đủ địa chỉ và chọn phương thức", "", "warning");
+  if (!diaChiGop.value || !phuongThuc.value) {
+    return Swal.fire("Vui lòng nhập địa chỉ và chọn phương thức", "", "warning");
   }
 
   try {
     loading.value = true;
-
-    // Gọi BE để lấy tổng tiền + nội dung tạm thời
     const res = await api.get("/don-hang/tong-tien");
     const { tongTien, noiDungChuyenKhoan } = res;
 
-    let soTaiKhoan = "";
-    let nganHang = "";
-    let tenNguoiNhan = "";
-    let bankCode = "";
+    const noiDung = noiDungChuyenKhoan.replace("_tamthoi", "");
 
-    if (phuongThuc.value === "Vietcombank") {
-      soTaiKhoan = "1039396069";
-      nganHang = "VCB - VIETCOMBANK";
-      tenNguoiNhan = "NGUYEN QUANG HAU";
-      bankCode = "VCB";
-    } else if (phuongThuc.value === "Momo") {
-      soTaiKhoan = "99MM24165M55157419";
-      nganHang = "BV Bank (MOMO)";
-      tenNguoiNhan = "MOMO_NGUYEN QUANG HAU";
-      bankCode = "VCCB";
-    }
+    const bank = {
+      Vietcombank: {
+        soTaiKhoan: "1039396069",
+        nganHang: "VCB - VIETCOMBANK",
+        tenNguoiNhan: "NGUYEN QUANG HAU",
+        bankCode: "VCB",
+      },
+      Momo: {
+        soTaiKhoan: "99MM24165M55157419",
+        nganHang: "BV Bank (MOMO)",
+        tenNguoiNhan: "MOMO_NGUYEN QUANG HAU",
+        bankCode: "VCCB",
+      },
+    };
+
+    const info = bank[phuongThuc.value];
 
     qrInfo.value = {
-      soTaiKhoan,
-      nganHang,
-      tenNguoiNhan,
-      noiDung: noiDungChuyenKhoan,
+      ...info,
+      noiDung,
       tongTien,
-      qrImage: `https://img.vietqr.io/image/${bankCode}-${soTaiKhoan}-compact.png?amount=${tongTien}&addInfo=${encodeURIComponent(
-        noiDungChuyenKhoan
+      qrImage: `https://img.vietqr.io/image/${info.bankCode}-${info.soTaiKhoan}-compact.png?amount=${tongTien}&addInfo=${encodeURIComponent(
+        noiDung
       )}`,
     };
-  } catch (error) {
-    Swal.fire("Lỗi", error?.response?.data?.message || "Không thể lấy thông tin thanh toán", "error");
+  } catch (e) {
+    Swal.fire("Lỗi", "Không thể tạo QR", "error");
   } finally {
     loading.value = false;
   }
 };
 
-// Bước 2: Khi xác nhận chuyển khoản, lưu đơn hàng vào DB
+// Xác nhận
 const xacNhanChuyenKhoan = async () => {
+  const confirm = await Swal.fire({
+    icon: "question",
+    title: "Xác nhận đã chuyển khoản?",
+    text: "Bạn chắc chắn đã thực hiện thanh toán đúng thông tin?",
+    showCancelButton: true,
+    confirmButtonText: "Đã chuyển",
+    cancelButtonText: "Chưa",
+  });
+
+  if (!confirm.isConfirmed) return;
+
   try {
     loading.value = true;
-
-    // 1. Gọi API tạo đơn hàng (lưu DB)
     const res = await api.post("/don-hang/thanh-toan", {
-      diaChiGiaoHang: diaChi.value,
+      diaChiGiaoHang: diaChiGop.value,
       phuongThucThanhToan: phuongThuc.value,
     });
+    maDonHang.value = res.maDonHang;
 
-    const data = res;
-    maDonHang.value = data.maDonHang;
-
-    // 2. Gọi API xóa giỏ hàng
     await api.post(`/don-hang/xac-nhan-da-chuyen-khoan?maDonHang=${maDonHang.value}`);
 
-    // 3. Cập nhật QR chính xác sau khi đơn được tạo
-    qrInfo.value.noiDung = data.noiDungChuyenKhoan;
-    qrInfo.value.tongTien = data.tongTien;
-    qrInfo.value.qrImage = `https://img.vietqr.io/image/${
-      phuongThuc.value === "Vietcombank" ? "VCB" : "VCCB"
-    }-${qrInfo.value.soTaiKhoan}-compact.png?amount=${data.tongTien}&addInfo=${encodeURIComponent(
-      data.noiDungChuyenKhoan
-    )}`;
-
-    // 4. Hiện thông báo và reload
-    await Swal.fire({
-      icon: "success",
-      title: "Xác nhận thành công!",
-      text: "Sau khi chuyển khoản theo thông tin bên dưới, đơn hàng sẽ được admin xác nhận. Nếu muốn giao hàng nhanh vui lòng liên hệ admin để xử lý trong thời gian sớm nhất.",
-      confirmButtonText: "Đóng",
-    });
-
+    await Swal.fire("Thành công", "Đơn hàng đã được ghi nhận", "success");
     window.location.href = "/";
-  } catch (error) {
-    Swal.fire("Lỗi", error?.response?.data?.message || "Không thể xác nhận chuyển khoản", "error");
+  } catch (e) {
+    Swal.fire("Lỗi", e?.response?.data?.message || "Không thể xác nhận", "error");
   } finally {
     loading.value = false;
   }
 };
 
+fetchTinh();
 </script>
