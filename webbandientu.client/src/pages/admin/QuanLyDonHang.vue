@@ -666,7 +666,7 @@ export default {
     async fetchMediaChinhUrl(maSanPham) {
       try {
         const response = await api.get(`/admin/media-san-pham/chinh/${maSanPham}`);
-        return response.duongDan ? response.duongDan : '';
+        return response.duongDan ? `http://localhost:8080/${response.duongDan}` : '';
       } catch (error) {
         console.error('Lỗi media:', error);
         return '';
