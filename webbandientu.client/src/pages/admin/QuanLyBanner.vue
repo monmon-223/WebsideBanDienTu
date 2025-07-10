@@ -774,7 +774,7 @@ export default {
         setTimeout(async () => {
           await this.fetchBannerList();
           this.showNotification('success', 'Thành công', this.editingBanner ? 'Cập nhật banner thành công' : 'Thêm banner thành công');
-        }, 500);
+        }, 1500);
       } catch (error) {
         console.error('Lỗi khi lưu banner:', error);
         this.showNotification('error', 'Lỗi', 'Không thể lưu banner');
