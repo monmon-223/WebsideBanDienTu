@@ -77,7 +77,7 @@
             </button>
             <ul class="dropdown-menu dropdown-menu-end">
               <li><RouterLink class="dropdown-item" to="/tai-khoan"><i class="fas fa-user-cog me-2"></i>Quản lý tài khoản</RouterLink></li>
-              <li><RouterLink class="dropdown-item" to="/don-hang/my-orders"><i class="fas fa-history me-2"></i>Lịch sử đơn hàng</RouterLink></li>
+              <li><RouterLink class="dropdown-item" to="/khach-hang/don-hang"><i class="fas fa-history me-2"></i>Lịch sử đơn hàng</RouterLink></li>
               <li v-if="user.role === 'QuanTri' || user.role === 'NhanVien'"><RouterLink class="dropdown-item" to="/admin"><i class="fas fa-user-shield me-2"></i>Trang quản trị</RouterLink></li>
               <li><hr class="dropdown-divider" /></li>
               <li><a @click="logout" class="dropdown-item text-danger" style="cursor: pointer;"><i class="fas fa-sign-out-alt me-2"></i>Đăng xuất</a></li>

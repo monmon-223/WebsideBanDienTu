@@ -67,7 +67,9 @@ public class AuthController {
             "maTaiKhoan", tk.getMaTaiKhoan(),
             "hoTen", thongTin != null ? thongTin.getHoTen() : "",
             "gioiTinh", thongTin != null ? thongTin.getGioiTinh() : "",
-            "anhDaiDien", thongTin != null ? thongTin.getAnhDaiDien() : ""
+            "anhDaiDien", thongTin != null ? thongTin.getAnhDaiDien() : "",
+            "email" ,  tk.getEmail(),
+            "soDienThoai", thongTin != null ? thongTin.getDienThoai() : ""
         ));
     }
 

@@ -24,7 +24,7 @@ public class JwtTokenUtil {
                 .setSubject(maTaiKhoan) // thông tin chính trong token
                 .setIssuedAt(new Date()) // ngày phát hành
                 .setExpiration(new Date(System.currentTimeMillis() + EXPIRATION_TIME)) // hết hạn sau 24h
-                .signWith(SignatureAlgorithm.HS256, getSigningKey().getEncoded()) // ✅ đúng cho JJWT < 0.10// ký token
+                .signWith(getSigningKey(), SignatureAlgorithm.HS256) // ✅ đúng cho JJWT < 0.10// ký token
                 .compact();
     }
 

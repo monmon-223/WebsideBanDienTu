@@ -40,6 +40,7 @@ public class SecurityConfig {
             .requestMatchers("/api/auth/**").permitAll()
             .requestMatchers("/api/public/**").permitAll()
             .requestMatchers("/uploads/**").permitAll()
+            .requestMatchers("/api/don-hang/callback-thanh-toan").permitAll()
             .requestMatchers("/api/admin/**").hasRole("QuanTri")
             .anyRequest().authenticated()
         )
