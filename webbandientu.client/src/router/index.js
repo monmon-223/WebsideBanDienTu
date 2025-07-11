@@ -24,6 +24,12 @@ import DonHangCuaToi from '../pages/khachhang/DonHangCuaToi.vue';
 import ThongTinCaNhan from '../pages/khachhang/ThongTinCaNhan.vue';
 import GioHang from '../pages/khachhang/GioHang.vue';
 import ThanhToan from '../pages/khachhang/ThanhToan.vue';
+import ChinhSachBaoHanh from '../pages/public/ChinhSachBaoHanh.vue';
+import ChinhSachVanChuyen from '../pages/public/ChinhSachVanChuyen.vue';
+import ChinhSachDoiTra from '../pages/public/ChinhSachDoiTra.vue';
+import ChinhSachThanhToan from '../pages/public/ChinhSachThanhToan.vue';
+import LienHeTrang from '../pages/public/LienHeTrang.vue';
+import GopY from '../pages/public/GopY.vue';
 
 const routes = [
   { path: '/', component: TrangChu },
@@ -35,6 +41,15 @@ const routes = [
   { path: '/dang-nhap', component: DangNhap },
   { path: '/dang-ky', component: DangKy },
   { path: '/danh-muc', component: DanhMuc },
+
+  // hô trợ khách hàng
+  { path: '/chinh-sach-bao-hanh', component: ChinhSachBaoHanh },
+  { path: '/chinh-sach-van-chuyen', component: ChinhSachVanChuyen },
+  { path: '/chinh-sach-doi-tra', component: ChinhSachDoiTra },
+  { path: '/chinh-sach-thanh-toan', component: ChinhSachThanhToan },
+  { path: '/lien-he-trang', component: LienHeTrang },
+  { path: '/gop-y', component: GopY },
+  
 
   // 👤 Tài khoản khách hàng
   { path: '/tai-khoan', component: ThongTinCaNhan, meta: { layout: 'public' } },

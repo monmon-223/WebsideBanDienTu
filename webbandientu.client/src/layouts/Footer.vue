@@ -31,11 +31,12 @@
         <div class="col-md-3 mb-4">
           <h5 class="text-dark">Hỗ trợ khách hàng</h5>
           <ul class="list-unstyled">
-            <li><a href="#" class="footer-link">Liên hệ</a></li>
-            <li><a href="#" class="footer-link">Câu hỏi thường gặp</a></li>
-            <li><a href="#" class="footer-link">Chính sách giao hàng</a></li>
-            <li><a href="#" class="footer-link">Đổi & trả hàng</a></li>
-            <li><a href="#" class="footer-link">Theo dõi đơn hàng</a></li>
+            <li><router-link to="/chinh-sach-bao-hanh" class="footer-link">Chính sách bảo hành</router-link></li>
+            <li><router-link to="/chinh-sach-van-chuyen" class="footer-link">Chính sách vận chuyển</router-link></li>
+            <li><router-link to="/chinh-sach-doi-tra" class="footer-link">Chính sách đổi trả</router-link></li>
+            <li><router-link to="/chinh-sach-thanh-toan" class="footer-link">Chính sách thanh toán</router-link></li>
+            <li><router-link to="/lien-he-trang" class="footer-link">Liên hệ</router-link></li>
+            <li><router-link to="/gop-y" class="footer-link">Góp ý</router-link></li>
           </ul>
         </div>
 
