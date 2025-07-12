@@ -24,7 +24,7 @@ public class DonHangEntity {
     @JoinColumn(name = "nguoiTao")
     private TaiKhoanEntity nguoiTao;
 
-    @Column(name = "trangThai", length = 20, nullable = false)
+    @Column(name = "trangThai", length = 50, nullable = false)
     private String trangThai;
 
     @Column(name = "diaChiGiaoHang", length = 255, nullable = false)
@@ -85,4 +85,8 @@ public class DonHangEntity {
     public void preUpdate() {
         ngayCapNhat = LocalDateTime.now();
     }
+    
+    @Column(name = "orderCode", unique = true)
+    private Long orderCode;
+
 }

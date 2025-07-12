@@ -1,5 +1,21 @@
 package com.webbandientu.server.Service.Impl;
 
+import java.io.File;
+import java.io.IOException;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+
 import com.webbandientu.server.Entity.MediaSanPhamEntity;
 import com.webbandientu.server.Entity.NhomMediaSanPhamEntity;
 import com.webbandientu.server.Entity.NoiDungChiTietEntity;
@@ -11,26 +27,6 @@ import com.webbandientu.server.Repository.NoiDungChiTietRepository;
 import com.webbandientu.server.Repository.SanPhamRepository;
 import com.webbandientu.server.Service.MediaSanPhamService;
 import com.webbandientu.server.Service.NhomMediaSanPhamService;
-import org.hibernate.Hibernate;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
-
-import java.io.File;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Service
 public class MediaSanPhamServiceImpl implements MediaSanPhamService {
@@ -143,8 +139,7 @@ public class MediaSanPhamServiceImpl implements MediaSanPhamService {
                 MediaSanPhamEntity media = new MediaSanPhamEntity();
                 media.setSanPham(sanPham);
                 media.setTenMedia(file.getOriginalFilename());
-                media.setDuongDan(publicPath);
-                media.setLaChinh(true);
+                media.setDuongDan(publicPath);  
                 media.setNhomMedia(nhomMedia);
 
                 TaiKhoanEntity currentUser = getCurrentUser();
@@ -294,4 +289,35 @@ public class MediaSanPhamServiceImpl implements MediaSanPhamService {
         }
         return null;
     }
+    
+    
+    @Override
+    @Transactional
+    public void setLaChinh(String maMedia, boolean laChinh) {
+        MediaSanPhamEntity targetMedia = mediaSanPhamRepository.findById(maMedia)
+                .orElseThrow(() -> new RuntimeException("Media không tồn tại"));
+
+        // Tìm tất cả media cùng sản phẩm và tắt laChinh
+        List<MediaSanPhamEntity> mediaList = mediaSanPhamRepository.findAll()
+                .stream()
+                .filter(m -> !m.isDaXoa() 
+                        && m.getSanPham() != null 
+                        && m.getSanPham().getMaSanPham().equals(targetMedia.getSanPham().getMaSanPham()))
+                .collect(Collectors.toList());
+
+        for (MediaSanPhamEntity m : mediaList) {
+            m.setLaChinh(false);
+            mediaSanPhamRepository.save(m);
+        }
+
+        // Bật laChinh cho media được chọn
+        targetMedia.setLaChinh(laChinh);
+        TaiKhoanEntity currentUser = getCurrentUser();
+        if (currentUser != null) {
+            targetMedia.setNguoiCapNhat(currentUser);
+        }
+        targetMedia.setNgayCapNhat(LocalDateTime.now());
+        mediaSanPhamRepository.save(targetMedia);
+    }
+
 }

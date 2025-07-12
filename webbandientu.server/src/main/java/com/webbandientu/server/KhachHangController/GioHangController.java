@@ -35,6 +35,11 @@ public class GioHangController {
                 dto.setGia(item.getSanPham().getGia());
                 dto.setGiaKhuyenMai(item.getSanPham().getGiaKhuyenMai());
                 dto.setAnhChinh(item.getSanPham().getAnhChinh());
+                dto.setSoLuongConLai(item.getSanPham().getSoLuong());
+                dto.setSpDaXoa(item.getSanPham().isDaXoa());
+
+
+                
                 return dto;
             }).collect(Collectors.toList());
 

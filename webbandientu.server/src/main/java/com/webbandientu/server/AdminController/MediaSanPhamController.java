@@ -15,6 +15,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -111,6 +112,14 @@ public class MediaSanPhamController {
         }
         return ResponseEntity.ok().body(null); // Trả về null trong body
     }
+    
+    @PutMapping("/set-la-chinh/{maMedia}")
+    public ResponseEntity<?> setLaChinh(@PathVariable String maMedia, @RequestBody Map<String, Boolean> request) {
+        boolean laChinh = request.get("laChinh");
+        mediaSanPhamService.setLaChinh(maMedia, laChinh);
+        return ResponseEntity.ok().build();
+    }
+
 
     private NhomMediaSanPhamResponseDTO convertToNhomMediaResponseDTO(NhomMediaSanPhamEntity entity) {
         NhomMediaSanPhamResponseDTO dto = new NhomMediaSanPhamResponseDTO();

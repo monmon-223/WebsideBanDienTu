@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import com.webbandientu.server.DTO.DanhMucSanPhamDTO;
+import com.webbandientu.server.DTO.SanPhamChiTietDTO;
 import com.webbandientu.server.DTO.SanPhamResponseDTO;
 import com.webbandientu.server.Entity.DanhMucSanPhamEntity;
 import com.webbandientu.server.Entity.SanPhamEntity;
@@ -37,7 +38,7 @@ public class PublicController {
         try {
             List<DanhMucSanPhamEntity> list = danhMucSanPhamService.getAll();
             List<DanhMucSanPhamDTO> dtoList = list.stream()
-                    .map(this::convertToDTO)
+                    .map(this::convertToDanhMucDTO)
                     .collect(Collectors.toList());
             if (dtoList.isEmpty()) {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND)
@@ -57,8 +58,8 @@ public class PublicController {
     public ResponseEntity<ApiResponse<List<SanPhamResponseDTO>>> layTatCaSanPham() {
         List<SanPhamEntity> list = sanPhamService.getAll();
         List<SanPhamResponseDTO> dtoList = list.stream()
-            .map(this::convertToSanPhamDTO)
-            .collect(Collectors.toList());
+                .map(this::convertToSanPhamDTO)
+                .collect(Collectors.toList());
         return ResponseEntity.ok(new ApiResponse<>(200, "Lấy danh sách sản phẩm thành công.", dtoList));
     }
 
@@ -73,8 +74,8 @@ public class PublicController {
                     .body(new ApiResponse<>(404, "Không tìm thấy sản phẩm thuộc danh mục này.", null));
         }
         List<SanPhamResponseDTO> dtoList = list.stream()
-            .map(this::convertToSanPhamDTO)
-            .collect(Collectors.toList());
+                .map(this::convertToSanPhamDTO)
+                .collect(Collectors.toList());
         return ResponseEntity.ok(new ApiResponse<>(200, "Lấy sản phẩm theo danh mục thành công.", dtoList));
     }
 
@@ -85,15 +86,29 @@ public class PublicController {
     public ResponseEntity<ApiResponse<List<SanPhamResponseDTO>>> laySanPhamMoiNhat(@RequestParam(defaultValue = "10") int limit) {
         List<SanPhamEntity> list = sanPhamService.getNewest(limit);
         List<SanPhamResponseDTO> dtoList = list.stream()
-            .map(this::convertToSanPhamDTO)
-            .collect(Collectors.toList());
+                .map(this::convertToSanPhamDTO)
+                .collect(Collectors.toList());
         return ResponseEntity.ok(new ApiResponse<>(200, "Lấy danh sách sản phẩm mới nhất thành công.", dtoList));
+    }
+
+    /**
+     * API lấy chi tiết sản phẩm
+     */
+    @GetMapping("/san-pham/{maSanPham}/chi-tiet")
+    public ResponseEntity<ApiResponse<SanPhamChiTietDTO>> getChiTietSanPham(@PathVariable String maSanPham) {
+        try {
+            SanPhamChiTietDTO dto = sanPhamService.getChiTietSanPham(maSanPham);
+            return ResponseEntity.ok(new ApiResponse<>(200, "Lấy chi tiết sản phẩm thành công.", dto));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(new ApiResponse<>(404, "Không tìm thấy sản phẩm.", null));
+        }
     }
 
     /**
      * Chuyển Entity danh mục sang DTO
      */
-    private DanhMucSanPhamDTO convertToDTO(DanhMucSanPhamEntity entity) {
+    private DanhMucSanPhamDTO convertToDanhMucDTO(DanhMucSanPhamEntity entity) {
         DanhMucSanPhamDTO dto = new DanhMucSanPhamDTO();
         dto.setMaDanhMuc(entity.getMaDanhMuc());
         dto.setTenDanhMuc(entity.getTenDanhMuc());
@@ -120,7 +135,7 @@ public class PublicController {
         dto.setNgayCapNhat(entity.getNgayCapNhat());
         dto.setDaXoa(entity.isDaXoa());
         dto.setNgayXoa(entity.getNgayXoa());
-        dto.setAnhChinh(entity.getAnhChinh()); // ✅ gán ảnh chính
+        dto.setAnhChinh(entity.getAnhChinh());
 
         if (entity.getThuongHieu() != null) {
             dto.setMaThuongHieu(entity.getThuongHieu().getMaThuongHieu());

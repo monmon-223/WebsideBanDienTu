@@ -375,6 +375,7 @@
 
 <script>
 import { api } from '../../services/api';
+const API_BASE = import.meta.env.VITE_IMAGE_BASE_URL || 'http://localhost:8080';
 
 export default {
   data() {
@@ -532,7 +533,7 @@ export default {
         tenPhan: '',
         noiDung: '',
         thuTu: null,
-        maThongTin: this.selectedMaThongTin || this.thongTinForm.maThongTin,
+        maThongTin: this.thongTinForm.maThongTin,
         maMedia: null
       };
       this.detailMode = 'add';
@@ -540,6 +541,7 @@ export default {
       this.selectedMediaFile = null;
       this.selectedMediaPreview = '';
       this.showDetailModal = true;
+      
     },
     async saveDetail() {
   try {
@@ -566,9 +568,10 @@ export default {
       tenPhan: this.detailForm.tenPhan,
       noiDung: this.detailForm.noiDung,
       thuTu: this.detailForm.thuTu,
-      thongTinSanPham: { maThongTin: this.detailForm.maThongTin },
-      media: maMedia ? { maMedia } : null
+      maThongTin: this.detailForm.maThongTin,
+      maMedia: maMedia || null
     };
+
 
     console.log('🟢 Sending data to API:', data);
 
@@ -615,9 +618,20 @@ export default {
       this.selectedMediaFile = e.target.files[0];
       this.selectedMediaPreview = this.selectedMediaFile ? URL.createObjectURL(this.selectedMediaFile) : '';
     },
-    getImageUrl(path) {
-      return path ? `http://localhost:8080${path}?t=${Date.now()}` : '';
+
+
+    // Kiểm tra xem chuỗi ảnh có bắt đầu bằng "http", "https" hoặc "//" không
+    getImageUrl(anhChinh) {
+      if (!anhChinh) {
+        return "https://via.placeholder.com/300x200?text=No+Image";
+      }
+      const isLink = anhChinh.startsWith("http") || anhChinh.startsWith("//");
+      if (isLink) {
+        return anhChinh;
+      }
+      return `${API_BASE}/${anhChinh}`;
     },
+
     onImageError(e) {
       e.target.src = '';
     },

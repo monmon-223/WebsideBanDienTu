@@ -30,6 +30,13 @@ public class GioHangServiceImpl implements GioHangService {
     private final SanPhamRepository sanPhamRepository;
     private final MediaSanPhamService mediaSanPhamService;
 
+    // private String getCurrentUserId() {
+    //     String email = (String) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+    //     TaiKhoanEntity tk = taiKhoanRepository.findByEmailAndDaXoaFalse(email)
+    //             .orElseThrow(() -> new RuntimeException("Không tìm thấy tài khoản"));
+    //     return tk.getMaTaiKhoan();
+    // }
+
     private TaiKhoanEntity getCurrentUser() {
         Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
 
@@ -41,6 +48,7 @@ public class GioHangServiceImpl implements GioHangService {
         }
         throw new RuntimeException("Không xác định được tài khoản người dùng hiện tại");
     }
+
 
     @Override
     public GioHangEntity getOrCreateCart() {

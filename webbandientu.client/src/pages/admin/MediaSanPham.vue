@@ -188,11 +188,16 @@
                           </div>
                         </td>
                         <td>
-                          <span :class="media.laChinh ? 'badge bg-success' : 'badge bg-secondary'">
-                            <i :class="media.laChinh ? 'fas fa-check' : 'fas fa-times'" class="me-1"></i>
-                            {{ media.laChinh ? 'Có' : 'Không' }}
-                          </span>
+                          <div class="form-check form-switch d-flex align-items-center justify-content-center">
+                            <input 
+                              class="form-check-input" 
+                              type="checkbox" 
+                              :checked="media.laChinh"
+                              @change="toggleLaChinh(media)"
+                            >
+                          </div>
                         </td>
+
                         <td>
                           <span :class="media.daXoa ? 'badge bg-danger' : 'badge bg-success'">
                             <i :class="media.daXoa ? 'fas fa-times' : 'fas fa-check'" class="me-1"></i>
@@ -583,6 +588,22 @@ export default {
         this.showNotification('error', 'Lỗi', error.response?.data?.message || 'Không thể kích hoạt media');
       }
     },
+    async toggleLaChinh(media) {
+      try {
+        // Gửi yêu cầu API cập nhật trạng thái
+        await api.put(`admin/media-san-pham/set-la-chinh/${media.maMedia}`, {
+          laChinh: !media.laChinh
+        });
+        this.showNotification('success', 'Thành công', `Cập nhật trạng thái "Là chính" thành công`);
+
+        // Cập nhật lại danh sách (để đồng bộ)
+        await this.fetchMediaList(this.selectedNhomMa);
+      } catch (error) {
+        console.error('Lỗi khi cập nhật laChinh:', error);
+        this.showNotification('error', 'Lỗi', 'Không thể cập nhật trạng thái "Là chính"');
+      }
+    },
+
     viewMedia(maNhomMedia) {
       this.selectedNhomMa = maNhomMedia;
       this.fetchMediaList(maNhomMedia);
