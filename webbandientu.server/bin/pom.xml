@@ -37,6 +37,12 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-security</artifactId>
         </dependency>
+	
+	<dependency>
+    <groupId>org.modelmapper</groupId>
+    <artifactId>modelmapper</artifactId>
+    <version>3.2.0</version>
+</dependency>
 
         <!-- JPA + SQL Server (ORM + DB) -->
         <dependency>
@@ -60,7 +66,6 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-jdbc</artifactId>
         </dependency>
-
         <!-- Spring Cloud Config Server (cấu hình tập trung, nếu dùng) -->
         <dependency>
             <groupId>org.springframework.cloud</groupId>
@@ -179,6 +184,19 @@
             <version>6.2.2</version> <!-- tương thích Spring Boot 3.5.x -->
             <scope>test</scope>
         </dependency>
+        
+        <dependency>
+		    <groupId>org.springframework.boot</groupId>
+		    <artifactId>spring-boot-starter-web</artifactId>
+		</dependency>
+		
+		<dependency>
+      <groupId>vn.payos</groupId>
+      <artifactId>payos-java</artifactId>
+      <version>1.0.1</version>
+    </dependency>
+
+
     </dependencies>
 
     <!-- Quản lý version Spring Cloud -->
