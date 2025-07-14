@@ -75,6 +75,8 @@
 </template>
 
 <script>
+import { useAuth } from '@/context/useAuth'
+const { user, logout } = useAuth()
 export default {
   name: 'AdminSidebar',
   data() {
@@ -106,12 +108,8 @@ export default {
       this.isCollapsed = !this.isCollapsed;
       localStorage.setItem('sidebarCollapsed', this.isCollapsed); // Lưu trạng thái
       this.$emit('toggle-sidebar', this.isCollapsed); // Phát sự kiện cho parent
-    },
-    logout() {
-      localStorage.removeItem('token');
-      localStorage.removeItem('sidebarCollapsed'); // Xóa trạng thái khi logout
-      this.$router.push('/login');
     }
+    
   }
 };
 </script>

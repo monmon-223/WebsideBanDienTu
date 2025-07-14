@@ -2,7 +2,7 @@
   <header class="shop-navbar shadow-sm">
     
     <!-- Top bar -->
-    <div class="top-bar bg-light py-1 d-none d-md-block">
+    <div class="top-bar  py-1 d-none d-md-block">
       <div class="container d-flex justify-content-between small text-muted">
         <a href="#"><i class="fas fa-shield-alt me-1"></i> Bảo vệ máy tính của bạn</a>
         <div>
@@ -15,7 +15,7 @@
 
     <!-- Main nav -->
 
-    <nav :class="['navbar navbar-expand-lg bg-white  py-2 d-none d-md-flex', { sticky: isSticky }]">
+    <nav :class="['navbar navbar-expand-lg   py-2 d-none d-md-flex', { sticky: isSticky }]">
       <div class="container d-flex align-items-center">
         <!-- Logo -->
         <RouterLink to="/" class="navbar-brand fw-bold text-primary fs-4">Tech Store</RouterLink>
@@ -29,25 +29,35 @@
           >
             <i class="fas fa-bars me-2"></i>Danh mục sản phẩm
           </button>
-          <ul class="dropdown-menu">
+          <ul class="dropdown-menu border-0 shadow-lg">
             <li v-for="category in categories" :key="category.maDanhMuc">
-              <RouterLink class="dropdown-item" :to="`/danh-muc?maDanhMuc=${category.maDanhMuc}`">
-                <span v-html="category.icon" class="me-2"></span>{{ category.tenDanhMuc }}
+              <RouterLink class="dropdown-item d-flex align-items-center" :to="`/danh-muc?maDanhMuc=${category.maDanhMuc}`">
+                <span v-html="category.icon" class="me-2 flex-shrink-0" style="width: 20px; text-align: center;"></span>
+                <span class="flex-grow-1">{{ category.tenDanhMuc }}</span>
               </RouterLink>
             </li>
           </ul>
         </div>
 
         <!-- Search bar -->
-        <form class="search-bar mx-4 d-flex align-items-center position-relative" style="max-width: 350px; width: 100%;">
+        <!-- Search bar neumorphism -->
+        <form
+          class="neumorphism-search d-flex align-items-center mx-4 position-relative"
+          style="max-width: 350px; width: 100%;"
+          @submit.prevent="handleSearch"
+        >
           <input
             type="text"
-            class="form-control rounded-pill ps-5 py-2"
+            v-model="searchText"
+            class="form-control neumorphism-input pe-5"
             placeholder="Bạn tìm gì..."
             aria-label="Tìm kiếm"
           >
-          <i class="fas fa-search position-absolute" style="left: 15px; color: #999;"></i>
+          <i class="fas fa-search neumorphism-icon-right position-absolute" style="cursor: pointer;" @click="handleSearch"></i>
         </form>
+
+
+
 
         <!-- User & Cart -->
         <div class="d-flex align-items-center">
@@ -75,7 +85,7 @@
 
               <span class="fw-bold ms-2">{{ user.username }}</span>
             </button>
-            <ul class="dropdown-menu dropdown-menu-end">
+            <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg">
               <li><RouterLink class="dropdown-item" to="/tai-khoan"><i class="fas fa-user-cog me-2"></i>Quản lý tài khoản</RouterLink></li>
               <li><RouterLink class="dropdown-item" to="/khach-hang/don-hang"><i class="fas fa-history me-2"></i>Lịch sử đơn hàng</RouterLink></li>
               <li v-if="user.role === 'QuanTri' || user.role === 'NhanVien'"><RouterLink class="dropdown-item" to="/admin"><i class="fas fa-user-shield me-2"></i>Trang quản trị</RouterLink></li>
@@ -180,6 +190,13 @@ import { useAuth } from '@/context/useAuth'
 import { api } from '@/services/api'
 
 const isSticky = ref(false)
+const searchText = ref("")
+
+const handleSearch = () => {
+  if (!searchText.value.trim()) return
+  router.push({ path: '/tim-kiem', query: { query: searchText.value.trim() } })
+}
+
 
 const handleScroll = () => {
   isSticky.value = window.scrollY > 0
@@ -231,7 +248,8 @@ onMounted(() => {
 </script>
 
 <style scoped>
- nav.sticky {
+
+nav.sticky {
   position: fixed;
   top: 0;
   left: 0;
@@ -243,8 +261,15 @@ onMounted(() => {
 }
 
 nav {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  background-color: #dbe5f1;
+  box-shadow: 0 4px 12px #dbe5f1;
 }
+
+.top-bar {
+  background-color: #dbe5f1;
+  
+}
+
 
 
 
@@ -271,30 +296,63 @@ nav {
 
 
 /* Placeholder thanh tìm kiếm */
-.search-bar input::placeholder {
-  color: #6c757d;
-  font-size: 14px;
-}
-
-/* Input tìm kiếm */
-.search-bar input.form-control {
-  background-color: #fff;
-  border: none;
+/* Neumorphism style cho search bar */
+/* .neumorphism-search {
+  background: #dbe5f1;
   border-radius: 50px;
-  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  box-shadow: 9px 9px 16px #b1b9c6,
+              -9px -9px 16px #ffffff;
+  padding: 5px 15px;
   transition: all 0.3s ease;
-}
+} */
 
-.search-bar input.form-control:focus {
+.neumorphism-input {
+  border: none;
+  background: transparent;
+  box-shadow: inset 4px 4px 6px #b1b9c6,
+              inset -4px -4px 6px #ffffff;
+  border-radius: 50px;
+  padding: 10px 20px;
+  flex: 1;
   outline: none;
-  box-shadow: 0 0 8px rgba(0,0,0,0.2);
+  transition: all 0.3s ease;
+  
 }
 
-/* Icon search */
-.search-bar i.fas.fa-search {
+/* Icon nằm trong input */
+/* Icon nằm trong input bên phải */
+.neumorphism-icon-right {
+  right: 20px;
+  color: #888;
   pointer-events: none;
-  transition: color 0.3s;
 }
+
+/* Điều chỉnh padding bên phải của input để không bị đè */
+.neumorphism-input {
+  padding-right: 40px !important;
+}
+
+
+
+.neumorphism-btn {
+  background: #dbe5f1;
+  box-shadow: 5px 5px 10px #b1b9c6,
+              -5px -5px 10px #ffffff;
+  border-radius: 50%;
+  padding: 10px;
+}
+
+.neumorphism-btn i {
+  color: #555;
+}
+
+.neumorphism-btn:active {
+  box-shadow: inset 5px 5px 10px #b1b9c6,
+              inset -5px -5px 10px #ffffff;
+}
+
+
+
 
 /* Hover link dropdown */
 .dropdown-item:hover {
@@ -378,6 +436,8 @@ a.text-dark.text-decoration-none.fw-medium:hover {
 .mobile-nav .badge {
   font-size: 10px;
 }
+
+
 
 
 </style>

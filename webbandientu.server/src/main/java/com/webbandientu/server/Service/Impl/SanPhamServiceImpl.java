@@ -1,7 +1,9 @@
 package com.webbandientu.server.Service.Impl;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -36,6 +38,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.sql.Date;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -346,6 +350,90 @@ public class SanPhamServiceImpl implements SanPhamService {
 
         return dto;
     }
+    
+    public String removeDiacritics(String text) {
+        String normalized = java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFD);
+        return normalized.replaceAll("\\p{InCombiningDiacriticalMarks}+", "")
+                         .replaceAll("đ", "d")
+                         .replaceAll("Đ", "D");
+    }
+
+    
+    @Override
+    public List<SanPhamEntity> searchByKeyword(String keyword, String maDanhMuc, String maThuongHieu, Double minPrice, Double maxPrice, String sort) {
+        String keywordNoAccent = removeDiacritics(keyword).toLowerCase();
+
+        List<SanPhamEntity> list = sanPhamRepository.findAll()
+            .stream()
+            .filter(sp -> !sp.isDaXoa())
+            .filter(sp -> {
+                String tenSpNoAccent = removeDiacritics(sp.getTenSanPham()).toLowerCase();
+                return tenSpNoAccent.contains(keywordNoAccent);
+            })
+            .filter(sp -> {
+                if (maDanhMuc != null && !maDanhMuc.isEmpty()) {
+                    return sp.getDanhMuc() != null && sp.getDanhMuc().getMaDanhMuc().equalsIgnoreCase(maDanhMuc);
+                }
+                return true;
+            })
+            .filter(sp -> {
+                if (maThuongHieu != null && !maThuongHieu.isEmpty()) {
+                    return sp.getThuongHieu() != null && sp.getThuongHieu().getMaThuongHieu().equalsIgnoreCase(maThuongHieu);
+                }
+                return true;
+            })
+            .filter(sp -> {
+                if (minPrice != null && maxPrice != null) {
+                    BigDecimal min = BigDecimal.valueOf(minPrice);
+                    BigDecimal max = BigDecimal.valueOf(maxPrice);
+                    return sp.getGia() != null && sp.getGia().compareTo(min) >= 0 && sp.getGia().compareTo(max) <= 0;
+                } else if (minPrice != null) {
+                    BigDecimal min = BigDecimal.valueOf(minPrice);
+                    return sp.getGia() != null && sp.getGia().compareTo(min) >= 0;
+                } else if (maxPrice != null) {
+                    BigDecimal max = BigDecimal.valueOf(maxPrice);
+                    return sp.getGia() != null && sp.getGia().compareTo(max) <= 0;
+                }
+                return true;
+            })
+            .collect(Collectors.toList());
+
+        // Sort theo tham số
+        if (sort != null) {
+            switch (sort) {
+                case "price-low":
+                    list.sort(Comparator.comparing(SanPhamEntity::getGia, Comparator.nullsLast(BigDecimal::compareTo)));
+                    break;
+                case "price-high":
+                    list.sort(Comparator.comparing(SanPhamEntity::getGia, Comparator.nullsLast(BigDecimal::compareTo)).reversed());
+                    break;
+                case "newest":
+                    list.sort(Comparator.comparing(SanPhamEntity::getNgayTao, Comparator.nullsLast(Comparator.naturalOrder())).reversed());
+                    break;
+                default:
+                    list.sort(Comparator.comparing(SanPhamEntity::getNgayTao, Comparator.nullsLast(Comparator.naturalOrder())).reversed());
+                    break;
+            }
+        } else {
+            list.sort(Comparator.comparing(SanPhamEntity::getNgayTao, Comparator.nullsLast(Comparator.naturalOrder())).reversed());
+        }
+
+
+        list.forEach(sp -> {
+            MediaSanPhamEntity mainImage = mediaSanPhamService.getMainImageBySanPhamId(sp.getMaSanPham());
+            if (mainImage != null) {
+                sp.setAnhChinh(mainImage.getDuongDan());
+            }
+        });
+
+        return list;
+    }
+
+
+
+
+    
+    
 
 
 }

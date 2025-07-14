@@ -403,7 +403,7 @@ const submitOrder = async () => {
       await api.post("/don-hang/tao-don-hang-cod", requestPayload);
       await Swal.fire("Thành công!", "Đặt hàng thành công với COD!", "success");
       localStorage.removeItem("selectedItems");
-      // window.location.href = "/don-hang-thanh-cong";
+      window.location.href = "/khach-hang/don-hang";
     } else {
       const res = await api.post("/don-hang/tao-don-hang-payment", requestPayload);
 
