@@ -45,7 +45,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
                     // ✅ FIX: gán email làm principal để dùng principal.getName()
                     UsernamePasswordAuthenticationToken authentication =
-                        new UsernamePasswordAuthenticationToken(tk.getEmail(), null, authorities);
+                    	    new UsernamePasswordAuthenticationToken(tk, null, authorities);
 
                     SecurityContextHolder.getContext().setAuthentication(authentication);
 

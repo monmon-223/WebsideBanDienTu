@@ -23,7 +23,6 @@
         :alt="product.tenSanPham"
       />
 
-
       <div class="card-body d-flex flex-column">
         <h5 class="card-title text-dark fw-semibold" style="min-height: 48px;">
           {{ product.tenSanPham }}
@@ -48,8 +47,6 @@
             <i class="fas fa-cart-plus"></i> <span>Thêm</span>
           </button>
 
-          
-
           <span class="text-secondary small heart-container d-flex align-items-center gap-1">
             Yêu thích
             <i
@@ -65,7 +62,7 @@
 </template>
 
 <script setup>
-import { ref,inject  } from "vue";
+import { ref, inject } from "vue";
 import { api } from "@/services/api";
 import { useToast } from "vue-toastification";
 import AddedToCartToast from "./AddedToCartToast.vue";
@@ -77,7 +74,6 @@ const loadCartCount = inject("loadCartCount");
 const toast = useToast();
 const isHover = ref(false);
 const API_BASE = import.meta.env.VITE_IMAGE_BASE_URL || 'http://localhost:8080';
-
 
 const props = defineProps({
   product: {
@@ -92,9 +88,19 @@ const formatPrice = (price) => {
 
 const handleAddToCart = async () => {
   try {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      toast.error("Vui lòng đăng nhập để thêm vào giỏ hàng!");
+      return;
+    }
+
     await api.post("/gio-hang/add", {
       maSanPham: props.product.maSanPham,
       soLuong: 1,
+    }, {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
     });
     await loadCartCount();
 
@@ -122,6 +128,7 @@ const handleAddToCart = async () => {
 
   } catch (error) {
     toast.error("Thêm giỏ hàng thất bại!");
+    console.error("Lỗi thêm giỏ hàng:", error);
   }
 };
 
@@ -135,13 +142,9 @@ const getImageSrc = (anhChinh) => {
   if (isLink) {
     return anhChinh;
   }
-  // Nếu không phải link, lấy ảnh từ thư mục uploads/spimg
   return `${API_BASE}/${anhChinh}`;
 };
- 
-
 </script>
-
 <style scoped>
 .product-card {
   transition: transform 0.3s ease, box-shadow 0.3s ease;
@@ -212,8 +215,8 @@ const getImageSrc = (anhChinh) => {
 }
 
 .add-to-cart-btn {
-  background-color: #fff;
-  color: #007bff;
+  background-color: #007bff;
+  color: #fff;
   border: none;
   padding: 6px 14px;
   font-weight: 500;
@@ -224,8 +227,8 @@ const getImageSrc = (anhChinh) => {
 }
 
 .add-to-cart-btn:hover {
-   background-color: #007bff;
-  transform: translateY(-1px);
+  background-color: #0056b3;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
 
 .add-to-cart-btn i {

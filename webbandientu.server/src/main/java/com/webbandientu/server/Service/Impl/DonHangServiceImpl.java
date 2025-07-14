@@ -1,12 +1,23 @@
 package com.webbandientu.server.Service.Impl;
 
-import com.webbandientu.server.Entity.DonHangEntity;
+import com.webbandientu.server.DTO.DonHangChiTietKhachHangDTO;
 import com.webbandientu.server.DTO.DonHangResponseDTO;
-import com.webbandientu.server.Repository.DonHangRepository;
+import com.webbandientu.server.DTO.KiemTraTonKhoDTO;
+import com.webbandientu.server.DTO.TaoDonHangRequestDTO;
+import com.webbandientu.server.Entity.*;
+import com.webbandientu.server.Repository.*;
+import com.webbandientu.server.Security.JwtTokenUtil;
 import com.webbandientu.server.Service.DonHangService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
+import com.webbandientu.server.Service.MediaSanPhamService;
 
+import jakarta.servlet.http.HttpServletRequest;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -17,11 +28,134 @@ public class DonHangServiceImpl implements DonHangService {
     @Autowired
     private DonHangRepository donHangRepository;
 
+    @Autowired
+    private GioHangRepository gioHangRepository;
+
+    @Autowired
+    private TaiKhoanRepository taiKhoanRepository;
+
+    @Autowired
+    private ChiTietGioHangRepository chiTietGioHangRepository;
+
+    @Autowired
+    private SanPhamRepository sanPhamRepository;
+    
+    @Autowired
+    private ChiTietDonHangRepository chiTietDonHangRepository;
+
     @Override
     public DonHangEntity createDonHang(DonHangEntity donHang) {
         donHang.setNgayTao(LocalDateTime.now());
         return donHangRepository.save(donHang);
     }
+
+    @Override
+    @Transactional
+    public DonHangEntity taoDonHang(TaoDonHangRequestDTO request) {
+        String username = SecurityContextHolder.getContext().getAuthentication().getName();
+        TaiKhoanEntity currentUser = taiKhoanRepository.findByEmailAndDaXoaFalse(username)
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy tài khoản"));
+
+        GioHangEntity gioHang = gioHangRepository.findByTaiKhoan(currentUser)
+                .orElseThrow(() -> new RuntimeException("Giỏ hàng không tồn tại"));
+
+        List<ChiTietGioHangEntity> chiTietTrongGio = chiTietGioHangRepository.findByGioHang(gioHang);
+
+        // Lọc ra các sản phẩm được chọn (từ request.items)
+        List<String> maSanPhamDuocChon = request.getItems().stream()
+                .map(KiemTraTonKhoDTO::getMaSanPham)
+                .toList();
+
+        List<ChiTietGioHangEntity> chiTietChon = chiTietTrongGio.stream()
+                .filter(ct -> maSanPhamDuocChon.contains(ct.getSanPham().getMaSanPham()))
+                .toList();
+
+        if (chiTietChon.isEmpty()) {
+            throw new RuntimeException("Không có sản phẩm nào được chọn");
+        }
+
+        // Tính tổng tiền
+        BigDecimal tongTien = chiTietChon.stream()
+                .map(ct -> {
+                    BigDecimal gia = ct.getSanPham().getGiaKhuyenMai() != null
+                            ? ct.getSanPham().getGiaKhuyenMai()
+                            : ct.getSanPham().getGia();
+                    return gia.multiply(BigDecimal.valueOf(ct.getSoLuong()));
+                })
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        // Tạo đơn hàng
+        DonHangEntity donHang = DonHangEntity.builder()
+                .taiKhoan(currentUser)
+                .nguoiTao(currentUser)
+                .ngayTao(LocalDateTime.now())
+                .trangThai(request.getPhuongThucThanhToan().equalsIgnoreCase("cod") ? "Chờ xử lý" : "Chờ thanh toán")
+                .diaChiGiaoHang(request.getUserInfo().getDiaChiGiaoHang())
+                .phuongThucGiaoHang("NhanTaiNha")
+                .phuongThucThanhToan(request.getPhuongThucThanhToan())
+                .tongTien(tongTien.longValue())
+                .build();
+
+        DonHangEntity savedDonHang = donHangRepository.save(donHang);
+        savedDonHang.setNoiDungChuyenKhoan("thanhtoan_" + currentUser.getMaTaiKhoan() + "_" + savedDonHang.getMaDonHang());
+        donHangRepository.save(savedDonHang);
+
+        // Tạo chi tiết đơn hàng & cập nhật tồn kho
+        for (ChiTietGioHangEntity chiTiet : chiTietChon) {
+            SanPhamEntity sanPham = chiTiet.getSanPham();
+
+            if (sanPham.getSoLuong() < chiTiet.getSoLuong()) {
+                throw new RuntimeException("Sản phẩm " + sanPham.getTenSanPham() + " không đủ tồn kho!");
+            }
+
+            // Giảm tồn kho
+            sanPham.setSoLuong(sanPham.getSoLuong() - chiTiet.getSoLuong());
+            sanPhamRepository.save(sanPham);
+
+            // Tạo chi tiết đơn hàng
+            ChiTietDonHangEntity chiTietDonHang = ChiTietDonHangEntity.builder()
+                    .donHang(savedDonHang)
+                    .sanPham(sanPham)
+                    .soLuong(chiTiet.getSoLuong())
+                    .giaBan(sanPham.getGiaKhuyenMai() != null ? sanPham.getGiaKhuyenMai() : sanPham.getGia())
+                    .nguoiTao(currentUser)
+                    .ngayTao(LocalDateTime.now())
+                    .build();
+
+            chiTietDonHangRepository.save(chiTietDonHang);
+        }
+
+        // ❗ Xóa riêng chi tiết giỏ hàng của các sản phẩm được chọn
+        chiTietGioHangRepository.deleteAll(chiTietChon);
+
+        return savedDonHang;
+    }
+
+
+
+    @Override
+    @Transactional
+    public void xoaChiTietGioHangTheoDanhSach(List<KiemTraTonKhoDTO> selectedItems) {
+        String username = SecurityContextHolder.getContext().getAuthentication().getName();
+        TaiKhoanEntity user = taiKhoanRepository.findByEmailAndDaXoaFalse(username)
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy tài khoản"));
+
+        GioHangEntity gioHang = gioHangRepository.findByTaiKhoan(user)
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy giỏ hàng"));
+
+        List<ChiTietGioHangEntity> chiTietTrongGio = chiTietGioHangRepository.findByGioHang(gioHang);
+
+        List<String> maSanPhamCanXoa = selectedItems.stream()
+                .map(KiemTraTonKhoDTO::getMaSanPham)
+                .toList();
+
+        List<ChiTietGioHangEntity> chiTietCanXoa = chiTietTrongGio.stream()
+                .filter(ct -> maSanPhamCanXoa.contains(ct.getSanPham().getMaSanPham()))
+                .toList();
+
+        chiTietGioHangRepository.deleteAll(chiTietCanXoa);
+    }
+
 
     @Override
     public DonHangEntity updateDonHang(String maDonHang, DonHangEntity donHang) {
@@ -67,6 +201,150 @@ public class DonHangServiceImpl implements DonHangService {
     }
 
     @Override
+    public void kiemTraTonKho(List<KiemTraTonKhoDTO> listCheck) throws Exception {
+        for (KiemTraTonKhoDTO dto : listCheck) {
+            SanPhamEntity sp = sanPhamRepository.findById(dto.getMaSanPham())
+                    .orElseThrow(() -> new Exception("Không tìm thấy sản phẩm ID: " + dto.getMaSanPham()));
+
+            if (sp.getSoLuong() < dto.getSoLuong()) {
+                throw new Exception("Sản phẩm " + sp.getTenSanPham() + " không đủ số lượng!");
+            }
+        }
+    }
+
+    @Override
+    public String taoUrlThanhToanMomo(DonHangEntity donHang) {
+        // ✅ Demo URL (sau này tích hợp SDK hoặc API Momo thực)
+        return "https://momo.vn/pay?orderId=" + donHang.getMaDonHang();
+    }
+
+    @Override
+    public String taoUrlThanhToanBank(DonHangEntity donHang) {
+        // ✅ Demo URL (sau này tích hợp API ngân hàng)
+        return "https://bank.vn/pay?orderId=" + donHang.getMaDonHang();
+    }
+
+    
+    @Override
+    public String taoUrlThanhToan(DonHangEntity donHang) {
+        String baseUrl;
+        if ("momo".equalsIgnoreCase(donHang.getPhuongThucThanhToan())) {
+            baseUrl = "https://momo.vn/pay";
+        } else if ("bank".equalsIgnoreCase(donHang.getPhuongThucThanhToan())) {
+            baseUrl = "https://bank.vn/pay";
+        } else {
+            baseUrl = "https://default-payment.vn/pay";
+        }
+        return baseUrl + "?orderId=" + donHang.getMaDonHang() + "&amount=" + donHang.getTongTien();
+    }
+
+    
+    @Override
+    public void xuLyCallbackThanhToan(String maDonHang) {
+        DonHangEntity donHang = donHangRepository.findById(maDonHang)
+            .orElseThrow(() -> new RuntimeException("Không tìm thấy đơn hàng"));
+
+        if (!"Chờ thanh toán".equalsIgnoreCase(donHang.getTrangThai())) {
+            throw new RuntimeException("Trạng thái không hợp lệ để xác nhận thanh toán");
+        }
+
+        donHang.setTrangThai("Đang vận chuyển"); // hoặc "Đang vận chuyển"
+        donHang.setNgayCapNhat(LocalDateTime.now());
+        donHangRepository.save(donHang);
+    }
+
+    
+    @Override
+    public Optional<DonHangEntity> findByOrderCode(Long orderCode) {
+        return donHangRepository.findByOrderCode(orderCode);
+    }
+
+    
+    
+    @Autowired
+    private JwtTokenUtil jwtTokenUtil;
+
+    @Override
+    public List<DonHangChiTietKhachHangDTO> layTatCaDonHangTheoKhachHang(HttpServletRequest request) {
+        String token = request.getHeader("Authorization");
+        if (token != null && token.startsWith("Bearer ")) {
+            token = token.substring(7);
+        } else {
+            throw new RuntimeException("Không tìm thấy token");
+        }
+
+        String maTaiKhoan = jwtTokenUtil.getUserIdFromToken(token);
+
+        List<DonHangEntity> donHangs = donHangRepository.findByNguoiTao_MaTaiKhoan(maTaiKhoan);
+
+        return donHangs.stream().map(donHang -> {
+            List<ChiTietDonHangEntity> chiTiets = chiTietDonHangRepository.findByDonHang_MaDonHang(donHang.getMaDonHang());
+            return convertToDonHangChiTietDTO(donHang, chiTiets);
+        }).toList();
+    }
+
+    @Override
+    public List<DonHangChiTietKhachHangDTO> layDonHangTheoTrangThaiKhachHang(String trangThai, HttpServletRequest request) {
+        String token = request.getHeader("Authorization");
+        if (token != null && token.startsWith("Bearer ")) {
+            token = token.substring(7);
+        } else {
+            throw new RuntimeException("Không tìm thấy token");
+        }
+
+        String maTaiKhoan = jwtTokenUtil.getUserIdFromToken(token);
+
+        List<DonHangEntity> donHangs = donHangRepository.findByTrangThaiAndNguoiTao_MaTaiKhoan(trangThai, maTaiKhoan);
+
+        return donHangs.stream().map(donHang -> {
+            List<ChiTietDonHangEntity> chiTiets = chiTietDonHangRepository.findByDonHang_MaDonHang(donHang.getMaDonHang());
+            return convertToDonHangChiTietDTO(donHang, chiTiets);
+        }).toList();
+    }
+    
+    @Autowired
+    private MediaSanPhamService mediaSanPhamService;
+
+
+    /**
+     * Hàm convert gộp
+     */
+    public DonHangChiTietKhachHangDTO convertToDonHangChiTietDTO(DonHangEntity donHang, List<ChiTietDonHangEntity> chiTiets) {
+        DonHangChiTietKhachHangDTO dto = new DonHangChiTietKhachHangDTO();
+        dto.setMaDonHang(donHang.getMaDonHang());
+        dto.setNgayTao(donHang.getNgayTao());
+        dto.setTrangThai(donHang.getTrangThai());
+        dto.setDiaChiGiaoHang(donHang.getDiaChiGiaoHang());
+        dto.setPhuongThucGiaoHang(donHang.getPhuongThucGiaoHang());
+        dto.setPhuongThucThanhToan(donHang.getPhuongThucThanhToan());
+        dto.setTongTien(donHang.getTongTien());
+        dto.setNoiDungChuyenKhoan(donHang.getNoiDungChuyenKhoan());
+
+        List<DonHangChiTietKhachHangDTO.SanPhamTrongDonDTO> spList = chiTiets.stream().map(ct -> {
+            DonHangChiTietKhachHangDTO.SanPhamTrongDonDTO spDto = new DonHangChiTietKhachHangDTO.SanPhamTrongDonDTO();
+            spDto.setMaSanPham(ct.getSanPham().getMaSanPham());
+            spDto.setTenSanPham(ct.getSanPham().getTenSanPham());
+            spDto.setSoLuong(ct.getSoLuong());
+            spDto.setGiaBan(ct.getGiaBan());
+
+            MediaSanPhamEntity anhChinh = mediaSanPhamService.getMainImageBySanPhamId(ct.getSanPham().getMaSanPham());
+            if (anhChinh != null) {
+                spDto.setDuongDanHinhAnh(anhChinh.getDuongDan());
+            } else {
+                spDto.setDuongDanHinhAnh(null);
+            }
+
+
+            return spDto;
+        }).toList();
+
+        dto.setDanhSachSanPham(spList);
+        return dto;
+    }
+
+    
+
+    @Override
     public DonHangResponseDTO convertToResponseDTO(DonHangEntity entity) {
         DonHangResponseDTO dto = new DonHangResponseDTO();
         dto.setMaDonHang(entity.getMaDonHang());
@@ -83,6 +361,9 @@ public class DonHangServiceImpl implements DonHangService {
         dto.setNgayXoa(entity.getNgayXoa());
         dto.setNguoiXoa(entity.getNguoiXoa() != null ? entity.getNguoiXoa().getMaTaiKhoan() : null);
         dto.setNguoiDuyet(entity.getNguoiDuyet() != null ? entity.getNguoiDuyet().getMaTaiKhoan() : null);
+        dto.setTongTien(entity.getTongTien());
+        dto.setPhuongThucThanhToan(entity.getPhuongThucThanhToan());
+        dto.setNoiDungChuyenKhoan(entity.getNoiDungChuyenKhoan());
         return dto;
     }
 }

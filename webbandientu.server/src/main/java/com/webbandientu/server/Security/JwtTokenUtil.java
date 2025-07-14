@@ -19,12 +19,13 @@ public class JwtTokenUtil {
     }
 
     // Sinh token với subject là mã tài khoản
-    public String generateToken(String maTaiKhoan) {
+    public String generateToken(String maTaiKhoan, String role) {
         return Jwts.builder()
                 .setSubject(maTaiKhoan) // thông tin chính trong token
+                .claim("role", role) // 👈 thêm role
                 .setIssuedAt(new Date()) // ngày phát hành
                 .setExpiration(new Date(System.currentTimeMillis() + EXPIRATION_TIME)) // hết hạn sau 24h
-                .signWith(SignatureAlgorithm.HS256, getSigningKey().getEncoded()) // ✅ đúng cho JJWT < 0.10// ký token
+                .signWith(getSigningKey(), SignatureAlgorithm.HS256) // ✅ đúng cho JJWT < 0.10// ký token
                 .compact();
     }
 

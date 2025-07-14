@@ -1,77 +1,153 @@
 import { createRouter, createWebHistory } from 'vue-router';
+import Swal from 'sweetalert2';
 
 
+// 🔹 Public pages
 import TrangChu from '../pages/public/TrangChu.vue';
 import ChiTietSanPham from '../pages/public/ChiTietSanPham.vue';
 import LienHe from '../pages/public/LienHe.vue';
 import DanhMuc from '../pages/public/DanhMuc.vue';
+import TimKiem from '../pages/public/TimKiem.vue';
+import ChinhSachBaoHanh from '../pages/public/ChinhSachBaoHanh.vue';
+import ChinhSachVanChuyen from '../pages/public/ChinhSachVanChuyen.vue';
+import ChinhSachDoiTra from '../pages/public/ChinhSachDoiTra.vue';
+import ChinhSachThanhToan from '../pages/public/ChinhSachThanhToan.vue';
+import LienHeTrang from '../pages/public/LienHeTrang.vue';
+import GopY from '../pages/public/GopY.vue';
+
+// 🔹 Auth pages
+import Auth from '../pages/auth/Auth.vue';
 import DangNhap from '../pages/auth/DangNhap.vue';
 import DangKy from '../pages/auth/DangKy.vue';
-import Auth from '../pages/auth/Auth.vue';
+
+// 🔹 Customer pages
+import GioHang from '../pages/khachhang/GioHang.vue';
+import ThanhToan from '../pages/khachhang/ThanhToan.vue';
+import DonHangCuaToi from '../pages/khachhang/DonHangCuaToi.vue';
+import ThongTinCaNhan from '../pages/khachhang/ThongTinCaNhan.vue';
+
+// 🔹 Admin pages
+import BangDieuKhien from '../pages/admin/BangDieuKhien.vue';
 import SanPham from '../pages/admin/SanPham.vue';
 import QlDanhMuc from '../pages/admin/DanhMucSanPham.vue';
 import ThuongHieuSanPham from '../pages/admin/ThuongHieuSanPham.vue';
 import ThongTinSanPham from '../pages/admin/ThongTinSanPham.vue';
 import MediaSanPham from '../pages/admin/MediaSanPham.vue';
 import DanhMucThongSo from '../pages/admin/DanhMucThongSo.vue';
-import BangDieuKhien from '../pages/admin/BangDieuKhien.vue';
 import ThongSoSanPham from '../pages/admin/ThongSoSanPham.vue';
 import QuanLyDonHang from '../pages/admin/QuanLyDonHang.vue';
 import QuanLyBanner from '../pages/admin/QuanLyBanner.vue';
+
+// 🔹 Staff pages
 import XuLyDonHang from '../pages/nhanvien/XuLyDonHang.vue';
 import HoTroKhachHang from '../pages/nhanvien/HoTroKhachHang.vue';
-import DonHangCuaToi from '../pages/khachhang/DonHangCuaToi.vue';
-import ThongTinCaNhan from '../pages/khachhang/ThongTinCaNhan.vue';
-import GioHang from '../pages/khachhang/GioHang.vue';
 
 const routes = [
+  // 🌟 Public
   { path: '/', component: TrangChu },
   { path: '/san-pham/:maSanPham', component: ChiTietSanPham, name: 'ChiTietSanPham' },
   { path: '/lien-he', component: LienHe },
   { path: '/gio-hang', component: GioHang },
+  { path: '/thanh-toan', component: ThanhToan, meta: { layout: 'public' } },
   { path: '/auth', component: Auth },
   { path: '/dang-nhap', component: DangNhap },
   { path: '/dang-ky', component: DangKy },
   { path: '/danh-muc', component: DanhMuc },
+  { path: '/tim-kiem', component: TimKiem, meta: { layout: 'public' } },
+  { path: '/chinh-sach-bao-hanh', component: ChinhSachBaoHanh },
+  { path: '/chinh-sach-van-chuyen', component: ChinhSachVanChuyen },
+  { path: '/chinh-sach-doi-tra', component: ChinhSachDoiTra },
+  { path: '/chinh-sach-thanh-toan', component: ChinhSachThanhToan },
+  { path: '/lien-he-trang', component: LienHeTrang },
+  { path: '/gop-y', component: GopY },
 
-  // 👤 Tài khoản khách hàng
-  { path: '/tai-khoan', component: ThongTinCaNhan, meta: { layout: 'public' } },
-  { path: '/khach-hang/don-hang', component: DonHangCuaToi, meta: { layout: 'public' } },
+  // 👤 Khách hàng
+  {
+    path: '/tai-khoan',
+    component: ThongTinCaNhan,
+    meta: { layout: 'public', requiresAuth: true, allowedRoles: ['KhachHang'] }
+  },
+  {
+    path: '/khach-hang/don-hang',
+    component: DonHangCuaToi,
+    meta: { layout: 'public', requiresAuth: true, allowedRoles: ['KhachHang'] }
+  },
 
   // 🛠 Admin
-  { path: '/admin', component: BangDieuKhien, meta: { layout: 'Manager', requiresAuth: true } },
-  { path: '/admin/thong-so-san-pham', component: ThongSoSanPham, meta: { layout: 'Manager', requiresAuth: true } },
-  { path: '/admin/don-hang', component: QuanLyDonHang, meta: { layout: 'Manager', requiresAuth: true } },
-  { path: '/admin/danh-muc', component: QlDanhMuc, meta: { layout: 'Manager', requiresAuth: true } },
-  { path: '/admin/thuong-hieu', component: ThuongHieuSanPham, meta: { layout: 'Manager', requiresAuth: true } },
-  { path: '/admin/san-pham', component: SanPham, meta: { layout: 'Manager', requiresAuth: true } },
-  { path: '/admin/media-san-pham', component: MediaSanPham, meta: { layout: 'Manager', requiresAuth: true } },
-  { path: '/admin/danh-muc-thong-so', component: DanhMucThongSo, meta: { layout: 'Manager', requiresAuth: true } },
-  { path: '/admin/banner', component: QuanLyBanner, meta: { layout: 'Manager', requiresAuth: true } },
-  { path: '/admin/thong-tin-san-pham', component: ThongTinSanPham, meta: { layout: 'Manager', requiresAuth: true } },
+  { path: '/admin', component: BangDieuKhien, meta: { layout: 'Manager', requiresAuth: true, allowedRoles: ['QuanTri'] } },
+  { path: '/admin/san-pham', component: SanPham, meta: { layout: 'Manager', requiresAuth: true, allowedRoles: ['QuanTri'] } },
+  { path: '/admin/danh-muc', component: QlDanhMuc, meta: { layout: 'Manager', requiresAuth: true, allowedRoles: ['QuanTri'] } },
+  { path: '/admin/thuong-hieu', component: ThuongHieuSanPham, meta: { layout: 'Manager', requiresAuth: true, allowedRoles: ['QuanTri'] } },
+  { path: '/admin/thong-tin-san-pham', component: ThongTinSanPham, meta: { layout: 'Manager', requiresAuth: true, allowedRoles: ['QuanTri'] } },
+  { path: '/admin/media-san-pham', component: MediaSanPham, meta: { layout: 'Manager', requiresAuth: true, allowedRoles: ['QuanTri'] } },
+  { path: '/admin/danh-muc-thong-so', component: DanhMucThongSo, meta: { layout: 'Manager', requiresAuth: true, allowedRoles: ['QuanTri'] } },
+  { path: '/admin/thong-so-san-pham', component: ThongSoSanPham, meta: { layout: 'Manager', requiresAuth: true, allowedRoles: ['QuanTri'] } },
+  { path: '/admin/don-hang', component: QuanLyDonHang, meta: { layout: 'Manager', requiresAuth: true, allowedRoles: ['QuanTri'] } },
+  { path: '/admin/banner', component: QuanLyBanner, meta: { layout: 'Manager', requiresAuth: true, allowedRoles: ['QuanTri'] } },
 
   // 👷 Nhân viên
-  { path: '/nhan-vien/xu-ly-don-hang', component: XuLyDonHang, meta: { layout: 'Manager', requiresAuth: true } },
-  { path: '/nhan-vien/ho-tro', component: HoTroKhachHang, meta: { layout: 'Manager', requiresAuth: true } },
+  { path: '/nhan-vien/xu-ly-don-hang', component: XuLyDonHang, meta: { layout: 'Manager', requiresAuth: true, allowedRoles: ['NhanVien'] } },
+  { path: '/nhan-vien/ho-tro', component: HoTroKhachHang, meta: { layout: 'Manager', requiresAuth: true, allowedRoles: ['NhanVien'] } },
 
-  // fallback
-  { path: '/:pathMatch(.*)*', redirect: '/' }
+  // 🚨 Fallback
+  { path: '/:pathMatch(.*)*', redirect: '/' },
 ];
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
-  routes
+  routes,
 });
 
+/**
+ * 🌟 Global Guard: Xử lý bảo vệ route & role
+ */
+import { useToast } from "vue-toastification";
+import { useAuth } from "@/context/useAuth";
+
+
+const toast = useToast();
+
 router.beforeEach((to, from, next) => {
-  const isAuthenticated = !!localStorage.getItem('token');
-  if (to.meta.requiresAuth && !isAuthenticated) {
-    next('/dang-nhap');
-  } else if ((to.path === '/dang-nhap' || to.path === '/dang-ky') && isAuthenticated) {
-    next('/admin');
-  } else {
-    next();
+  const { isLoggedIn, userRole } = useAuth();
+  const token = localStorage.getItem('token');
+
+  // Nếu route yêu cầu login
+  if (to.meta.requiresAuth) {
+    if (!token || !isLoggedIn.value) {
+      Swal.fire({
+        icon: 'warning',
+        title: 'Thông báo',
+        text: 'Bạn cần đăng nhập để truy cập!',
+        confirmButtonText: 'Đăng nhập ngay',
+      }).then(() => {
+        next('/auth?tab=login');
+      });
+      return;
+    }
+
+    if (to.meta.allowedRoles && !to.meta.allowedRoles.includes(userRole.value)) {
+      Swal.fire({
+        icon: 'error',
+        title: 'Không có quyền',
+        text: 'Bạn không có quyền truy cập trang này!',
+        confirmButtonText: 'Quay về trang chủ',
+      }).then(() => {
+        next('/');
+      });
+      return;
+    }
+
   }
+
+  // Nếu đã login mà cố vào trang auth
+  if ((to.fullPath.includes('/auth') || to.path === '/dang-ky' || to.path === '/dang-nhap') && isLoggedIn.value) {
+    if (userRole.value === 'QuanTri') return next('/admin');
+    if (userRole.value === 'NhanVien') return next('/nhan-vien/xu-ly-don-hang');
+    if (userRole.value === 'KhachHang') return next('/');
+  }
+
+  next();
 });
+
 
 export default router;

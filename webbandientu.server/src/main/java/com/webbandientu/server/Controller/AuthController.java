@@ -12,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.Map;
 
 @RestController
@@ -52,23 +53,27 @@ public class AuthController {
         }
 
         // ✅ Đăng nhập thành công → tạo token
-        String token = jwtTokenUtil.generateToken(tk.getMaTaiKhoan());
+        String token = jwtTokenUtil.generateToken(tk.getMaTaiKhoan(), tk.getVaiTro());
         tk.setToken(token);
         taiKhoanService.save(tk);
 
         // ✅ Lấy thông tin người dùng
         ThongTinNguoiDungEntity thongTin = taiKhoanService.getThongTinByTaiKhoanId(tk.getMaTaiKhoan()).orElse(null);
 
-        return ResponseEntity.ok(Map.of(
-            "status", "success",
-            "message", "Đăng nhập thành công",
-            "token", token,
-            "role", tk.getVaiTro(),
-            "maTaiKhoan", tk.getMaTaiKhoan(),
-            "hoTen", thongTin != null ? thongTin.getHoTen() : "",
-            "gioiTinh", thongTin != null ? thongTin.getGioiTinh() : "",
-            "anhDaiDien", thongTin != null ? thongTin.getAnhDaiDien() : ""
-        ));
+        Map<String, Object> res = new HashMap<>();
+        res.put("status", "success");
+        res.put("message", "Đăng nhập thành công");
+        res.put("token", token);
+        res.put("role", tk.getVaiTro() != null ? tk.getVaiTro() : "");
+        res.put("maTaiKhoan", tk.getMaTaiKhoan());
+        res.put("hoTen", thongTin != null && thongTin.getHoTen() != null ? thongTin.getHoTen() : "");
+        res.put("gioiTinh", thongTin != null && thongTin.getGioiTinh() != null ? thongTin.getGioiTinh() : "");
+        res.put("anhDaiDien", thongTin != null && thongTin.getAnhDaiDien() != null ? thongTin.getAnhDaiDien() : "");
+        res.put("email", tk.getEmail() != null ? tk.getEmail() : "");
+        res.put("soDienThoai", thongTin != null && thongTin.getDienThoai() != null ? thongTin.getDienThoai() : "");
+
+        return ResponseEntity.ok(res);
+
     }
 
     @PostMapping("/register")

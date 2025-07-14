@@ -104,6 +104,37 @@ public class PublicController {
                     .body(new ApiResponse<>(404, "Không tìm thấy sản phẩm.", null));
         }
     }
+    
+    /**
+     * API tìm kiếm sản phẩm theo tên
+     */
+    @GetMapping("/san-pham/tim-kiem")
+    public ResponseEntity<ApiResponse<List<SanPhamResponseDTO>>> timKiemSanPham(
+            @RequestParam String query,
+            @RequestParam(required = false) String maDanhMuc,
+            @RequestParam(required = false) String maThuongHieu,
+            @RequestParam(required = false) Double minPrice,
+            @RequestParam(required = false) Double maxPrice,
+            @RequestParam(required = false) String sort
+    ) {
+        try {
+            List<SanPhamEntity> list = sanPhamService.searchByKeyword(query, maDanhMuc, maThuongHieu, minPrice, maxPrice, sort);
+            if (list.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(new ApiResponse<>(404, "Không tìm thấy sản phẩm nào.", null));
+            }
+            List<SanPhamResponseDTO> dtoList = list.stream()
+                    .map(this::convertToSanPhamDTO)
+                    .collect(Collectors.toList());
+            return ResponseEntity.ok(new ApiResponse<>(200, "Tìm kiếm thành công.", dtoList));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new ApiResponse<>(500, "Lỗi hệ thống: " + e.getMessage(), null));
+        }
+    }
+
+
+
 
     /**
      * Chuyển Entity danh mục sang DTO
