@@ -261,7 +261,9 @@ const originalInfo = ref({
   gioiTinh: '',
   ngaySinh: '',
   email: '',
-  anhDaiDien: ''
+  anhDaiDien: '',
+  maTaiKhoan: '',
+  role: ''
 });
 
 const form = ref({});
@@ -288,10 +290,23 @@ async function loadUserInfo() {
       gioiTinh: data.gioiTinh || '',
       ngaySinh: data.ngaySinh ? data.ngaySinh.substring(0, 10) : '',
       email: data.email || '',
-      anhDaiDien: data.anhDaiDien || ''
+      anhDaiDien: data.anhDaiDien || '',
+      maTaiKhoan: data.maTaiKhoan || '',
+      role: data.role || 'KhachHang'
     };
     form.value = { ...originalInfo.value };
     avatarPreview.value = fullImageUrl(data.anhDaiDien || '');
+
+    // 🌟 Lưu vào localStorage
+    localStorage.setItem("user", JSON.stringify({
+      username: originalInfo.value.hoTen,
+      email: originalInfo.value.email,
+      soDienThoai: originalInfo.value.dienThoai,
+      gioiTinh: originalInfo.value.gioiTinh,
+      maTaiKhoan: originalInfo.value.maTaiKhoan,
+      role: originalInfo.value.role,
+      anhDaiDien: originalInfo.value.anhDaiDien
+    }));
   } catch (error) {
     toast.error("Không thể tải thông tin người dùng");
   }
@@ -311,11 +326,29 @@ async function saveInfo() {
       form.value.anhDaiDien = res.path;
     }
     await api.put('/user/update', form.value);
+
     toast.success('Cập nhật thành công');
     Object.assign(originalInfo.value, form.value);
+
+    // 🌟 Cập nhật localStorage
+    localStorage.setItem("user", JSON.stringify({
+      username: originalInfo.value.hoTen,
+      email: originalInfo.value.email,
+      soDienThoai: originalInfo.value.dienThoai,
+      gioiTinh: originalInfo.value.gioiTinh,
+      maTaiKhoan: originalInfo.value.maTaiKhoan,
+      role: originalInfo.value.role,
+      anhDaiDien: originalInfo.value.anhDaiDien
+    }));
+
+    // Đóng modal và reset avatar
+    avatarPreview.value = form.value.anhDaiDien ? fullImageUrl(form.value.anhDaiDien) : '';
+    form.value.anhDaiDien = '';
+
     avatarFile.value = null;
     const modal = bootstrap.Modal.getInstance(document.getElementById('editInfoModal'));
     modal.hide();
+    window.location.reload();
   } catch (error) {
     toast.error('Lỗi khi cập nhật');
   }
@@ -367,6 +400,7 @@ function formatGioiTinh(value) {
 
 onMounted(loadUserInfo);
 </script>
+
 
 
 <style scoped>

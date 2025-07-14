@@ -39,7 +39,8 @@
         <input class="form-check-input" type="checkbox" id="remember" />
         <label class="form-check-label" for="remember">Ghi nhớ đăng nhập</label>
       </div>
-      <a href="#" class="custom-link">Quên mật khẩu?</a>
+      <router-link to="/quen-mat-khau" class="custom-link">Quên mật khẩu?</router-link>
+
     </div>
 
     <!-- Button -->
