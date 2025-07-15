@@ -181,7 +181,7 @@ public class DonHangKhachHangController {
                     log.info("💡 Trạng thái hiện tại: {}", donHang.getTrangThai());
 
                     if ("Chờ thanh toán".equalsIgnoreCase(donHang.getTrangThai())) {
-                        donHang.setTrangThai("Đã Thanh Toán - Đang vận chuyển");
+                    	donHang.setTrangThai("Đang vận chuyển");
                         donHang.setNgayCapNhat(LocalDateTime.now());
                         donHangService.updateDonHang(donHang.getMaDonHang(), donHang);
 
@@ -262,4 +262,28 @@ public class DonHangKhachHangController {
         donHangService.kiemTraTonKho(listCheck);
         return "Tất cả sản phẩm đều đủ tồn kho";
     }
+    
+    @PutMapping("/{maDonHang}/trang-thai")
+    public ResponseEntity<?> updateTrangThaiDonHang(
+            @PathVariable String maDonHang,
+            @RequestBody Map<String, String> body) {
+
+        Optional<DonHangEntity> optional = donHangService.getDonHangById(maDonHang);
+        if (optional.isEmpty()) {
+            return ResponseEntity.status(404).body("Không tìm thấy đơn hàng");
+        }
+
+        String newStatus = body.get("trangThai");
+        if (newStatus == null || newStatus.isBlank()) {
+            return ResponseEntity.badRequest().body("Thiếu trường trạng thái");
+        }
+
+        DonHangEntity donHang = optional.get();
+        donHang.setTrangThai(newStatus);
+        donHang.setNgayCapNhat(LocalDateTime.now());
+
+        DonHangEntity updated = donHangService.updateDonHang(maDonHang, donHang);
+        return ResponseEntity.ok("Đã cập nhật trạng thái đơn hàng");
+    }
+
 }
