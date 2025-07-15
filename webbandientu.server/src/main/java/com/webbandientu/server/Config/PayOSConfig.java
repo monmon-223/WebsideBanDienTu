@@ -9,9 +9,9 @@ public class PayOSConfig {
 
     @Bean
     public PayOS payOS() {
-        String clientId = "70c9ed54-dd3d-4e57-9af6-bd7914480a0c";
-        String apiKey = "609366e2-0ccb-410a-b12e-2a4ef8044f29";
-        String checksumKey = "a2547fcf29102f9739ded0a70c483e301787fe17f33483439b3aa67d5dc6b88b";
+        String clientId = "350d7686-941a-4401-93eb-81f2d58bfeae";
+        String apiKey = "b2d65694-bd36-4eb6-b704-8dab2519d338";
+        String checksumKey = "8a5b4d9cb28b90e6809635b0903f65f85f1037b0306c3951da5464640f070248";
         return new PayOS(clientId, apiKey, checksumKey);
     }
 }
