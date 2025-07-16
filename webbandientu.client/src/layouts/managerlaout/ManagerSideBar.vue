@@ -20,6 +20,17 @@
         </router-link>
       </li>
 
+      <!-- Nhóm Quản Lý Báo Cáo -->
+      <li class="menu-group" v-if="!isCollapsed">
+        <span class="menu-group-title">Thống kê</span>
+      </li>
+      <li v-for="item in BaocaoItems" :key="item.path" class="menu-item" :class="{ 'active': $route.path === item.path }">
+        <router-link :to="item.path" class="menu-link">
+          <i :class="item.icon"></i>
+          <span class="menu-text" v-if="!isCollapsed">{{ item.name }}</span>
+        </router-link>
+      </li>
+
       <!-- Nhóm Quản Lý Sản Phẩm -->
       <li class="menu-group" v-if="!isCollapsed">
         <span class="menu-group-title">Sản Phẩm</span>
@@ -84,6 +95,9 @@ export default {
       isCollapsed: localStorage.getItem('sidebarCollapsed') === 'true', // Sử dụng localStorage để lưu trạng thái
       donHangItems: [
         { name: 'Quản Lý Đơn Hàng', icon: 'fas fa-shopping-cart', path: '/admin/don-hang' }
+      ],
+        BaocaoItems: [
+        { name: 'Bảng Điều Khiển', icon: 'fas fa-bar-chart', path: '/admin' }
       ],
       sanPhamItems: [
         { name: 'Quản Lý Sản Phẩm', icon: 'fas fa-box', path: '/admin/san-pham' },
