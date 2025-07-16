@@ -4,7 +4,15 @@ import com.webbandientu.server.Entity.TaiKhoanEntity;
 import com.webbandientu.server.Entity.ThongTinNguoiDungEntity;
 import com.webbandientu.server.Request.DangKyRequest;
 import com.webbandientu.server.Security.JwtTokenUtil;
+import com.webbandientu.server.Service.OTPService;
 import com.webbandientu.server.Service.TaiKhoanService;
+import com.webbandientu.server.Request.OtpRequest.SendOtpRequest;
+import com.webbandientu.server.Request.OtpRequest.VerifyOtpRequest;
+import com.webbandientu.server.Request.OtpRequest.ResetPasswordRequest;
+
+
+
+
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -15,6 +23,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.HashMap;
 import java.util.Map;
 
+
 @RestController
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor
@@ -23,6 +32,7 @@ public class AuthController {
     private final TaiKhoanService taiKhoanService;
     private final JwtTokenUtil jwtTokenUtil;
     private final PasswordEncoder passwordEncoder;
+    private final OTPService otpService;
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody Map<String, String> loginData) {
@@ -53,7 +63,7 @@ public class AuthController {
         }
 
         // ✅ Đăng nhập thành công → tạo token
-        String token = jwtTokenUtil.generateToken(tk.getMaTaiKhoan(), tk.getVaiTro());
+        String token = jwtTokenUtil.generateToken(tk.getMaTaiKhoan(), tk.getEmail(), tk.getVaiTro());
         tk.setToken(token);
         taiKhoanService.save(tk);
 
@@ -115,4 +125,44 @@ public class AuthController {
             "message", "Đăng ký thành công"
         ));
     }
+    
+   
+    // ✅ Gửi OTP quên mật khẩu
+    @PostMapping("/send-otp-quen-mk")
+    public ResponseEntity<?> sendOtp(@RequestBody SendOtpRequest request) {
+        String message = request.getCustomMessage() != null && !request.getCustomMessage().isEmpty()
+            ? request.getCustomMessage()
+            : "Bạn đã yêu cầu đặt lại mật khẩu trên hệ thống";
+
+        boolean sent = otpService.sendOTP(request.getEmail(), message);
+        if (sent) {
+            return ResponseEntity.ok(Map.of("status", "success", "message", "OTP đã được gửi đến email của bạn"));
+        } else {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("status", "fail", "message", "Email không tồn tại hoặc bị vô hiệu hóa"));
+        }
+    }
+
+    // ✅ Xác minh OTP
+    @PostMapping("/verify-otp-quen-mk")
+    public ResponseEntity<?> verifyOtp(@RequestBody VerifyOtpRequest request) {
+        boolean valid = otpService.verifyOTP(request.getEmail(), request.getOtp());
+        if (valid) {
+            return ResponseEntity.ok(Map.of("status", "success", "message", "OTP hợp lệ, bạn có thể đặt lại mật khẩu"));
+        } else {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("status", "fail", "message", "OTP không đúng hoặc đã hết hạn"));
+        }
+    }
+
+    // ✅ Đặt lại mật khẩu
+    @PostMapping("/reset-password-quen-mk")
+    public ResponseEntity<?> resetPassword(@RequestBody ResetPasswordRequest request) {
+        boolean reset = otpService.resetPassword(request.getEmail(), request.getOtp(), request.getNewPassword());
+        if (reset) {
+            return ResponseEntity.ok(Map.of("status", "success", "message", "Mật khẩu đã được đặt lại thành công"));
+        } else {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("status", "fail", "message", "Không thể đặt lại mật khẩu. Vui lòng kiểm tra OTP hoặc thử lại"));
+        }
+    }
+    
+
 }

@@ -52,6 +52,16 @@ public class TaiKhoanEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "nguoiXoa", referencedColumnName = "maTaiKhoan")
     private TaiKhoanEntity nguoiXoa;
+    
+ // 🌟 Các trường OTP
+    @Column(name = "otp_code", length = 10)
+    private String otpCode;
+
+    @Column(name = "otp_expiration")
+    private LocalDateTime otpExpiration;
+
+    @Column(name = "otp_verified")
+    private Boolean otpVerified;
 
     @PrePersist
     public void prePersist() {

@@ -19,6 +19,7 @@ import GopY from '../pages/public/GopY.vue';
 import Auth from '../pages/auth/Auth.vue';
 import DangNhap from '../pages/auth/DangNhap.vue';
 import DangKy from '../pages/auth/DangKy.vue';
+import QuenMatKhau from '../pages/auth/QuenMatKhau.vue';
 
 // 🔹 Customer pages
 import GioHang from '../pages/khachhang/GioHang.vue';
@@ -52,6 +53,8 @@ const routes = [
   { path: '/auth', component: Auth },
   { path: '/dang-nhap', component: DangNhap },
   { path: '/dang-ky', component: DangKy },
+  { path: '/quen-mat-khau', component: QuenMatKhau },
+  
   { path: '/danh-muc', component: DanhMuc },
   { path: '/tim-kiem', component: TimKiem, meta: { layout: 'public' } },
   { path: '/chinh-sach-bao-hanh', component: ChinhSachBaoHanh },

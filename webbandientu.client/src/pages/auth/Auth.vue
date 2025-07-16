@@ -13,6 +13,17 @@
             <div :class="['form', { flipped }]" style="width: 100%; height: 100%;">
               <!-- Front: Login -->
               <div class="form-front position-absolute w-100 h-100">
+                <transition name="fade">
+                  <div 
+                    v-if="successMessage" 
+                    class="alert alert-success d-flex align-items-center px-3 py-2 rounded-3 shadow-sm mx-auto"
+                    role="alert"
+                    style="max-width: 400px;"
+                  >
+                    <i class="fa-solid fa-circle-check me-2 fs-5"></i>
+                    <div class="flex-grow-1">{{ successMessage }}</div>
+                  </div>
+                </transition>
                 <DangNhap />
                 <div class="text-center mt-2">
                   <p class="m-0">
@@ -44,15 +55,14 @@
 </template>
 
 <script setup>
-import { ref, watchEffect } from 'vue';
+import { ref, watchEffect, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
 import DangNhap from './DangNhap.vue';
 import DangKy from './DangKy.vue';
-import Layout from '../../layouts/Layout.vue';
 
 const flipped = ref(false);
 const route = useRoute();
-const language = ref('vi');
+const successMessage = ref("");
 
 watchEffect(() => {
   const tab = route.query.tab;
@@ -63,12 +73,27 @@ watchEffect(() => {
   }
 });
 
+onMounted(() => {
+  if (route.query.successMessage) {
+    successMessage.value = route.query.successMessage;
+
+    // Auto hide sau 3 giây
+    setTimeout(() => {
+      successMessage.value = "";
+    }, 5000);
+
+  }
+});
+
+
 function flipForm() {
   flipped.value = !flipped.value;
 }
 
 
+
 </script>
+
 
 
 <style scoped>

@@ -13,6 +13,7 @@ import com.webbandientu.server.Service.MediaSanPhamService;
 import jakarta.servlet.http.HttpServletRequest;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -52,16 +53,13 @@ public class DonHangServiceImpl implements DonHangService {
     @Override
     @Transactional
     public DonHangEntity taoDonHang(TaoDonHangRequestDTO request) {
-        String username = SecurityContextHolder.getContext().getAuthentication().getName();
-        TaiKhoanEntity currentUser = taiKhoanRepository.findByEmailAndDaXoaFalse(username)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy tài khoản"));
+        TaiKhoanEntity currentUser = (TaiKhoanEntity) ((UsernamePasswordAuthenticationToken) SecurityContextHolder.getContext().getAuthentication()).getPrincipal();
 
         GioHangEntity gioHang = gioHangRepository.findByTaiKhoan(currentUser)
                 .orElseThrow(() -> new RuntimeException("Giỏ hàng không tồn tại"));
 
         List<ChiTietGioHangEntity> chiTietTrongGio = chiTietGioHangRepository.findByGioHang(gioHang);
 
-        // Lọc ra các sản phẩm được chọn (từ request.items)
         List<String> maSanPhamDuocChon = request.getItems().stream()
                 .map(KiemTraTonKhoDTO::getMaSanPham)
                 .toList();
@@ -74,7 +72,6 @@ public class DonHangServiceImpl implements DonHangService {
             throw new RuntimeException("Không có sản phẩm nào được chọn");
         }
 
-        // Tính tổng tiền
         BigDecimal tongTien = chiTietChon.stream()
                 .map(ct -> {
                     BigDecimal gia = ct.getSanPham().getGiaKhuyenMai() != null
@@ -84,7 +81,6 @@ public class DonHangServiceImpl implements DonHangService {
                 })
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        // Tạo đơn hàng
         DonHangEntity donHang = DonHangEntity.builder()
                 .taiKhoan(currentUser)
                 .nguoiTao(currentUser)
@@ -100,19 +96,15 @@ public class DonHangServiceImpl implements DonHangService {
         savedDonHang.setNoiDungChuyenKhoan("thanhtoan_" + currentUser.getMaTaiKhoan() + "_" + savedDonHang.getMaDonHang());
         donHangRepository.save(savedDonHang);
 
-        // Tạo chi tiết đơn hàng & cập nhật tồn kho
         for (ChiTietGioHangEntity chiTiet : chiTietChon) {
             SanPhamEntity sanPham = chiTiet.getSanPham();
-
             if (sanPham.getSoLuong() < chiTiet.getSoLuong()) {
                 throw new RuntimeException("Sản phẩm " + sanPham.getTenSanPham() + " không đủ tồn kho!");
             }
 
-            // Giảm tồn kho
             sanPham.setSoLuong(sanPham.getSoLuong() - chiTiet.getSoLuong());
             sanPhamRepository.save(sanPham);
 
-            // Tạo chi tiết đơn hàng
             ChiTietDonHangEntity chiTietDonHang = ChiTietDonHangEntity.builder()
                     .donHang(savedDonHang)
                     .sanPham(sanPham)
@@ -125,7 +117,6 @@ public class DonHangServiceImpl implements DonHangService {
             chiTietDonHangRepository.save(chiTietDonHang);
         }
 
-        // ❗ Xóa riêng chi tiết giỏ hàng của các sản phẩm được chọn
         chiTietGioHangRepository.deleteAll(chiTietChon);
 
         return savedDonHang;
@@ -133,12 +124,11 @@ public class DonHangServiceImpl implements DonHangService {
 
 
 
+
     @Override
     @Transactional
     public void xoaChiTietGioHangTheoDanhSach(List<KiemTraTonKhoDTO> selectedItems) {
-        String username = SecurityContextHolder.getContext().getAuthentication().getName();
-        TaiKhoanEntity user = taiKhoanRepository.findByEmailAndDaXoaFalse(username)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy tài khoản"));
+        TaiKhoanEntity user = (TaiKhoanEntity) ((UsernamePasswordAuthenticationToken) SecurityContextHolder.getContext().getAuthentication()).getPrincipal();
 
         GioHangEntity gioHang = gioHangRepository.findByTaiKhoan(user)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy giỏ hàng"));

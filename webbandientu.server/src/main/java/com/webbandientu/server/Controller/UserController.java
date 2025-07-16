@@ -6,6 +6,7 @@ import com.webbandientu.server.Entity.ThongTinNguoiDungEntity;
 import com.webbandientu.server.Service.TaiKhoanService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -28,8 +29,7 @@ public class UserController {
             return ResponseEntity.status(401).body("Chưa đăng nhập");
         }
 
-        String email = principal.getName();
-        TaiKhoanEntity tk = taiKhoanService.getByEmail(email).orElse(null);
+        TaiKhoanEntity tk = (TaiKhoanEntity) ((UsernamePasswordAuthenticationToken) principal).getPrincipal();
         if (tk == null) return ResponseEntity.badRequest().body("Không tìm thấy tài khoản");
 
         ThongTinNguoiDungEntity info = taiKhoanService.getThongTinByTaiKhoanId(tk.getMaTaiKhoan()).orElse(null);
@@ -52,8 +52,7 @@ public class UserController {
     // ✅ Cập nhật thông tin người dùng
     @PutMapping("/update")
     public ResponseEntity<?> updateUserInfo(@RequestBody ThongTinNguoiDungEntity updatedInfo, Principal principal) {
-        String email = principal.getName();
-        TaiKhoanEntity tk = taiKhoanService.getByEmail(email).orElse(null);
+        TaiKhoanEntity tk = (TaiKhoanEntity) ((UsernamePasswordAuthenticationToken) principal).getPrincipal();
         if (tk == null) return ResponseEntity.badRequest().body("Không tìm thấy tài khoản");
 
         ThongTinNguoiDungEntity info = taiKhoanService.getThongTinByTaiKhoanId(tk.getMaTaiKhoan())
@@ -71,14 +70,13 @@ public class UserController {
     // ✅ Đổi mật khẩu
     @PostMapping("/change-password")
     public ResponseEntity<?> changePassword(@RequestBody Map<String, String> payload, Principal principal) {
-        String email = principal.getName();
-        String oldPass = payload.get("oldPassword");
-        String newPass = payload.get("newPassword");
-
-        TaiKhoanEntity tk = taiKhoanService.getByEmail(email).orElse(null);
+        TaiKhoanEntity tk = (TaiKhoanEntity) ((UsernamePasswordAuthenticationToken) principal).getPrincipal();
         if (tk == null) {
             return ResponseEntity.status(404).body("Tài khoản không tồn tại");
         }
+
+        String oldPass = payload.get("oldPassword");
+        String newPass = payload.get("newPassword");
 
         if (!passwordEncoder.matches(oldPass, tk.getMatKhau())) {
             return ResponseEntity.badRequest().body("Mật khẩu cũ không đúng");
@@ -93,8 +91,7 @@ public class UserController {
     // ✅ Upload avatar
     @PostMapping("/upload-avatar")
     public ResponseEntity<?> uploadAvatar(@RequestParam("file") MultipartFile file, Principal principal) {
-        String email = principal.getName();
-        TaiKhoanEntity tk = taiKhoanService.getByEmail(email).orElse(null);
+        TaiKhoanEntity tk = (TaiKhoanEntity) ((UsernamePasswordAuthenticationToken) principal).getPrincipal();
         if (tk == null) return ResponseEntity.badRequest().body("Tài khoản không tồn tại");
 
         String path = taiKhoanService.uploadAvatar(file, tk.getMaTaiKhoan());
