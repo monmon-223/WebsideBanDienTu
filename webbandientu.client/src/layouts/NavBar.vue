@@ -90,7 +90,7 @@
               <li><RouterLink class="dropdown-item" to="/khach-hang/don-hang"><i class="fas fa-history me-2"></i>Lịch sử đơn hàng</RouterLink></li>
               <li v-if="user.role === 'QuanTri' || user.role === 'NhanVien'"><RouterLink class="dropdown-item" to="/admin"><i class="fas fa-user-shield me-2"></i>Trang quản trị</RouterLink></li>
               <li><hr class="dropdown-divider" /></li>
-              <li><a @click="logout" class="dropdown-item text-danger" style="cursor: pointer;"><i class="fas fa-sign-out-alt me-2"></i>Đăng xuất</a></li>
+              <li><a @click="handleLogout" class="dropdown-item text-danger" style="cursor: pointer;"><i class="fas fa-sign-out-alt me-2"></i>Đăng xuất</a></li>
             </ul>
           </div>
           <div v-else class="d-flex align-items-center me-3">
@@ -217,6 +217,14 @@ const route = useRoute()
 const cartCount = inject('cartCount')
 const loadCartCount = inject('loadCartCount')
 const API_BASE = import.meta.env.VITE_IMAGE_BASE_URL || 'http://localhost:8080';
+
+const handleLogout = () => {
+  logout();
+  
+  window.location.href = '/auth?tab=login'; // Reload luôn và đi tới trang login
+
+};
+
 
 
 const loadCategories = async () => {

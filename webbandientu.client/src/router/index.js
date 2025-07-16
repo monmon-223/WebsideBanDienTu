@@ -106,17 +106,24 @@ const router = createRouter({
  */
 import { useToast } from "vue-toastification";
 import { useAuth } from "@/context/useAuth";
+import { parseJwt, isTokenExpired } from "@/context/jwtHelper";
 
 
 const toast = useToast();
 
+
 router.beforeEach((to, from, next) => {
-  const { isLoggedIn, userRole } = useAuth();
   const token = localStorage.getItem('token');
+  let role = null;
+
+  if (token && !isTokenExpired(token)) {
+    const decoded = parseJwt(token);
+    role = decoded?.role;
+  }
 
   // Nếu route yêu cầu login
   if (to.meta.requiresAuth) {
-    if (!token || !isLoggedIn.value) {
+    if (!token || isTokenExpired(token)) {
       Swal.fire({
         icon: 'warning',
         title: 'Thông báo',
@@ -128,7 +135,7 @@ router.beforeEach((to, from, next) => {
       return;
     }
 
-    if (to.meta.allowedRoles && !to.meta.allowedRoles.includes(userRole.value)) {
+    if (to.meta.allowedRoles && !to.meta.allowedRoles.includes(role)) {
       Swal.fire({
         icon: 'error',
         title: 'Không có quyền',
@@ -139,18 +146,18 @@ router.beforeEach((to, from, next) => {
       });
       return;
     }
-
   }
 
   // Nếu đã login mà cố vào trang auth
-  if ((to.fullPath.includes('/auth') || to.path === '/dang-ky' || to.path === '/dang-nhap') && isLoggedIn.value) {
-    if (userRole.value === 'QuanTri') return next('/admin');
-    if (userRole.value === 'NhanVien') return next('/nhan-vien/xu-ly-don-hang');
-    if (userRole.value === 'KhachHang') return next('/');
+  if ((to.fullPath.includes('/auth') || to.path === '/dang-ky' || to.path === '/dang-nhap') && token && !isTokenExpired(token)) {
+    if (role === 'QuanTri') return next('/admin');
+    if (role === 'NhanVien') return next('/nhan-vien/xu-ly-don-hang');
+    if (role === 'KhachHang') return next('/');
   }
 
   next();
 });
+
 
 
 export default router;

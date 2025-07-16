@@ -67,7 +67,7 @@
 
     <!-- Đăng Xuất -->
     <div class="sidebar-footer" v-if="!isCollapsed">
-      <button class="btn btn-danger modern-btn w-100" @click="logout">
+      <button class="btn btn-danger modern-btn w-100" @click="handleLogout">
         <i class="fas fa-sign-out-alt me-2"></i>Đăng Xuất
       </button>
     </div>
@@ -108,7 +108,14 @@ export default {
       this.isCollapsed = !this.isCollapsed;
       localStorage.setItem('sidebarCollapsed', this.isCollapsed); // Lưu trạng thái
       this.$emit('toggle-sidebar', this.isCollapsed); // Phát sự kiện cho parent
-    }
+    },
+    handleLogout() {
+      
+      const { logout } = useAuth();
+      logout();
+      this.$router.push('/auth');
+      this.showUserMenu = false;
+    },
     
   }
 };
