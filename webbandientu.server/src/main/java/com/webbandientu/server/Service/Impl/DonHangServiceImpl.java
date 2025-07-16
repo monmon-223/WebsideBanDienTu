@@ -265,7 +265,7 @@ public class DonHangServiceImpl implements DonHangService {
 
         String maTaiKhoan = jwtTokenUtil.getUserIdFromToken(token);
 
-        List<DonHangEntity> donHangs = donHangRepository.findByNguoiTao_MaTaiKhoan(maTaiKhoan);
+        List<DonHangEntity> donHangs = donHangRepository.findByNguoiTao_MaTaiKhoanOrderByNgayTaoDesc(maTaiKhoan);
 
         return donHangs.stream().map(donHang -> {
             List<ChiTietDonHangEntity> chiTiets = chiTietDonHangRepository.findByDonHang_MaDonHang(donHang.getMaDonHang());
@@ -284,7 +284,7 @@ public class DonHangServiceImpl implements DonHangService {
 
         String maTaiKhoan = jwtTokenUtil.getUserIdFromToken(token);
 
-        List<DonHangEntity> donHangs = donHangRepository.findByTrangThaiAndNguoiTao_MaTaiKhoan(trangThai, maTaiKhoan);
+        List<DonHangEntity> donHangs = donHangRepository.findByTrangThaiAndNguoiTao_MaTaiKhoanOrderByNgayTaoDesc(trangThai, maTaiKhoan);
 
         return donHangs.stream().map(donHang -> {
             List<ChiTietDonHangEntity> chiTiets = chiTietDonHangRepository.findByDonHang_MaDonHang(donHang.getMaDonHang());

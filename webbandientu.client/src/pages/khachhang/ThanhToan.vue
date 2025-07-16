@@ -304,10 +304,31 @@ onMounted(async () => {
   provinces.value = resProvinces;
 
   const savedSelected = JSON.parse(localStorage.getItem("selectedItems") || "[]");
-  if (!savedSelected.length) return;
+
+  if (!savedSelected.length) {
+    await Swal.fire({
+      icon: "warning",
+      title: "Chưa chọn sản phẩm nào",
+      text: "Vui lòng chọn ít nhất một sản phẩm trước khi thanh toán!",
+      confirmButtonText: "Quay lại giỏ hàng"
+    });
+    window.location.href = "/gio-hang";
+    return;
+  }
 
   const res = await api.get(`/gio-hang`);
   const selected = res.filter(item => savedSelected.includes(item.maChiTiet) && item.soLuongConLai > 0 && !item.spDaXoa);
+
+  if (!selected.length) {
+    await Swal.fire({
+      icon: "warning",
+      title: "Sản phẩm không còn trong giỏ hàng",
+      text: "Có thể sản phẩm đã hết hàng hoặc bị xóa!",
+      confirmButtonText: "Quay lại giỏ hàng"
+    });
+    window.location.href = "/gio-hang";
+    return;
+  }
 
   selectedItems.value = selected;
 
@@ -316,6 +337,7 @@ onMounted(async () => {
     0
   );
 });
+
 
 // --- Watch tỉnh ---
 watch(() => form.value.province, async (newVal) => {

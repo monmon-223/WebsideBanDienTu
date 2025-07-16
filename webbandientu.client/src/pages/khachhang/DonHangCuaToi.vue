@@ -10,34 +10,88 @@
 
     <!-- Filter options -->
     <div class="d-flex flex-wrap gap-2 mb-4">
+      <!-- Tất cả -->
       <button
-        :class="['px-4 py-2 rounded-pill transition ', currentStatus === '' ? ' active-filter bg-blue-600 text-white border border-blue-600 hover:bg-blue-700' : 'bg-white border border-gray-400 text-dark hover:bg-gray-100']"
-        @click="filterByStatus('')">
+        :class="[
+          'px-4 py-2 rounded-pill transition',
+          Array.isArray(currentStatus) && currentStatus.length === 0
+            ? 'active-filter bg-blue-600 text-white border border-blue-600 hover:bg-blue-700'
+            : currentStatus === ''
+            ? 'active-filter bg-blue-600 text-white border border-blue-600 hover:bg-blue-700'
+            : 'bg-white border border-gray-400 text-dark hover:bg-gray-100'
+        ]"
+        @click="filterByStatus('')"
+      >
         Tất cả
       </button>
 
+      <!-- Chờ xử lý -->
       <button
-        :class="['px-4 py-2 rounded-pill transition ', currentStatus === 'Chờ xử lý' ? ' active-filter bg-blue-600 text-white border border-blue-600 hover:bg-blue-700' : 'bg-white border border-gray-400 text-dark hover:bg-gray-100']"
-        @click="filterByStatus('Chờ xử lý')">
+        :class="[
+          'px-4 py-2 rounded-pill transition',
+          currentStatus === 'Chờ xử lý'
+            ? 'active-filter bg-blue-600 text-white border border-blue-600 hover:bg-blue-700'
+            : 'bg-white border border-gray-400 text-dark hover:bg-gray-100'
+        ]"
+        @click="filterByStatus('Chờ xử lý')"
+      >
         Chờ xử lý
       </button>
+
+      <!-- Đang vận chuyển + Chờ thanh toán -->
       <button
-        :class="['px-4 py-2 rounded-pill transition ', currentStatus === 'Đã giao' ? ' active-filter bg-blue-600 text-white border border-blue-600 hover:bg-blue-700' : 'bg-white border border-gray-400 text-dark hover:bg-gray-100']"
-        @click="filterByStatus('Đã giao')">
-        Đã giao
-      </button>
-      <button
-        :class="['px-4 py-2 rounded-pill transition ', currentStatus === 'Đã hủy' ? ' active-filter bg-blue-600 text-white border border-blue-600 hover:bg-blue-700' : 'bg-white border border-gray-400 text-dark hover:bg-gray-100']"
-        @click="filterByStatus('Đã hủy')">
-        Đã hủy
-      </button>
-      <button
-        :class="['px-4 py-2 rounded-pill transition ', currentStatus === 'Past3Months' ? 'active-filter bg-blue-600 text-white border border-blue-600 hover:bg-blue-700' : 'bg-white border border-gray-400 text-dark hover:bg-gray-100']"
-        @click="filterByStatus('Past3Months')">
-        3 tháng gần đây
+        :class="[
+          'px-4 py-2 rounded-pill transition',
+          Array.isArray(currentStatus) &&
+          currentStatus.toString() === ['Đang vận chuyển', 'Chờ thanh toán' , 'Đã Thanh Toán - Đang vận chuyển'].toString()
+            ? 'active-filter bg-blue-600 text-white border border-blue-600 hover:bg-blue-700'
+            : 'bg-white border border-gray-400 text-dark hover:bg-gray-100'
+        ]"
+        @click="filterByStatus(['Đang vận chuyển', 'Chờ thanh toán', 'Đã Thanh Toán - Đang vận chuyển'])"
+      >
+        Đang vận chuyển
       </button>
 
+      <!-- Đã giao -->
+      <button
+        :class="[
+          'px-4 py-2 rounded-pill transition',
+          currentStatus === 'Đã giao'
+            ? 'active-filter bg-blue-600 text-white border border-blue-600 hover:bg-blue-700'
+            : 'bg-white border border-gray-400 text-dark hover:bg-gray-100'
+        ]"
+        @click="filterByStatus('Đã giao')"
+      >
+        Đã giao
+      </button>
+
+      <!-- Đã hủy -->
+      <button
+        :class="[
+          'px-4 py-2 rounded-pill transition',
+          currentStatus === 'Đã hủy'
+            ? 'active-filter bg-blue-600 text-white border border-blue-600 hover:bg-blue-700'
+            : 'bg-white border border-gray-400 text-dark hover:bg-gray-100'
+        ]"
+        @click="filterByStatus('Đã hủy')"
+      >
+        Đã hủy
+      </button>
+
+      <!-- 3 tháng gần đây -->
+      <button
+        :class="[
+          'px-4 py-2 rounded-pill transition',
+          currentStatus === 'Past3Months'
+            ? 'active-filter bg-blue-600 text-white border border-blue-600 hover:bg-blue-700'
+            : 'bg-white border border-gray-400 text-dark hover:bg-gray-100'
+        ]"
+        @click="filterByStatus('Past3Months')"
+      >
+        3 tháng gần đây
+      </button>
     </div>
+
 
 
 
@@ -83,33 +137,67 @@
     <!-- Popup -->
     <div v-if="selectedOrder"
       class="position-fixed top-0 start-0 w-100 h-100 bg-dark bg-opacity-50 d-flex align-items-center justify-content-center"
-      style="z-index: 1050;">
+      style="z-index: 1050;"
+      @click.self="selectedOrder = null"
+    >
       <div class="bg-white rounded shadow p-4"
-        style="width: 90%; max-width: 800px; max-height: 90vh; overflow-y: auto; animation: fadeIn 0.3s;">
-        <button type="button" class="btn-close float-end" @click="selectedOrder = null"></button>
-        <h4 class="fw-bold">Đơn hàng {{ selectedOrder.maDonHang }}</h4>
-        <span
-          :class="['px-3 py-1 rounded-5 text-sm font-medium bg-green-100 text-green-800', getStatusClass(selectedOrder.trangThai)]"
-          style="font-size: 0.85rem;">{{ selectedOrder.trangThai }}</span>
+           style="width: 90%; max-width: 800px; max-height: 90vh; animation: fadeIn 0.3s; position: relative; display: flex; flex-direction: column;">
+        
+        <!-- Đóng -->
+        <button type="button" class="btn-close position-absolute top-0 end-0 m-3" @click="selectedOrder = null"></button>
 
-        <p class="text-muted">Đặt ngày {{ formatDate(selectedOrder.ngayTao) }}</p>
-        <p class="text-muted">Địa chỉ: {{ selectedOrder.diaChiGiaoHang }}</p>
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h4 class="fw-bold">Order #{{ selectedOrder.maDonHang }}</h4>
+          <span :class="['badge px-3 py-2 rounded-pill', getStatusClass(selectedOrder.trangThai)]">
+            {{ selectedOrder.trangThai }}
+          </span>
+        </div>
 
-        <div v-for="item in selectedOrder.danhSachSanPham" :key="item.maSanPham" class="d-flex mb-3 border-bottom pb-3">
-          <img :src="getImageSrc(item.duongDanHinhAnh || defaultImg)" class="rounded border me-3"
-            style="width: 100px; height: 100px; object-fit: cover;" />
-          <div class="flex-fill">
-            <h6 class="mb-1">{{ item.tenSanPham }}</h6>
-            <p class="text-muted mb-0">Số lượng: {{ item.soLuong }}</p>
-            <p class="fw-bold text-dark">{{ formatCurrency(item.giaBan) }}</p>
+        <p class="text-muted mb-4">Đặt ngày {{ formatDate(selectedOrder.ngayTao) }}</p>
+
+        <!-- Danh sách sản phẩm -->
+        <div class="flex-grow-1 overflow-y-auto" style="max-height: 300px;">
+          <div v-for="item in selectedOrder.danhSachSanPham" :key="item.maSanPham"
+            class="d-flex align-items-center border-bottom py-3">
+            <img :src="getImageSrc(item.duongDanHinhAnh || defaultImg)" class="me-3 rounded"
+              style="width: 60px; height: 60px; object-fit: cover;" />
+            <div class="flex-grow-1">
+              <p class="fw-semibold mb-1">{{ item.tenSanPham }}</p>
+              <small class="text-muted d-block">Số lượng: {{ item.soLuong }}</small>
+            </div>
+            <div class="text-end fw-bold">{{ formatCurrency(item.giaBan * item.soLuong) }}</div>
           </div>
         </div>
 
-        <div class="mt-4">
-          <h6 class="fw-bold">Tổng cộng</h6>
-          <p class="fw-bold text-dark">{{ formatCurrency(selectedOrder.tongTien) }}</p>
+        <!-- Giao hàng + Thanh toán -->
+        <div class="row mt-4">
+          <div class="col-md-8 border-end">
+            <h6 class="fw-bold text-muted mb-2">Địa Chỉ Giao Hàng</h6>
+            <p class="mb-0">{{ selectedOrder.diaChiGiaoHang }}</p>
+          </div>
+          <div class="col-md-4 ">
+            <h6 class="fw-bold text-muted mb-2">Phương Thức Thanh Toán</h6>
+            <div v-if="selectedOrder.phuongThucThanhToan === 'card'" class="d-flex align-items-center">
+              <img src="https://cdn-icons-png.flaticon.com/512/196/196578.png" style="width: 30px;" class="me-2" />
+              <div>
+                <small>Visa ending in 1234</small><br />
+                <small>Expires 03/25</small>
+              </div>
+            </div>
+            <div v-else>
+              <small>{{ getPaymentText(selectedOrder.phuongThucThanhToan) }}</small>
+            </div>
+          </div>
         </div>
 
+        <!-- Tổng cộng -->
+        <div class="mt-4 border-top pt-3 d-flex justify-content-between align-items-center">
+          <span class="fw-semibold">Tổng cộng</span>
+          <span class="fw-bold text-primary fs-5">{{ formatCurrency(selectedOrder.tongTien) }}</span>
+        </div>
+
+        <!-- Nút -->
         <button class="btn btn-primary w-100 mt-3">Theo dõi đơn hàng</button>
 
         <button v-if="selectedOrder.trangThai === 'Chờ xử lý' || selectedOrder.trangThai === 'Chờ thanh toán'"
@@ -118,6 +206,8 @@
         </button>
       </div>
     </div>
+    <!-- End Popup -->
+
   </div>
 </template>
 
@@ -135,7 +225,7 @@ export default {
       searchText: "",
       defaultImg: "https://via.placeholder.com/120x120?text=No+Image",
       API_BASE: import.meta.env.VITE_IMAGE_BASE_URL || "http://localhost:8080",
-      currentStatus: "",
+      currentStatus: '',
     };
   },
   computed: {
@@ -157,6 +247,7 @@ export default {
       if (status === "Chờ xử lý") return "bg-warning text-dark";
       if (status === "Chờ thanh toán") return "bg-info text-white";
       if (status === "Đang vận chuyển") return "bg-primary text-white";
+      if (status === "Đã Thanh Toán - Đang vận chuyển") return "bg-primary text-white";
       return "bg-secondary text-white";
     },
     formatCurrency(value) {
@@ -175,24 +266,36 @@ export default {
       const isLink = anhChinh.startsWith("http") || anhChinh.startsWith("//");
       return isLink ? anhChinh : `${this.API_BASE}/${anhChinh}`;
     },
+    getPaymentText(code) {
+      switch (code) {
+        case "cod": return "Thanh toán khi nhận hàng";
+        case "bank": return "Chuyển khoản ngân hàng";
+        case "ewallet": return "Ví điện tử";
+        case "card": return "Thẻ tín dụng/ghi nợ";
+        default: return code;
+      }
+    },
+
     async fetchOrders() {
       try {
-        let res;
-        if (!this.currentStatus) {
-          res = await api.get("/don-hang/khach-hang/tat-ca");
-        } else if (this.currentStatus === "Past3Months") {
-          res = await api.get("/don-hang/khach-hang/tat-ca");
+        let res = await api.get("/don-hang/khach-hang/tat-ca");
+
+        // Lọc theo 3 tháng gần đây
+        if (this.currentStatus === 'Past3Months') {
           const now = new Date();
           const threeMonthsAgo = new Date();
-          threeMonthsAgo.setMonth(threeMonthsAgo.getMonth() - 3);
-          res = res.filter(
-            order => new Date(order.ngayTao) >= threeMonthsAgo
-          );
-        } else {
-          res = await api.get(
-            `/don-hang/khach-hang/trang-thai/${this.currentStatus}`
-          );
+          threeMonthsAgo.setMonth(now.getMonth() - 3);
+          res = res.filter(order => new Date(order.ngayTao) >= threeMonthsAgo);
         }
+        // Lọc theo danh sách trạng thái (tổ hợp)
+        else if (Array.isArray(this.currentStatus)) {
+          res = res.filter(order => this.currentStatus.includes(order.trangThai));
+        }
+        // Lọc theo 1 trạng thái cụ thể
+        else if (this.currentStatus && typeof this.currentStatus === 'string') {
+          res = res.filter(order => order.trangThai === this.currentStatus);
+        }
+
         this.orders = res;
       } catch (error) {
         console.error("Lỗi lấy đơn hàng:", error);
