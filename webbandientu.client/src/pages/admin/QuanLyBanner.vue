@@ -564,7 +564,7 @@ export default {
     },
     getImageUrl(maBanner, duongDan) {
       if (!duongDan) return '/images/error.png';
-      const baseUrl = duongDan.startsWith('http') ? duongDan : `http://localhost:8080${duongDan}`;
+      const baseUrl = duongDan.startsWith('http') ? duongDan : `http://localhost:8080/${duongDan}`;
       return `${baseUrl}?refresh=${this.imageRefreshKey}&t=${Date.now()}`;
     },
     onImageError(event) {

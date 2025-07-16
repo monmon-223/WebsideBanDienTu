@@ -44,7 +44,7 @@
                     {{ order.status }}
                     </span>
                 </td>
-                <td><a href="#" class="text-primary fw-semibold">Xem</a></td>
+                <td><a href="#" class="text-primary fw-semibold"main>Xem</a></td>
                 </tr>
             </tbody>
             </table>
