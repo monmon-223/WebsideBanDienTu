@@ -181,7 +181,7 @@ public class DonHangKhachHangController {
                     log.info("💡 Trạng thái hiện tại: {}", donHang.getTrangThai());
 
                     if ("Chờ thanh toán".equalsIgnoreCase(donHang.getTrangThai())) {
-                    	donHang.setTrangThai("Đang vận chuyển");
+                        donHang.setTrangThai("Đã Thanh Toán - Đang vận chuyển");
                         donHang.setNgayCapNhat(LocalDateTime.now());
                         donHangService.updateDonHang(donHang.getMaDonHang(), donHang);
 
@@ -285,5 +285,4 @@ public class DonHangKhachHangController {
         DonHangEntity updated = donHangService.updateDonHang(maDonHang, donHang);
         return ResponseEntity.ok("Đã cập nhật trạng thái đơn hàng");
     }
-
 }

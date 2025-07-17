@@ -215,8 +215,8 @@ const getImageSrc = (anhChinh) => {
 }
 
 .add-to-cart-btn {
-  background-color: #fff;
-  color: #007bff;
+  background-color: #007bff;
+  color: #fff;
   border: none;
   padding: 6px 14px;
   font-weight: 500;
@@ -227,8 +227,8 @@ const getImageSrc = (anhChinh) => {
 }
 
 .add-to-cart-btn:hover {
-   background-color: #007bff;
-  transform: translateY(-1px);
+  background-color: #0056b3;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
 
 .add-to-cart-btn i {

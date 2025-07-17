@@ -4,11 +4,11 @@ import router from './router';
 
 import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap";
-
 import Toast from "vue-toastification";
 import "vue-toastification/dist/index.css";
-
 import axios from 'axios';
+import GoogleSignInPlugin from 'vue3-google-signin'
+
 
 // ✅ Thiết lập mặc định token cho mọi request
 axios.defaults.headers.common['Authorization'] = 'Bearer ' + localStorage.getItem('token');
@@ -34,6 +34,10 @@ const app = createApp(App);
 app.provide('router', router); // 👈 Thêm dòng này
 
 app.use(router);
+app.use(GoogleSignInPlugin, {
+  clientId: '12275791632-a6oa5h5ii1nas4ddam7rv64rm980b7bi.apps.googleusercontent.com'
+})
+
 app.use(Toast, toastOptions);
 
 // ✅ Mount cuối cùng

@@ -1,8 +1,7 @@
-```vue
 <template>
   <header class="admin-header" :class="{ 'sidebar-collapsed': isSidebarCollapsed }">
     <div class="header-content flex items-center justify-between w-full h-full px-4">
-      <!-- Left Section: Title and System Info -->
+      <!-- Left Section -->
       <div class="header-left flex items-center space-x-4">
         <div class="system-icon">
           <i class="fas fa-cog text-white text-xl"></i>
@@ -10,7 +9,7 @@
         <h1 class="page-title text-xl font-bold text-white">{{ currentPageTitle }}</h1>
       </div>
 
-      <!-- Right Section: User Info and Actions -->
+      <!-- Right Section -->
       <div class="header-right flex items-center space-x-4">
         <div class="user-info relative" @click="toggleUserMenu">
           <div class="flex items-center space-x-2 cursor-pointer">
@@ -19,7 +18,7 @@
             <i class="fas fa-chevron-down text-white text-sm"></i>
           </div>
           <div class="user-menu absolute top-16 right-4 mt-2 bg-gray-800 text-white rounded-md shadow-lg py-2 w-48" v-if="showUserMenu">
-            <button class="user-menu-item w-full text-left px-4 py-2 hover:bg-gray-700 flex items-center" @click="logout">
+            <button class="user-menu-item w-full text-left px-4 py-2 hover:bg-gray-700 flex items-center" @click="handleLogout">
               <i class="fas fa-sign-out-alt mr-2"></i>Đăng Xuất
             </button>
             <button class="user-menu-item w-full text-left px-4 py-2 hover:bg-gray-700 flex items-center" @click="profile">
@@ -34,6 +33,7 @@
 
 <script>
 import { api } from '../../services/api';
+import { useAuth } from '@/context/useAuth'; // import useAuth
 
 export default {
   name: 'Quanlyheader',
@@ -77,10 +77,10 @@ export default {
     toggleUserMenu() {
       this.showUserMenu = !this.showUserMenu;
     },
-    logout() {
-      localStorage.removeItem('token');
-      localStorage.removeItem('sidebarCollapsed');
-      this.$router.push('/dang-nhap');
+    handleLogout() {
+      const { logout } = useAuth();
+      logout();
+      this.$router.push('/auth?tab=login');
       this.showUserMenu = false;
     },
     profile() {
@@ -93,7 +93,6 @@ export default {
   }
 };
 </script>
-
 
 <style scoped>
 @import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css');
@@ -226,4 +225,3 @@ export default {
   }
 }
 </style>
-```

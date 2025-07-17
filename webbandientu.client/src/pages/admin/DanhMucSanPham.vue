@@ -231,5 +231,337 @@ export default {
 
 
 <style scoped>
-/* CSS giữ nguyên như bạn cũ, có thể bổ sung thêm nếu cần */
+@import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css');
+
+/* Main container */
+.danh-muc-management {
+  width: 100%;
+  padding: 0 0.5rem;
+}
+
+/* Card */
+.main-card {
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+/* Card Header */
+.card-header {
+  background: linear-gradient(135deg, #2d3748 0%, #4a5568 100%);
+  color: white;
+  padding: 1.5rem;
+  text-align: center;
+  border: none;
+}
+
+.title {
+  font-family: 'Roboto', sans-serif;
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.header-subtitle {
+  font-family: 'Roboto', sans-serif;
+  font-size: 1rem;
+  color: #e2e8f0;
+}
+
+/* Navigation */
+.nav-container {
+  background: #f7fafc;
+  padding: 1rem;
+}
+
+.nav-pills .nav-link {
+  font-family: 'Roboto', sans-serif;
+  font-size: 1rem;
+  font-weight: 500;
+  color: #4a5568;
+  background: transparent;
+  border-radius: 10px;
+  padding: 0.75rem 1.5rem;
+  transition: all 0.3s ease;
+}
+
+.nav-pills .nav-link:hover {
+  background: rgba(45, 55, 72, 0.1);
+  color: #2d3748;
+}
+
+.nav-pills .nav-link.active {
+  background: linear-gradient(135deg, #2d3748 0%, #4a5568 100%);
+  color: white;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* Content Section */
+.content-section {
+  padding: 1.5rem;
+}
+
+.section-header {
+  margin-bottom: 1rem;
+  border-bottom: 2px solid #e2e8f0;
+  padding-bottom: 0.5rem;
+}
+
+.section-title {
+  font-family: 'Roboto', sans-serif;
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: #2d3748;
+}
+
+/* Search Bar */
+.search-container {
+  max-width: 450px;
+}
+
+.input-group-text {
+  background: #f7fafc;
+  border: 1px solid #e2e8f0;
+  border-right: none;
+  border-radius: 10px 0 0 10px;
+  color: #718096;
+  padding: 0.75rem;
+}
+
+.search-input {
+  font-family: 'Roboto', sans-serif;
+  font-size: 1rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 0 10px 10px 0;
+  padding: 0.75rem;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.search-input:focus {
+  border-color: #2d3748;
+  box-shadow: 0 0 0 4px rgba(45, 55, 72, 0.1);
+}
+/* Table */
+.table-container {
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+}
+
+.modern-table {
+  font-family: 'Roboto', sans-serif;
+  background: #ffffff;
+}
+
+.modern-table thead {
+  background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+}
+
+.modern-table th {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #2d3748;
+  padding: 1rem;
+  text-transform: uppercase;
+}
+
+.modern-table td {
+  font-size: 0.95rem;
+  padding: 1rem;
+  vertical-align: middle;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.table-row:hover {
+  background: rgba(45, 55, 72, 0.05);
+}
+
+/* Buttons */
+.action-btn {
+  font-family: 'Roboto', sans-serif;
+  font-size: 0.9rem;
+  padding: 0.6rem 1rem;
+  border-radius: 10px;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.action-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.modern-btn {
+  font-family: 'Roboto', sans-serif;
+  font-size: 1rem;
+  font-weight: 500;
+  padding: 0.75rem 1.5rem;
+  border-radius: 10px;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.modern-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%);
+  border: none;
+  color: white;
+}
+
+.btn-secondary {
+  background: #9ca3af;
+  border: none;
+  color: white;
+}
+
+.btn-danger {
+  background: #ef4444;
+  border: none;
+  color: white;
+}
+
+.btn-success {
+  background: #10b981;
+  border: none;
+  color: white;
+}
+
+.btn-warning {
+  background: #f59e0b;
+  border: none;
+  color: white;
+}
+
+/* Badges */
+.badge {
+  font-family: 'Roboto', sans-serif;
+  font-size: 0.9rem;
+  padding: 0.5rem 1rem;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+/* Form */
+.form-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  background-color: #ffffff;
+  color: #2d3748;
+}
+
+.form-label {
+  font-family: 'Roboto', sans-serif;
+  font-size: 1rem;
+  font-weight: 500;
+  color: #2d3748;
+  margin-bottom: 0.25rem;
+}
+
+.modern-input {
+  font-family: 'Roboto', sans-serif;
+  font-size: 1rem;
+  border: 2px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 0.75rem;
+  background-color: #ffffff;
+  color: #2d3748;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.modern-input:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2);
+}
+
+/* Toast Notifications */
+.toast-container {
+  z-index: 1050;
+}
+
+.toast {
+  font-family: 'Roboto', sans-serif;
+  background: #2d3748;
+  border: 2px solid #4a5568;
+  border-radius: 12px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+  animation: fadeIn 0.3s ease-out;
+}
+
+.toast-header {
+  background: transparent;
+  border: none;
+  padding: 1rem;
+}
+
+.toast-body {
+  padding: 1rem;
+}
+
+.bg-success {
+  background: #10b981 !important;
+}
+
+.bg-error {
+  background: #ef4444 !important;
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .danh-muc-management {
+    padding: 0;
+  }
+
+  .card-header {
+    padding: 1rem;
+  }
+
+  .title {
+    font-size: 1.5rem;
+  }
+
+  .section-title {
+    font-size: 1.2rem;
+  }
+
+  .nav-pills .nav-link {
+    font-size: 0.9rem;
+    padding: 0.5rem 1rem;
+  }
+
+  .modern-table th,
+  .modern-table td {
+    font-size: 0.85rem;
+    padding: 0.75rem;
+  }
+
+  .action-btn {
+    padding: 0.5rem;
+    font-size: 0.8rem;
+  }
+
+  .btn-group {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .btn-group .action-btn {
+    width: 100%;
+  }
+
+  .modern-input {
+    padding: 0.5rem;
+  }
+}
 </style>

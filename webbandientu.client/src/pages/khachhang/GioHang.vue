@@ -20,26 +20,14 @@
               <label class="ms-2 mb-0">Chọn tất cả</label>
             </div>
 
-            <div 
-              v-for="item in cart.filter(i => !i.spDaXoa)" 
-              :key="item.maChiTiet" 
-              class="cart-item p-3 mb-3 rounded shadow-sm d-flex align-items-center"
-            >
+            <div v-for="item in cart.filter(i => !i.spDaXoa)" :key="item.maChiTiet"
+              class="cart-item p-3 mb-3 rounded shadow-sm d-flex align-items-center">
               <!-- Checkbox và ảnh -->
-              <input
-                type="checkbox"
-                v-model="selectedItems"
-                :value="item.maChiTiet"
-                class="me-2"
-                :disabled="item.soLuongConLai === 0"
-              />
+              <input type="checkbox" v-model="selectedItems" :value="item.maChiTiet" class="me-2"
+                :disabled="item.soLuongConLai === 0" />
 
               <RouterLink :to="`/san-pham/${item.maSanPham}`" class="text-decoration-none">
-                <img
-                  :src="getImageSrc(item.anhChinh)"
-                  class="cart-img me-3"
-                  :alt="item.tenSanPham"
-                />
+                <img :src="getImageSrc(item.anhChinh)" class="cart-img me-3" :alt="item.tenSanPham" />
               </RouterLink>
 
               <div class="flex-grow-1">
@@ -56,23 +44,19 @@
                   <span class="fw-bold text-primary" :style="{ fontSize: '1.2rem' }">
                     {{ (item.giaKhuyenMai || item.gia).toLocaleString() }} ₫
                   </span>
-                  <span
-                    v-if="item.giaKhuyenMai"
-                    class="text-muted text-decoration-line-through mx-2" 
-                    :style="{ fontSize: '1.1rem' }"
-                  >
+                  <span v-if="item.giaKhuyenMai" class="text-muted text-decoration-line-through mx-2"
+                    :style="{ fontSize: '1.1rem' }">
                     {{ item.gia.toLocaleString() }} ₫
                   </span>
                 </div>
 
                 <div class="d-flex align-items-center gap-2">
-                  <button class="qty-btn" @click="updateQuantity(item.maSanPham, Math.max(1, item.soLuong - 1))">-</button>
+                  <button class="qty-btn"
+                    @click="updateQuantity(item.maSanPham, Math.max(1, item.soLuong - 1))">-</button>
                   <span class="fw-bold">{{ item.soLuong }}</span>
-                  <button 
-                    class="qty-btn" 
+                  <button class="qty-btn"
                     @click="updateQuantity(item.maSanPham, Math.min(item.soLuong + 1, item.soLuongConLai))"
-                    :disabled="item.soLuong >= item.soLuongConLai"
-                  >+</button>
+                    :disabled="item.soLuong >= item.soLuongConLai">+</button>
                   <button class="btn ms-3" @click="removeFromCart(item.maSanPham)" style="font-size: 14px;">
                     Xóa
                   </button>
@@ -93,7 +77,7 @@
           </div>
 
 
-          
+
         </div>
       </div>
 
@@ -102,22 +86,22 @@
         <div class="bg-white rounded-3 shadow-sm p-4 sticky-top" style="top: 100px; z-index: 999;">
           <h5 class="fw-bold mb-3 text-dark">Tóm tắt đơn hàng</h5>
 
-            <div class="d-flex justify-content-between mb-2">
-              <span class="text-muted">Tạm tính</span>
-              <span class="fw-medium">{{ selectedTotal.toLocaleString() }} ₫</span>
-            </div>
-            <div class="d-flex justify-content-between mb-2">
-              <span class="text-muted">Vận chuyển</span>
-              <span class="fw-medium">Miễn phí</span>
-            </div>
-            <div class="d-flex justify-content-between mb-3">
-              <span class="text-muted">Thuế</span>
-              <span class="fw-medium">0 ₫</span>
-            </div>
-            <div class="border-top pt-3 d-flex justify-content-between">
-              <span class="fw-semibold text-dark">Tổng cộng</span>
-              <span class="fw-bold text-primary fs-5">{{ selectedTotal.toLocaleString() }} ₫</span>
-            </div>
+          <div class="d-flex justify-content-between mb-2">
+            <span class="text-muted">Tạm tính</span>
+            <span class="fw-medium">{{ selectedTotal.toLocaleString() }} ₫</span>
+          </div>
+          <div class="d-flex justify-content-between mb-2">
+            <span class="text-muted">Vận chuyển</span>
+            <span class="fw-medium">Miễn phí</span>
+          </div>
+          <div class="d-flex justify-content-between mb-3">
+            <span class="text-muted">Thuế</span>
+            <span class="fw-medium">0 ₫</span>
+          </div>
+          <div class="border-top pt-3 d-flex justify-content-between">
+            <span class="fw-semibold text-dark">Tổng cộng</span>
+            <span class="fw-bold text-primary fs-5">{{ selectedTotal.toLocaleString() }} ₫</span>
+          </div>
 
           <div class="mb-3 mt-3">
             <label class="form-label text-muted">Mã giảm giá</label>
@@ -127,9 +111,13 @@
             </div>
           </div>
 
-          <router-link to="/thanh-toan" class="btn btn-primary w-100 mb-2 d-flex align-items-center justify-content-center pulse">
+          <router-link :to="selectedItems.length > 0 ? '/thanh-toan' : '#'"
+            class="btn btn-primary w-100 mb-2 d-flex align-items-center justify-content-center pulse"
+            :class="{ disabled: selectedItems.length === 0 }"
+            @click.prevent="selectedItems.length === 0 && showSelectWarning()">
             <i class="fas fa-lock me-2"></i> Tiến hành thanh toán
           </router-link>
+
 
 
           <div class="d-flex align-items-center mt-2 small text-muted">
@@ -154,39 +142,54 @@
 </template>
 
 <script setup>
+// 📦 Import thư viện & hàm cần dùng
 import { ref, onMounted, computed, inject, watch } from "vue";
 import { api } from "@/services/api";
 import Swal from "sweetalert2";
 
+// 🔁 inject hàm cập nhật số lượng giỏ hàng ở Header
 const loadCartCount = inject("loadCartCount");
-const cart = ref([]);
-const selectedItems = ref([]);
-const selectAll = ref(false);
 
+// 🔘 Biến chính
+const cart = ref([]); // Danh sách sản phẩm trong giỏ
+const selectedItems = ref([]); // Danh sách item được chọn (maChiTiet)
+const selectAll = ref(false); // Trạng thái checkbox chọn tất cả
+
+// 🔗 Base URL để load ảnh
 const API_BASE = import.meta.env.VITE_IMAGE_BASE_URL || "http://localhost:8080";
 
+// ⚠️ Hiển thị alert nếu chưa chọn gì để thanh toán
+const showSelectWarning = () => {
+  Swal.fire({
+    icon: "warning",
+    title: "Chưa chọn sản phẩm",
+    text: "Vui lòng chọn ít nhất một sản phẩm để thanh toán.",
+  });
+};
+
+// 📥 Lấy giỏ hàng từ API
 const getCart = async () => {
   try {
     const res = await api.get(`/gio-hang`);
-    
+
+    // Tự động điều chỉnh số lượng nếu vượt quá số lượng còn lại
     res.forEach(item => {
       if (item.soLuong > item.soLuongConLai && item.soLuongConLai > 0) {
         item.soLuong = item.soLuongConLai;
       }
     });
-    cart.value = res || [];
-    
-    // Lấy danh sách lưu cũ
-    const savedSelected = JSON.parse(localStorage.getItem("selectedItems")) || [];
-    
-    // Chỉ giữ những item còn tồn tại
-    selectedItems.value = savedSelected.filter(id => res.find(item => item.maChiTiet === id));
 
-    // Giữ item còn hàng & chưa xóa
+    cart.value = res || [];
+
+    // Tải lại danh sách item đã chọn từ localStorage
+    const savedSelected = JSON.parse(localStorage.getItem("selectedItems")) || [];
+
+    // Lọc những item vẫn còn tồn tại, còn hàng, và chưa bị xoá
     selectedItems.value = savedSelected.filter(id =>
       res.find(item => item.maChiTiet === id && item.soLuongConLai > 0 && !item.spDaXoa)
     );
-    
+
+    // Cập nhật trạng thái chọn tất cả
     selectAll.value = selectedItems.value.length === res.length;
   } catch (error) {
     console.error("❌ Lỗi lấy giỏ hàng:", error);
@@ -194,7 +197,7 @@ const getCart = async () => {
   }
 };
 
-
+// 🔄 Cập nhật số lượng sản phẩm
 const updateQuantity = async (maSanPham, soLuong) => {
   if (soLuong <= 0) {
     await removeFromCart(maSanPham);
@@ -203,12 +206,13 @@ const updateQuantity = async (maSanPham, soLuong) => {
   try {
     await api.put(`/gio-hang/update`, { maSanPham, soLuong });
     await getCart();
-    await loadCartCount();
+    await loadCartCount(); // Cập nhật biểu tượng giỏ hàng
   } catch (error) {
     console.error("❌ Lỗi cập nhật số lượng:", error);
   }
 };
 
+// ❌ Xoá một sản phẩm khỏi giỏ
 const removeFromCart = async (maSanPham) => {
   const result = await Swal.fire({
     title: "Bạn chắc chắn muốn xóa sản phẩm này?",
@@ -232,6 +236,7 @@ const removeFromCart = async (maSanPham) => {
   }
 };
 
+// ❌ Xoá toàn bộ giỏ hàng
 const clearCart = async () => {
   const result = await Swal.fire({
     title: "Bạn chắc chắn muốn xóa tất cả sản phẩm?",
@@ -245,7 +250,9 @@ const clearCart = async () => {
 
   if (result.isConfirmed) {
     try {
-      const promises = cart.value.map(item => api.delete(`/gio-hang/remove`, { data: { maSanPham: item.maSanPham } }));
+      const promises = cart.value.map(item =>
+        api.delete(`/gio-hang/remove`, { data: { maSanPham: item.maSanPham } })
+      );
       await Promise.all(promises);
       await getCart();
       await loadCartCount();
@@ -256,9 +263,9 @@ const clearCart = async () => {
   }
 };
 
+// ✅ Toggle chọn tất cả sản phẩm
 const toggleSelectAll = () => {
   if (selectAll.value) {
-    // Chỉ chọn các sản phẩm còn hàng
     selectedItems.value = cart.value
       .filter(item => item.soLuongConLai > 0 && !item.spDaXoa)
       .map(item => item.maChiTiet);
@@ -267,53 +274,48 @@ const toggleSelectAll = () => {
   }
 };
 
-
-
-
+// 👁️ Theo dõi selectedItems để cập nhật trạng thái và lưu localStorage
 watch(selectedItems, (newVal) => {
-  // Đếm số item có thể chọn
   const availableItems = cart.value.filter(item => item.soLuongConLai > 0 && !item.spDaXoa);
-  if (newVal.length === availableItems.length) {
-    selectAll.value = true;
-  } else {
-    selectAll.value = false;
-  }
+  selectAll.value = newVal.length === availableItems.length;
 
-  // Lưu vào localStorage
   localStorage.setItem("selectedItems", JSON.stringify(newVal));
 });
 
+// 📊 Tính tổng số lượng trong giỏ
+const cartCount = computed(() =>
+  cart.value.reduce((sum, item) => sum + item.soLuong, 0)
+);
 
+// 📊 Tổng tiền toàn bộ giỏ hàng
+const cartTotal = computed(() =>
+  cart.value.reduce((sum, item) => sum + item.soLuong * (item.giaKhuyenMai || item.gia), 0)
+);
 
-const cartCount = computed(() => cart.value.reduce((sum, item) => sum + item.soLuong, 0));
-const cartTotal = computed(() => cart.value.reduce((sum, item) => sum + item.soLuong * (item.giaKhuyenMai || item.gia), 0));
-
-const selectedTotal = computed(() => {
-  return cart.value
+// 📊 Tổng tiền các item đã chọn
+const selectedTotal = computed(() =>
+  cart.value
     .filter(item => selectedItems.value.includes(item.maChiTiet))
-    .reduce((sum, item) => sum + item.soLuong * (item.giaKhuyenMai || item.gia), 0);
-});
+    .reduce((sum, item) => sum + item.soLuong * (item.giaKhuyenMai || item.gia), 0)
+);
 
+// 🖼️ Xử lý ảnh đại diện sản phẩm
 const getImageSrc = (anhChinh) => {
   if (!anhChinh) return "https://via.placeholder.com/300x200?text=No+Image";
   const isLink = anhChinh.startsWith("http") || anhChinh.startsWith("//");
   return isLink ? anhChinh : `${API_BASE}/${anhChinh}`;
 };
 
+// 🚀 Khi component mount → tải giỏ hàng và load selectedItems từ localStorage
 onMounted(() => {
   getCart();
-  
+
   const savedSelected = JSON.parse(localStorage.getItem("selectedItems"));
   if (savedSelected && Array.isArray(savedSelected)) {
     selectedItems.value = savedSelected;
   }
 });
-
-
 </script>
-
-
-
 
 <style scoped>
 .cart-item {
@@ -364,5 +366,11 @@ onMounted(() => {
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
   margin: 0 auto;
   max-width: 600px;
+}
+
+.disabled {
+  pointer-events: none;
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 </style>

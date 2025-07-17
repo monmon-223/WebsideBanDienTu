@@ -12,6 +12,11 @@ public interface DonHangRepository extends JpaRepository<DonHangEntity, String> 
     List<DonHangEntity> findByTrangThaiAndNguoiTao_MaTaiKhoan(String trangThai, String nguoiTaoId);
     
     Optional<DonHangEntity> findByOrderCode(Long orderCode);
+    
+    List<DonHangEntity> findByNguoiTao_MaTaiKhoanOrderByNgayTaoDesc(String nguoiTaoId);
+
+    List<DonHangEntity> findByTrangThaiAndNguoiTao_MaTaiKhoanOrderByNgayTaoDesc(String trangThai, String nguoiTaoId);
+
 
 
 }

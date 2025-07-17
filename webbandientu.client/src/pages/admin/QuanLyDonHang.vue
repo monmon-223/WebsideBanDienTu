@@ -24,8 +24,14 @@
               </label>
               <select v-model="filterTrangThai" class="form-select modern-input" @change="fetchDonHangList">
                 <option value="">Tất cả</option>
-                <option v-for="status in trangThaiOptions" :key="status" :value="status">{{ status }}</option>
+                <option 
+                  v-for="option in trangThaiOptions" 
+                  :key="option.value" 
+                  :value="option.value">
+                  {{ option.label }}
+                </option>
               </select>
+
             </div>
           </div>
           <div class="col-md-3">
@@ -83,11 +89,33 @@
                   <td class="fw-bold text-primary">{{ donHang.maDonHang }}</td>
                   <td class="fw-medium">{{ donHang.ngayTao }}</td>
                   <td class="text-muted">{{ donHang.tenNguoiTao || 'Chưa có tên' }}</td>
-                  <td>
-                    <select v-model="donHang.trangThai" class="form-select modern-input" :class="getStatusClass(donHang.trangThai)" @change="updateTrangThai(donHang)">
-                      <option v-for="status in trangThaiOptions" :key="status" :value="status">{{ status }}</option>
-                    </select>
+                  <td class="position-relative">
+                    <div class="dropdown-status">
+                      <span
+                        :class="getStatusClass(donHang.trangThai) + ' status-badge'"
+                        @click="donHang.showStatusDropdown = !donHang.showStatusDropdown"
+                        style="cursor:pointer;"
+                      >
+                        {{ donHang.trangThai }}
+                        <i class="fas fa-chevron-down ms-2"></i>
+                      </span>
+                      <ul
+                        v-if="donHang.showStatusDropdown"
+                        class="dropdown-menu-status shadow"
+                        @mouseleave="donHang.showStatusDropdown = false"
+                      >
+                        <li
+                          v-for="option in trangThaiOptions"
+                          :key="option.value"
+                          @click="changeStatusDropdown(donHang, option.value)"
+                          :class="['dropdown-item-status', {active: donHang.trangThai === option.value}]"
+                        >
+                          {{ option.label }}
+                        </li>
+                      </ul>
+                    </div>
                   </td>
+                  
                   <td>{{ donHang.tongGiaTri.toLocaleString('vi-VN') }}</td>
                   <td>
                     <button @click="showChiTiet(donHang.maDonHang)" class="btn btn-info btn-sm action-btn">
@@ -138,7 +166,7 @@
                     <tbody>
                       <tr v-for="chiTiet in chiTietList" :key="chiTiet.maChiTiet" class="table-row">
                         <td>
-                          <img v-if="chiTiet.mediaChinhUrl" :src="chiTiet.mediaChinhUrl" alt="Hình ảnh sản phẩm" class="media-thumbnail" />
+                          <img v-if="chiTiet.mediaChinhUrl" :src="getImageSrc(chiTiet.mediaChinhUrl) " alt="Hình ảnh sản phẩm" class="media-thumbnail" />
                           <span v-else class="text-danger">Không có ảnh</span>
                         </td>
                         <td class="fw-medium">{{ chiTiet.tenSanPham || 'Chưa có tên' }}</td>
@@ -448,6 +476,7 @@
 import { api } from '../../services/api'; // Đường dẫn import tuỳ dự án của bạn
 
 export default {
+
   name: 'QuanLyDonHang',
   data() {
     return {
@@ -484,7 +513,14 @@ export default {
         mediaChinhUrl: '',
         maChiTiet: ''
       },
-      trangThaiOptions: ['Chờ xử lý', 'Chờ thanh toán', 'Đang vận chuyển', 'Đã giao', 'Hủy bỏ'],
+      trangThaiOptions: [
+        { label: 'Chờ xử lý', value: 'Chờ xử lý' },
+        { label: 'Chờ thanh toán', value: 'Chờ thanh toán' },
+        { label: 'Đang vận chuyển', value: 'Đang vận chuyển' },
+        { label: 'Đã giao', value: 'Đã giao' },
+        { label: 'Hủy đơn', value: 'Đã hủy' } // Hiển thị "Hủy đơn", backend nhận "Đã hủy"
+      ],
+
       trangThaiVanChuyenOptions: ['Chờ giao', 'Đang giao', 'Đã giao', 'Hủy'],
       priceRanges: [
         { value: '0-99000', label: '0 - 99,000 VND' },
@@ -492,7 +528,8 @@ export default {
         { value: '200000-299000', label: '200,000 - 299,000 VND' },
         { value: '300000-399000', label: '300,000 - 399,000 VND' },
         { value: '400000+', label: '400,000 VND trở lên' }
-      ]
+      ],
+      API_BASE: import.meta.env.VITE_IMAGE_BASE_URL || "http://localhost:8080",
     };
   },
   watch: {
@@ -511,6 +548,12 @@ export default {
     this.fetchBrands();
   },
   methods: {
+    getImageSrc(anhChinh) {
+      if (!anhChinh)
+        return "https://via.placeholder.com/300x200?text=No+Image";
+      const isLink = anhChinh.startsWith("http") || anhChinh.startsWith("//");
+      return isLink ? anhChinh : `${this.API_BASE}/${anhChinh}`;
+    },
     async fetchDonHangList() {
       try {
         const params = {};
@@ -625,7 +668,8 @@ export default {
         case 'Chờ thanh toán': return 'badge bg-info';
         case 'Đang vận chuyển': return 'badge bg-primary';
         case 'Đã giao': return 'badge bg-success';
-        case 'Hủy bỏ': return 'badge bg-danger';
+        case 'Đã hủy': return 'badge bg-danger';
+        case 'Đã Thanh Toán - Đang vận chuyển': return 'badge bg-primary';
         default: return '';
       }
     },
@@ -666,7 +710,7 @@ export default {
     async fetchMediaChinhUrl(maSanPham) {
       try {
         const response = await api.get(`/admin/media-san-pham/chinh/${maSanPham}`);
-        return response.duongDan ? `http://localhost:8080/${response.duongDan}` : '';
+        return response.duongDan ? response.duongDan : '';
       } catch (error) {
         console.error('Lỗi media:', error);
         return '';
@@ -763,6 +807,15 @@ export default {
       this.fetchProductList();
       this.showAddModal = true;
     },
+   
+    changeStatusDropdown(donHang, newStatus) {
+      if (donHang.trangThai !== newStatus) {
+        donHang.trangThai = newStatus;
+        this.updateTrangThai(donHang);
+      }
+      this.$set(donHang, 'showStatusDropdown', false);
+    },
+  
     closeAddModal() {
       this.showAddModal = false;
       this.productList = [];
@@ -1198,6 +1251,53 @@ export default {
     margin: 0.25rem;
   }
 }
+
+.dropdown-status {
+  display: inline-block;
+  position: relative;
+}
+.status-badge {
+  transition: box-shadow 0.2s;
+  box-shadow: 0 2px 8px rgba(59,130,246,0.08);
+  padding-right: 1.5rem;
+  user-select: none;
+  
+}
+.status-badge:hover {
+  box-shadow: 0 4px 16px rgba(59,130,246,0.15);
+  opacity: 0.95;
+}
+.dropdown-menu-status {
+  width: 180px;
+  position: absolute;
+  top: 110%;
+  left: 0;
+  min-width: 160px;
+  background: #fff;
+  border-radius: 10px;
+  z-index: 100;
+  padding: 0.5rem 0;
+  margin: 0;
+  list-style: none;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+}
+
+.dropdown-item-status {
+  padding: 0.5rem 1.25rem;
+  cursor: pointer;
+  font-size: 1rem;
+  color: #2d3748;
+  transition: background 0.2s, color 0.2s;
+  
+}
+.dropdown-item-status:hover,
+.dropdown-item-status.active {
+  background: #f3f4f6;
+  color: #2563eb;
+  font-weight: 600;
+}
+
 
 /* Animations */
 @keyframes fadeIn {

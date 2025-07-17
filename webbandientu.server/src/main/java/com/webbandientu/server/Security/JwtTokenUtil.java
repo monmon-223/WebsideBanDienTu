@@ -19,14 +19,17 @@ public class JwtTokenUtil {
     }
 
     // Sinh token với subject là mã tài khoản
-    public String generateToken(String maTaiKhoan) {
+    public String generateToken(String maTaiKhoan, String email, String role) {
         return Jwts.builder()
-                .setSubject(maTaiKhoan) // thông tin chính trong token
-                .setIssuedAt(new Date()) // ngày phát hành
-                .setExpiration(new Date(System.currentTimeMillis() + EXPIRATION_TIME)) // hết hạn sau 24h
-                .signWith(getSigningKey(), SignatureAlgorithm.HS256) // ✅ đúng cho JJWT < 0.10// ký token
+                .setSubject(maTaiKhoan)     // vẫn giữ sub = id
+                .claim("email", email)      // 👈 thêm email
+                .claim("role", role)
+                .setIssuedAt(new Date())
+                .setExpiration(new Date(System.currentTimeMillis() + EXPIRATION_TIME))
+                .signWith(getSigningKey(), SignatureAlgorithm.HS256)
                 .compact();
     }
+
 
     // Lấy mã tài khoản từ token
     public String getUserIdFromToken(String token) {
