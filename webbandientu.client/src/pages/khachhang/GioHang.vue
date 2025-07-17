@@ -310,7 +310,7 @@ const selectedTotal = computed(() => {
 });
 
 const getImageSrc = (anhChinh) => {
-  if (!anhChinh) return "https://via.placeholder.com/300x200?text=No+Image";
+  if (!anhChinh) return "https://cdnv2.tgdd.vn/mwg-static/common/News/1569924/9.jpg";
   const isLink = anhChinh.startsWith("http") || anhChinh.startsWith("//");
   return isLink ? anhChinh : `${API_BASE}/${anhChinh}`;
 };

@@ -14,6 +14,8 @@ import com.webbandientu.server.Service.MediaSanPhamService;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
@@ -24,11 +26,16 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class GioHangServiceImpl implements GioHangService {
 
-    private final GioHangRepository gioHangRepository;
-    private final ChiTietGioHangRepository chiTietGioHangRepository;
-    private final TaiKhoanRepository taiKhoanRepository;
-    private final SanPhamRepository sanPhamRepository;
-    private final MediaSanPhamService mediaSanPhamService;
+	@Autowired
+    private GioHangRepository gioHangRepository;
+	@Autowired
+    private ChiTietGioHangRepository chiTietGioHangRepository;
+	@Autowired
+    private TaiKhoanRepository taiKhoanRepository;
+	@Autowired
+    private SanPhamRepository sanPhamRepository;
+    @Autowired
+    private MediaSanPhamService mediaSanPhamService;
 
     // private String getCurrentUserId() {
     //     String email = (String) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
@@ -55,11 +62,14 @@ public class GioHangServiceImpl implements GioHangService {
         TaiKhoanEntity taiKhoan = getCurrentUser();
 
         return gioHangRepository.findByTaiKhoan(taiKhoan)
-                .orElseGet(() -> gioHangRepository.save(GioHangEntity.builder()
-                        .maGioHang(UUID.randomUUID().toString())
-                        .taiKhoan(taiKhoan)
-                        .build()));
+                .orElseGet(() -> {
+                    GioHangEntity gioHang = new GioHangEntity();
+                    gioHang.setTaiKhoan(taiKhoan);
+                    // UUID sẽ được tự sinh trong @PrePersist nếu chưa có
+                    return gioHangRepository.save(gioHang);
+                });
     }
+
 
     @Override
     public List<ChiTietGioHangEntity> getCartDetails() {
@@ -84,16 +94,19 @@ public class GioHangServiceImpl implements GioHangService {
                 .orElseThrow(() -> new RuntimeException("Sản phẩm không tồn tại"));
 
         ChiTietGioHangEntity chiTiet = chiTietGioHangRepository.findByGioHangAndSanPham(gioHang, sanPham)
-                .orElseGet(() -> ChiTietGioHangEntity.builder()
-                        .maChiTiet(UUID.randomUUID().toString())
-                        .gioHang(gioHang)
-                        .sanPham(sanPham)
-                        .soLuong(0)
-                        .build());
+                .orElseGet(() -> {
+                    ChiTietGioHangEntity newChiTiet = new ChiTietGioHangEntity();
+                    newChiTiet.setGioHang(gioHang);
+                    newChiTiet.setSanPham(sanPham);
+                    newChiTiet.setSoLuong(0);
+                    // UUID sẽ được sinh trong @PrePersist
+                    return newChiTiet;
+                });
 
         chiTiet.setSoLuong(chiTiet.getSoLuong() + soLuong);
         chiTietGioHangRepository.save(chiTiet);
     }
+
 
     @Override
     @Transactional

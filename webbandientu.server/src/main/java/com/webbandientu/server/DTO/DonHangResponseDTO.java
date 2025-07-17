@@ -25,5 +25,109 @@ public class DonHangResponseDTO {
     private long tongTien;
     private String phuongThucThanhToan;
     private String noiDungChuyenKhoan;
+	public String getMaDonHang() {
+		return maDonHang;
+	}
+	public void setMaDonHang(String maDonHang) {
+		this.maDonHang = maDonHang;
+	}
+	public LocalDateTime getNgayTao() {
+		return ngayTao;
+	}
+	public void setNgayTao(LocalDateTime ngayTao) {
+		this.ngayTao = ngayTao;
+	}
+	public String getNguoiTao() {
+		return nguoiTao;
+	}
+	public void setNguoiTao(String nguoiTao) {
+		this.nguoiTao = nguoiTao;
+	}
+	public String getTrangThai() {
+		return trangThai;
+	}
+	public void setTrangThai(String trangThai) {
+		this.trangThai = trangThai;
+	}
+	public String getDiaChiGiaoHang() {
+		return diaChiGiaoHang;
+	}
+	public void setDiaChiGiaoHang(String diaChiGiaoHang) {
+		this.diaChiGiaoHang = diaChiGiaoHang;
+	}
+	public String getPhuongThucGiaoHang() {
+		return phuongThucGiaoHang;
+	}
+	public void setPhuongThucGiaoHang(String phuongThucGiaoHang) {
+		this.phuongThucGiaoHang = phuongThucGiaoHang;
+	}
+	public String getMaTaiKhoan() {
+		return maTaiKhoan;
+	}
+	public void setMaTaiKhoan(String maTaiKhoan) {
+		this.maTaiKhoan = maTaiKhoan;
+	}
+	public String getMaKhuyenMai() {
+		return maKhuyenMai;
+	}
+	public void setMaKhuyenMai(String maKhuyenMai) {
+		this.maKhuyenMai = maKhuyenMai;
+	}
+	public LocalDateTime getNgayCapNhat() {
+		return ngayCapNhat;
+	}
+	public void setNgayCapNhat(LocalDateTime ngayCapNhat) {
+		this.ngayCapNhat = ngayCapNhat;
+	}
+	public String getNguoiCapNhat() {
+		return nguoiCapNhat;
+	}
+	public void setNguoiCapNhat(String nguoiCapNhat) {
+		this.nguoiCapNhat = nguoiCapNhat;
+	}
+	public boolean isDaXoa() {
+		return daXoa;
+	}
+	public void setDaXoa(boolean daXoa) {
+		this.daXoa = daXoa;
+	}
+	public LocalDateTime getNgayXoa() {
+		return ngayXoa;
+	}
+	public void setNgayXoa(LocalDateTime ngayXoa) {
+		this.ngayXoa = ngayXoa;
+	}
+	public String getNguoiXoa() {
+		return nguoiXoa;
+	}
+	public void setNguoiXoa(String nguoiXoa) {
+		this.nguoiXoa = nguoiXoa;
+	}
+	public String getNguoiDuyet() {
+		return nguoiDuyet;
+	}
+	public void setNguoiDuyet(String nguoiDuyet) {
+		this.nguoiDuyet = nguoiDuyet;
+	}
+	public long getTongTien() {
+		return tongTien;
+	}
+	public void setTongTien(long tongTien) {
+		this.tongTien = tongTien;
+	}
+	public String getPhuongThucThanhToan() {
+		return phuongThucThanhToan;
+	}
+	public void setPhuongThucThanhToan(String phuongThucThanhToan) {
+		this.phuongThucThanhToan = phuongThucThanhToan;
+	}
+	public String getNoiDungChuyenKhoan() {
+		return noiDungChuyenKhoan;
+	}
+	public void setNoiDungChuyenKhoan(String noiDungChuyenKhoan) {
+		this.noiDungChuyenKhoan = noiDungChuyenKhoan;
+	}
+    
+    
 } 
 	

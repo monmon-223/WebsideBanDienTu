@@ -12,30 +12,14 @@
       <div class="nav-container">
         <ul class="nav nav-pills nav-justified mb-3" id="myTab" role="tablist">
           <li class="nav-item" role="presentation">
-            <button
-              class="nav-link active"
-              id="list-tab"
-              data-bs-toggle="tab"
-              data-bs-target="#list"
-              type="button"
-              role="tab"
-              aria-controls="list"
-              aria-selected="true"
-            >
+            <button class="nav-link active" id="list-tab" data-bs-toggle="tab" data-bs-target="#list" type="button"
+              role="tab" aria-controls="list" aria-selected="true">
               <i class="fas fa-list me-2"></i> Danh Sách Sản Phẩm
             </button>
           </li>
           <li class="nav-item" role="presentation">
-            <button
-              class="nav-link"
-              id="detail-tab"
-              data-bs-toggle="tab"
-              data-bs-target="#detail"
-              type="button"
-              role="tab"
-              aria-controls="detail"
-              aria-selected="false"
-            >
+            <button class="nav-link" id="detail-tab" data-bs-toggle="tab" data-bs-target="#detail" type="button"
+              role="tab" aria-controls="detail" aria-selected="false">
               <i class="fas fa-info-circle me-2"></i> Nội Dung Chi Tiết
             </button>
           </li>
@@ -57,13 +41,8 @@
                 <span class="input-group-text">
                   <i class="fas fa-search"></i>
                 </span>
-                <input
-                  v-model="filterText"
-                  type="text"
-                  class="form-control search-input"
-                  placeholder="Tìm theo tên sản phẩm..."
-                  @input="filterSanPham"
-                />
+                <input v-model="filterText" type="text" class="form-control search-input"
+                  placeholder="Tìm theo tên sản phẩm..." @input="filterSanPham" />
               </div>
             </div>
             <div class="table-container">
@@ -108,26 +87,32 @@
                     <form @submit.prevent="saveThongTin" v-if="formMode !== 'view'">
                       <div class="mb-4">
                         <label class="form-label">Mô Tả</label>
-                        <textarea v-model="thongTinForm.moTa" class="form-control modern-input" rows="4" :disabled="formMode === 'edit' && !isEditing" required></textarea>
+                        <textarea v-model="thongTinForm.moTa" class="form-control modern-input" rows="4"
+                          :disabled="formMode === 'edit' && !isEditing" required></textarea>
                       </div>
                       <div class="mb-4">
                         <label class="form-label">Danh Sách Đặc Tính</label>
-                        <textarea v-model="thongTinForm.danhSachDacTinh" class="form-control modern-input" rows="4" :disabled="formMode === 'edit' && !isEditing" required></textarea>
+                        <textarea v-model="thongTinForm.danhSachDacTinh" class="form-control modern-input" rows="4"
+                          :disabled="formMode === 'edit' && !isEditing" required></textarea>
                       </div>
                       <div class="d-flex justify-content-end gap-3">
                         <button v-if="formMode === 'create'" type="submit" class="btn btn-primary modern-btn">
                           <i class="fas fa-save me-2"></i> Lưu Thông Tin
                         </button>
-                        <button v-if="formMode === 'edit' && !isEditing" type="button" class="btn btn-warning modern-btn" @click="enableEdit">
+                        <button v-if="formMode === 'edit' && !isEditing" type="button"
+                          class="btn btn-warning modern-btn" @click="enableEdit">
                           <i class="fas fa-edit me-2"></i> Chỉnh Sửa Thông Tin
                         </button>
-                        <button v-if="formMode === 'edit' && isEditing" type="submit" class="btn btn-primary modern-btn">
+                        <button v-if="formMode === 'edit' && isEditing" type="submit"
+                          class="btn btn-primary modern-btn">
                           <i class="fas fa-save me-2"></i> Cập Nhật Thông Tin
                         </button>
-                        <button v-if="formMode === 'view'" type="button" class="btn btn-info modern-btn" @click="viewDetails">
+                        <button v-if="formMode === 'view'" type="button" class="btn btn-info modern-btn"
+                          @click="viewDetails">
                           <i class="fas fa-eye me-2"></i> Xem Nội Dung Chi Tiết
                         </button>
-                        <button v-if="formMode === 'view'" type="button" class="btn btn-warning modern-btn" @click="editThongTin(thongTinForm.maSanPham)">
+                        <button v-if="formMode === 'view'" type="button" class="btn btn-warning modern-btn"
+                          @click="editThongTin(thongTinForm.maSanPham)">
                           <i class="fas fa-edit me-2"></i> Sửa
                         </button>
                       </div>
@@ -139,7 +124,8 @@
                         <button type="button" class="btn btn-info modern-btn" @click="viewDetails">
                           <i class="fas fa-eye me-2"></i> Xem Nội Dung Chi Tiết
                         </button>
-                        <button type="button" class="btn btn-warning modern-btn" @click="editThongTin(thongTinForm.maSanPham)">
+                        <button type="button" class="btn btn-warning modern-btn"
+                          @click="editThongTin(thongTinForm.maSanPham)">
                           <i class="fas fa-edit me-2"></i> Sửa
                         </button>
                       </div>
@@ -165,7 +151,8 @@
 
             <!-- Bảng Nội Dung Đang Hoạt Động -->
             <h4 class="mb-3">Nội Dung Đang Hoạt Động</h4>
-            <div v-if="sortedNoiDungChiTietList.length > 0 && sortedNoiDungChiTietList.some(item => !item.daXoa)" class="table-container">
+            <div v-if="sortedNoiDungChiTietList.length > 0 && sortedNoiDungChiTietList.some(item => !item.daXoa)"
+              class="table-container">
               <div class="table-responsive">
                 <table class="table table-hover modern-table">
                   <thead>
@@ -173,29 +160,15 @@
                       <th style="width: 15%;"><i class="fas fa-heading me-2"></i> Tên Phần</th>
                       <th style="width: 35%;"><i class="fas fa-align-left me-2"></i> Nội Dung</th>
                       <th style="width: 10%;"><i class="fas fa-sort-numeric-up me-2"></i> Thứ Tự</th>
-                      <th style="width: 20%;"><i class="fas fa-image me-2"></i> Media</th>
                       <th style="width: 20%;"><i class="fas fa-cogs me-2"></i> Hành Động</th>
                     </tr>
                   </thead>
                   <tbody>
-                    <tr v-for="item in sortedNoiDungChiTietList.filter(item => !item.daXoa)" :key="item.maNoiDung" class="table-row">
+                    <tr v-for="item in sortedNoiDungChiTietList.filter(item => !item.daXoa)" :key="item.maNoiDung"
+                      class="table-row">
                       <td>{{ item.tenPhan || 'Chưa có' }}</td>
                       <td class="text-muted">{{ item.noiDung || 'Chưa có' }}</td>
                       <td>{{ item.thuTu !== null ? item.thuTu : 'Chưa đặt' }}</td>
-                      <td>
-                        <div v-if="item.media && item.media.length > 0" class="image-container">
-                          <img
-                            :src="getImageUrl(item.media.find(m => m.maMedia === item.maMedia)?.duongDan || '')"
-                            alt="Media"
-                            class="media-thumbnail"
-                            @error="onImageError"
-                          />
-                        </div>
-                        <span v-else class="no-image">
-                          <i class="fas fa-image"></i>
-                          <span>Không có</span>
-                        </span>
-                      </td>
                       <td>
                         <button @click="editDetail(item.maNoiDung)" class="btn btn-warning btn-sm action-btn">
                           <i class="fas fa-edit me-2"></i> Sửa
@@ -213,7 +186,8 @@
 
             <!-- Bảng Nội Dung Đã Xóa -->
             <h4 class="mb-3">Nội Dung Đã Xóa</h4>
-            <div v-if="sortedNoiDungChiTietList.length > 0 && sortedNoiDungChiTietList.some(item => item.daXoa)" class="table-container">
+            <div v-if="sortedNoiDungChiTietList.length > 0 && sortedNoiDungChiTietList.some(item => item.daXoa)"
+              class="table-container">
               <div class="table-responsive">
                 <table class="table table-hover modern-table">
                   <thead>
@@ -221,29 +195,16 @@
                       <th style="width: 15%;"><i class="fas fa-heading me-2"></i> Tên Phần</th>
                       <th style="width: 35%;"><i class="fas fa-align-left me-2"></i> Nội Dung</th>
                       <th style="width: 10%;"><i class="fas fa-sort-numeric-up me-2"></i> Thứ Tự</th>
-                      <th style="width: 20%;"><i class="fas fa-image me-2"></i> Media</th>
                       <th style="width: 20%;"><i class="fas fa-cogs me-2"></i> Hành Động</th>
                     </tr>
                   </thead>
                   <tbody>
-                    <tr v-for="item in sortedNoiDungChiTietList.filter(item => item.daXoa)" :key="item.maNoiDung" class="table-row">
+                    <tr v-for="item in sortedNoiDungChiTietList.filter(item => item.daXoa)" :key="item.maNoiDung"
+                      class="table-row">
                       <td>{{ item.tenPhan || 'Chưa có' }}</td>
-                      <td class="text-muted">{{ item.noiDung || 'Chưa có' }}</td>
+                      <td class="text-muted" v-html="item.noiDung || 'Chưa có'"></td>
+
                       <td>{{ item.thuTu !== null ? item.thuTu : 'Chưa đặt' }}</td>
-                      <td>
-                        <div v-if="item.media && item.media.length > 0" class="image-container">
-                          <img
-                            :src="getImageUrl(item.media.find(m => m.maMedia === item.maMedia)?.duongDan || '')"
-                            alt="Media"
-                            class="media-thumbnail"
-                            @error="onImageError"
-                          />
-                        </div>
-                        <span v-else class="no-image">
-                          <i class="fas fa-image"></i>
-                          <span>Không có</span>
-                        </span>
-                      </td>
                       <td>
                         <button @click="activateDetail(item.maNoiDung)" class="btn btn-success btn-sm action-btn">
                           <i class="fas fa-undo me-2"></i> Kích Hoạt
@@ -278,39 +239,11 @@
                         </div>
                         <div class="col-12">
                           <label class="form-label">Nội Dung</label>
-                          <textarea v-model="detailForm.noiDung" class="form-control modern-input" rows="4" required></textarea>
+                          <CKEditorWrapper :key="detailForm.maNoiDung" v-model="detailForm.noiDung" />
                         </div>
                         <div class="col-md-6 col-12">
                           <label class="form-label">Thứ Tự</label>
                           <input v-model.number="detailForm.thuTu" type="number" class="form-control modern-input" />
-                        </div>
-                        <div class="col-md-6 col-12">
-                          <label class="form-label">Media</label>
-                          <div class="media-preview-container mb-3">
-                            <div v-if="selectedMediaPreview" class="media-preview" style="z-index: 1052;">
-                              <img :src="selectedMediaPreview" alt="Preview" class="preview-image" />
-                            </div>
-                            <div v-else-if="existingMedia && existingMedia.length > 0" class="media-preview">
-                              <img :src="getImageUrl(existingMedia[0].duongDan)" alt="Current Media" class="preview-image" />
-                              <button v-if="detailMode === 'edit' && detailForm.maMedia" @click="removeMedia(detailForm.maMedia)" type="button" class="btn btn-danger btn-sm remove-btn">
-                                <i class="fas fa-trash"></i>
-                              </button>
-                            </div>
-                            <div v-else class="no-image">
-                              <i class="fas fa-image"></i>
-                              <span>Chưa chọn ảnh</span>
-                            </div>
-                          </div>
-                          <input type="file" class="form-control modern-input" @change="handleMediaFileChange" />
-                          <button
-                            type="button"
-                            class="btn btn-primary modern-btn mt-3 w-100"
-                            @click="detailMode === 'add' ? addMedia() : updateMedia()"
-                            :disabled="!selectedMediaFile"
-                          >
-                            <i class="fas fa-upload me-2"></i> {{ detailMode === 'add' ? 'Thêm Media' : 'Cập Nhật Media' }}
-                          </button>
-                          <small class="text-muted">Chọn file để xem trước và tải lên.</small>
                         </div>
                       </div>
                       <div class="d-flex justify-content-end gap-3 mt-4">
@@ -325,7 +258,8 @@
             </div>
 
             <!-- Modal Xác Nhận Xóa -->
-            <div v-if="showDeleteConfirmModal" class="modal fade show d-block" tabindex="-1" @click.self="closeDeleteConfirmModal">
+            <div v-if="showDeleteConfirmModal" class="modal fade show d-block" tabindex="-1"
+              @click.self="closeDeleteConfirmModal">
               <div class="modal-overlay"></div>
               <div class="modal-dialog modal-dialog-centered modal-md">
                 <div class="modal-content modern-modal" style="z-index: 1051;">
@@ -360,8 +294,10 @@
       <div class="toast-container position-fixed bottom-0 end-0 p-3">
         <div v-if="notification.show" :class="`toast show bg-${notification.type} text-white`" role="alert">
           <div class="toast-header">
-            <i :class="`fas ${notification.type === 'success' ? 'fa-check-circle' : notification.type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'} me-2`"></i>
-            <strong class="me-auto">{{ notification.type === 'success' ? 'Thành công' : notification.type === 'error' ? 'Lỗi' : 'Cảnh báo' }}</strong>
+            <i
+              :class="`fas ${notification.type === 'success' ? 'fa-check-circle' : notification.type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'} me-2`"></i>
+            <strong class="me-auto">{{ notification.type === 'success' ? 'Thành công' : notification.type === 'error' ?
+              'Lỗi' : 'Cảnh báo' }}</strong>
             <button type="button" class="btn-close btn-close-white" @click="clearNotification"></button>
           </div>
           <div class="toast-body">
@@ -375,9 +311,14 @@
 
 <script>
 import { api } from '../../services/api';
+import CKEditorWrapper from '../../components/CKEditorWrapperAdmin.vue';
+
 const API_BASE = import.meta.env.VITE_IMAGE_BASE_URL || 'http://localhost:8080';
 
 export default {
+  components: {
+    CKEditorWrapper
+  },
   data() {
     return {
       sanPhamList: [],
@@ -401,7 +342,8 @@ export default {
         noiDung: '',
         thuTu: null,
         maThongTin: '',
-        maMedia: null
+        maMedia: null,
+        maSanPham: '',
       },
       selectedMaNoiDung: '',
       noiDungChiTietList: [],
@@ -432,6 +374,25 @@ export default {
         this.filteredList = [...this.sanPhamList];
       } catch (e) {
         this.showNotification('Không thể tải danh sách sản phẩm', 'error');
+      }
+    },
+    async editDetail(maNoiDung) {
+      try {
+        const res = await api.get(`admin/noi-dung-chi-tiet/${maNoiDung}`);
+        this.detailForm = {
+          maNoiDung: res.maNoiDung,
+          tenPhan: res.tenPhan,
+          noiDung: res.noiDung,
+          thuTu: res.thuTu,
+          maThongTin: res.maThongTin,
+          maMedia: res.maMedia,
+          maSanPham: res.maSanPham
+        };
+        console.log('Loaded detailForm:', this.detailForm.noiDung);
+        this.detailMode = 'edit';
+        this.showDetailModal = true;
+      } catch (error) {
+        this.showNotification('Lỗi tải nội dung chi tiết', 'error');
       }
     },
     filterSanPham() {
@@ -527,6 +488,7 @@ export default {
       tab.show();
     },
     openAddDetailModal() {
+      this.fetchSanPhamList();
       // Fix ở đây: luôn gán maThongTin từ thongTinForm hoặc selectedMaThongTin
       this.detailForm = {
         maNoiDung: '',
@@ -541,58 +503,59 @@ export default {
       this.selectedMediaFile = null;
       this.selectedMediaPreview = '';
       this.showDetailModal = true;
-      
+
     },
     async saveDetail() {
-  try {
-    let maMedia = this.detailForm.maMedia;
+      try {
+        let maMedia = this.detailForm.maMedia;
 
-    // Nếu có file mới
-    if (this.selectedMediaFile) {
-      // 👉 Sử dụng api.uploadFile chuẩn
-      const mediaRes = await api.uploadFile(
-        'admin/media-san-pham/upload',
-        this.selectedMediaFile,
-        {
-          maSanPham: this.thongTinForm.maSanPham,
-          maNoiDung: this.detailForm.maNoiDung || ''
+        // Nếu có file mới
+        if (this.selectedMediaFile) {
+          // 👉 Sử dụng api.uploadFile chuẩn
+          const mediaRes = await api.uploadFile(
+            'admin/media-san-pham/upload',
+            this.selectedMediaFile,
+            {
+              maSanPham: this.thongTinForm.maSanPham,
+              maNoiDung: this.detailForm.maNoiDung || ''
+            }
+          );
+
+          maMedia = mediaRes.maMedia;
+          this.existingMedia = [{ maMedia, duongDan: mediaRes.duongDan }];
         }
-      );
 
-      maMedia = mediaRes.maMedia;
-      this.existingMedia = [{ maMedia, duongDan: mediaRes.duongDan }];
-    }
-
-    // Dữ liệu text
-    const data = {
-      tenPhan: this.detailForm.tenPhan,
-      noiDung: this.detailForm.noiDung,
-      thuTu: this.detailForm.thuTu,
-      maThongTin: this.detailForm.maThongTin,
-      maMedia: maMedia || null
-    };
+        // Dữ liệu text
+        const data = {
+          tenPhan: this.detailForm.tenPhan,
+          noiDung: this.detailForm.noiDung,
+          thuTu: this.detailForm.thuTu,
+          maThongTin: this.detailForm.maThongTin,
+          maSanPham: this.detailForm.maSanPham,
+          maMedia: maMedia || null
+        };
 
 
-    console.log('🟢 Sending data to API:', data);
+        console.log('🟢 Sending data to API:', data);
 
-    if (this.detailMode === 'add') {
-      const res = await api.post('admin/noi-dung-chi-tiet', data);
-      this.detailForm.maNoiDung = res.maNoiDung;
-      this.noiDungChiTietList.push({ ...this.detailForm, media: this.existingMedia });
-      this.showNotification('Thêm nội dung thành công!', 'success');
-    } else {
-      await api.put(`admin/noi-dung-chi-tiet/${this.detailForm.maNoiDung}`, data);
-      const index = this.noiDungChiTietList.findIndex(i => i.maNoiDung === this.detailForm.maNoiDung);
-      if (index !== -1) this.noiDungChiTietList[index] = { ...this.detailForm, media: this.existingMedia };
-      this.showNotification('Cập nhật nội dung thành công!', 'success');
-    }
+        if (this.detailMode === 'add') {
+          const res = await api.post('admin/noi-dung-chi-tiet', data);
+          this.detailForm.maNoiDung = res.maNoiDung;
+          this.noiDungChiTietList.push({ ...this.detailForm, media: this.existingMedia });
+          this.showNotification('Thêm nội dung thành công!', 'success');
+        } else {
+          await api.put(`admin/noi-dung-chi-tiet/${this.detailForm.maNoiDung}`, data);
+          const index = this.noiDungChiTietList.findIndex(i => i.maNoiDung === this.detailForm.maNoiDung);
+          if (index !== -1) this.noiDungChiTietList[index] = { ...this.detailForm, media: this.existingMedia };
+          this.showNotification('Cập nhật nội dung thành công!', 'success');
+        }
 
-    this.closeDetailModal();
-    await this.fetchNoiDungChiTietList();
-  } catch (e) {
-    this.showNotification('Lỗi khi lưu nội dung chi tiết', 'error');
-  }
-},
+        this.closeDetailModal();
+        await this.fetchNoiDungChiTietList();
+      } catch (e) {
+        this.showNotification('Lỗi khi lưu nội dung chi tiết', 'error');
+      }
+    },
 
 
     async deleteDetailConfirmed() {
@@ -623,7 +586,7 @@ export default {
     // Kiểm tra xem chuỗi ảnh có bắt đầu bằng "http", "https" hoặc "//" không
     getImageUrl(anhChinh) {
       if (!anhChinh) {
-        return "https://via.placeholder.com/300x200?text=No+Image";
+        return "https://cdnv2.tgdd.vn/mwg-static/common/News/1569924/9.jpg";
       }
       const isLink = anhChinh.startsWith("http") || anhChinh.startsWith("//");
       if (isLink) {
@@ -651,7 +614,8 @@ export default {
       this.selectedMediaFile = null;
       this.selectedMediaPreview = '';
       this.existingMedia = [];
-    },
+    }
+    ,
     confirmDeleteDetail(maNoiDung) {
       this.selectedMaNoiDung = maNoiDung;
       this.showDeleteConfirmModal = true;
@@ -1197,7 +1161,14 @@ export default {
 
 /* Animations */
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 </style>

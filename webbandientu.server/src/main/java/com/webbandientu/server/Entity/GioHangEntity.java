@@ -25,6 +25,24 @@ public class GioHangEntity {
             maGioHang = java.util.UUID.randomUUID().toString();
         }
     }
+
+	public String getMaGioHang() {
+		return maGioHang;
+	}
+
+	public void setMaGioHang(String maGioHang) {
+		this.maGioHang = maGioHang;
+	}
+
+	public TaiKhoanEntity getTaiKhoan() {
+		return taiKhoan;
+	}
+
+	public void setTaiKhoan(TaiKhoanEntity taiKhoan) {
+		this.taiKhoan = taiKhoan;
+	}
+    
+    
 }
 
 

@@ -9,4 +9,30 @@ public class TaoDonHangRequestDTO {
     private List<KiemTraTonKhoDTO> items;
     private int tongTien;
     private String phuongThucThanhToan; // "cod", "bank", "ewallet", "card"
+	public UserInfoDTO getUserInfo() {
+		return userInfo;
+	}
+	public void setUserInfo(UserInfoDTO userInfo) {
+		this.userInfo = userInfo;
+	}
+	public List<KiemTraTonKhoDTO> getItems() {
+		return items;
+	}
+	public void setItems(List<KiemTraTonKhoDTO> items) {
+		this.items = items;
+	}
+	public int getTongTien() {
+		return tongTien;
+	}
+	public void setTongTien(int tongTien) {
+		this.tongTien = tongTien;
+	}
+	public String getPhuongThucThanhToan() {
+		return phuongThucThanhToan;
+	}
+	public void setPhuongThucThanhToan(String phuongThucThanhToan) {
+		this.phuongThucThanhToan = phuongThucThanhToan;
+	}
+    
+    
 }
