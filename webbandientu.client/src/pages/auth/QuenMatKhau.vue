@@ -10,14 +10,23 @@
           {{ headerSubtitle }}
         </p>
       </div>
+      
 
       <!-- icon -->
-      <div class="rounded-circle d-flex align-items-center justify-content-center mx-auto mt-5 mb-3" style="width: 80px; height: 80px; background-color: #e8f0fe;">
-        <svg xmlns="http://www.w3.org/2000/svg" class="text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width: 40px; height: 40px;">
+      <!-- Icon thay đổi theo bước -->
+      <div v-if="step === 1 || step === 3" class="rounded-circle d-flex align-items-center justify-content-center mx-auto mt-4 mb-3"
+          style="width: 80px; height: 80px; background-color: #e8f0fe;">
+        <!-- Step 1: Nhập email -->
+        <svg  xmlns="http://www.w3.org/2000/svg" class="text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width: 40px; height: 40px;">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
         </svg>
+
       </div>
 
+      <div v-if="step === 2" class="rounded-circle bg-success bg-opacity-10 d-flex align-items-center mt-4 mb-2 justify-content-center mx-auto " style="width: 80px; height: 80px;">
+          <i class="fas fa-envelope text-success fs-3"></i>
+      </div>
+      
       <div class="card-body">
         <!-- Step 1 -->
         <form @submit.prevent="handleSendOtp" v-if="step === 1">
@@ -48,6 +57,9 @@
             <i v-if="loading" class="fas fa-spinner fa-spin me-2"></i>
             {{ loading ? "Đang xác minh..." : "Xác minh OTP" }}
           </button>
+          <div class=" pt-3 text-center text-muted small">
+            <p class="mb-0">Vì lý do bảo mật, mã OTP này sẽ hết hạn sau 5 phút.</p>
+          </div>
         </form>
 
         <!-- Step 3 -->

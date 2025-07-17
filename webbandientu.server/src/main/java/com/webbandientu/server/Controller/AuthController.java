@@ -1,6 +1,7 @@
 package com.webbandientu.server.Controller;
 
 import com.webbandientu.server.Entity.TaiKhoanEntity;
+
 import com.webbandientu.server.Entity.ThongTinNguoiDungEntity;
 import com.webbandientu.server.Request.DangKyRequest;
 import com.webbandientu.server.Security.JwtTokenUtil;
@@ -9,9 +10,18 @@ import com.webbandientu.server.Service.TaiKhoanService;
 import com.webbandientu.server.Request.OtpRequest.SendOtpRequest;
 import com.webbandientu.server.Request.OtpRequest.VerifyOtpRequest;
 import com.webbandientu.server.Request.OtpRequest.ResetPasswordRequest;
+import com.webbandientu.server.Config.PasswordConfig;
 
 
+import com.google.api.client.googleapis.auth.oauth2.GoogleIdToken;
+import com.google.api.client.googleapis.auth.oauth2.GoogleIdTokenVerifier;
+import com.google.api.client.googleapis.auth.oauth2.GooglePublicKeysManager;
+import com.google.api.client.json.jackson2.JacksonFactory;
+import com.google.api.client.http.javanet.NetHttpTransport;
+import org.springframework.beans.factory.annotation.Value;
 
+import java.security.SecureRandom;
+import java.util.Collections;
 
 
 import lombok.RequiredArgsConstructor;
@@ -34,135 +44,280 @@ public class AuthController {
     private final PasswordEncoder passwordEncoder;
     private final OTPService otpService;
 
+    @Value("${google.client-id}")
+    private String googleClientId;
+
+    /**
+     * 📌 Đăng nhập bằng Email và Mật khẩu
+     */
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody Map<String, String> loginData) {
         String email = loginData.get("email");
         String matKhau = loginData.get("matKhau");
 
-        // 🔎 Kiểm tra tồn tại email
+        // ✅ Tìm tài khoản theo email
         TaiKhoanEntity tk = taiKhoanService.getByEmail(email).orElse(null);
 
-        // 🚫 Nếu không tồn tại hoặc sai mật khẩu → trả chung
+        // ❌ Không tồn tại hoặc sai mật khẩu
         if (tk == null || !passwordEncoder.matches(matKhau, tk.getMatKhau())) {
             return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
-                .body(Map.of(
-                    "status", "fail",
-                    "message", "Email hoặc mật khẩu không chính xác"
-                ));
+                .body(Map.of("status", "fail", "message", "Email hoặc mật khẩu không chính xác"));
         }
 
-        // 🚫 Kiểm tra tài khoản bị xóa
+        // ❌ Tài khoản bị xoá hoặc vô hiệu hóa
         if (tk.isDaXoa()) {
             return ResponseEntity
                 .status(HttpStatus.FORBIDDEN)
-                .body(Map.of(
-                    "status", "fail",
-                    "message", "Tài khoản đã bị xóa hoặc vô hiệu hóa"
-                ));
+                .body(Map.of("status", "fail", "message", "Tài khoản đã bị xóa hoặc vô hiệu hóa"));
         }
 
-        // ✅ Đăng nhập thành công → tạo token
+        // ✅ Tạo JWT token và lưu
         String token = jwtTokenUtil.generateToken(tk.getMaTaiKhoan(), tk.getEmail(), tk.getVaiTro());
         tk.setToken(token);
         taiKhoanService.save(tk);
 
-        // ✅ Lấy thông tin người dùng
+        // ✅ Lấy thông tin người dùng kèm theo
         ThongTinNguoiDungEntity thongTin = taiKhoanService.getThongTinByTaiKhoanId(tk.getMaTaiKhoan()).orElse(null);
 
         Map<String, Object> res = new HashMap<>();
         res.put("status", "success");
         res.put("message", "Đăng nhập thành công");
         res.put("token", token);
-        res.put("role", tk.getVaiTro() != null ? tk.getVaiTro() : "");
+        res.put("role", tk.getVaiTro());
         res.put("maTaiKhoan", tk.getMaTaiKhoan());
-        res.put("hoTen", thongTin != null && thongTin.getHoTen() != null ? thongTin.getHoTen() : "");
-        res.put("gioiTinh", thongTin != null && thongTin.getGioiTinh() != null ? thongTin.getGioiTinh() : "");
-        res.put("anhDaiDien", thongTin != null && thongTin.getAnhDaiDien() != null ? thongTin.getAnhDaiDien() : "");
-        res.put("email", tk.getEmail() != null ? tk.getEmail() : "");
-        res.put("soDienThoai", thongTin != null && thongTin.getDienThoai() != null ? thongTin.getDienThoai() : "");
+        res.put("email", tk.getEmail());
+        res.put("hoTen", thongTin != null ? thongTin.getHoTen() : "");
+        res.put("gioiTinh", thongTin != null ? thongTin.getGioiTinh() : "");
+        res.put("anhDaiDien", thongTin != null ? thongTin.getAnhDaiDien() : "");
+        res.put("soDienThoai", thongTin != null ? thongTin.getDienThoai() : "");
 
         return ResponseEntity.ok(res);
-
     }
 
-    @PostMapping("/register")
-    public ResponseEntity<?> register(@RequestBody DangKyRequest request) {
-        // 🔎 Kiểm tra email tồn tại
-        if (taiKhoanService.getByEmail(request.getEmail()).isPresent()) {
-            return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body(Map.of(
-                    "status", "fail",
-                    "message", "Email đã tồn tại trong hệ thống"
+    /**
+     * 📌 Đăng nhập bằng Google OAuth2 (idToken)
+     */
+    @PostMapping("/google")
+    public ResponseEntity<?> loginWithGoogle(@RequestBody Map<String, String> body) {
+    	String idTokenString = body.get("credential");
+        System.out.println("Received idToken: " + idTokenString);
+        try {
+            // ✅ Xác minh token từ Google
+            GoogleIdTokenVerifier verifier = new GoogleIdTokenVerifier.Builder(
+                    new NetHttpTransport(), JacksonFactory.getDefaultInstance())
+                    .setAudience(Collections.singletonList(googleClientId))
+                    .build();
+
+            GoogleIdToken idToken = verifier.verify(idTokenString);
+            if (idToken != null) {
+                GoogleIdToken.Payload payload = idToken.getPayload();
+                String email = payload.getEmail();
+                String name = (String) payload.get("name");
+                String picture = (String) payload.get("picture");
+
+                // ✅ Nếu tài khoản chưa tồn tại thì tạo mới
+                TaiKhoanEntity tk = taiKhoanService.getByEmail(email).orElse(null);
+                if (tk == null) {
+                    String rawPassword = PasswordConfig.generateSecurePassword(); // tạo mật khẩu ngẫu nhiên
+                    String encodedPassword = passwordEncoder.encode(rawPassword);
+
+                    // Tạo tài khoản
+                    tk = TaiKhoanEntity.builder()
+                            .email(email)
+                            .matKhau(encodedPassword)
+                            .vaiTro("KhachHang")
+                            .build();
+                    taiKhoanService.save(tk);
+
+                    // Tạo thông tin người dùng
+                    ThongTinNguoiDungEntity info = ThongTinNguoiDungEntity.builder()
+                            .taiKhoan(tk)
+                            .hoTen(name)
+                            .anhDaiDien(picture)
+                            .build();
+                    taiKhoanService.saveThongTin(info);
+                }
+
+                // ✅ Tạo token mới
+                String token = jwtTokenUtil.generateToken(tk.getMaTaiKhoan(), tk.getEmail(), tk.getVaiTro());
+                tk.setToken(token);
+                taiKhoanService.save(tk);
+
+                ThongTinNguoiDungEntity thongTin = taiKhoanService.getThongTinByTaiKhoanId(tk.getMaTaiKhoan()).orElse(null);
+
+                return ResponseEntity.ok(Map.of(
+                        "status", "success",
+                        "token", token,
+                        "email", tk.getEmail(),
+                        "hoTen", thongTin != null ? thongTin.getHoTen() : name,
+                        "anhDaiDien", thongTin != null ? thongTin.getAnhDaiDien() : picture,
+                        "maTaiKhoan", tk.getMaTaiKhoan(),
+                        "role", tk.getVaiTro()
                 ));
+            } else {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                        .body(Map.of("status", "fail", "message", "Token không hợp lệ"));
+            }
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("status", "fail", "message", "Lỗi xác minh token"));
+        }
+    }
+
+    
+    /**
+     * 📌 Đăng nhập bằng Facebook OAuth2 (accessToken)
+     */
+    @PostMapping("/facebook")
+    public ResponseEntity<?> loginWithFacebook(@RequestBody Map<String, String> body) {
+        String accessToken = body.get("accessToken");
+        if (accessToken == null || accessToken.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(Map.of("status", "fail", "message", "Access token không hợp lệ"));
         }
 
-        // ✅ Mã hoá mật khẩu
+        try {
+            // 📡 Gọi Facebook Graph API để lấy thông tin người dùng
+            String url = "https://graph.facebook.com/me?fields=id,name,email,picture&access_token=" + accessToken;
+            java.net.URL fbUrl = new java.net.URL(url);
+            java.io.InputStream is = fbUrl.openStream();
+            java.util.Scanner scanner = new java.util.Scanner(is).useDelimiter("\\A");
+            String result = scanner.hasNext() ? scanner.next() : "";
+
+            com.fasterxml.jackson.databind.ObjectMapper objectMapper = new com.fasterxml.jackson.databind.ObjectMapper();
+            Map<String, Object> fbData = objectMapper.readValue(result, Map.class);
+
+            String email = (String) fbData.get("email"); // Facebook có thể không trả email
+            String name = (String) fbData.get("name");
+            Map picture = (Map) fbData.get("picture");
+            Map data = (Map) picture.get("data");
+            String pictureUrl = (String) data.get("url");
+
+            if (email == null || email.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                        .body(Map.of("status", "fail", "message", "Không thể lấy email từ tài khoản Facebook"));
+            }
+
+            // 🔍 Tìm hoặc tạo tài khoản
+            TaiKhoanEntity tk = taiKhoanService.getByEmail(email).orElse(null);
+            if (tk == null) {
+                String randomPassword = PasswordConfig.generateSecurePassword();
+                String encodedPassword = passwordEncoder.encode(randomPassword);
+
+                tk = TaiKhoanEntity.builder()
+                        .email(email)
+                        .matKhau(encodedPassword)
+                        .vaiTro("KhachHang")
+                        .build();
+                taiKhoanService.save(tk);
+
+                ThongTinNguoiDungEntity thongTin = ThongTinNguoiDungEntity.builder()
+                        .taiKhoan(tk)
+                        .hoTen(name)
+                        .anhDaiDien(pictureUrl)
+                        .build();
+                taiKhoanService.saveThongTin(thongTin);
+            }
+
+            // 🎫 Tạo token
+            String token = jwtTokenUtil.generateToken(tk.getMaTaiKhoan(), tk.getEmail(), tk.getVaiTro());
+            tk.setToken(token);
+            taiKhoanService.save(tk);
+
+            ThongTinNguoiDungEntity thongTin = taiKhoanService.getThongTinByTaiKhoanId(tk.getMaTaiKhoan()).orElse(null);
+
+            return ResponseEntity.ok(Map.of(
+                    "status", "success",
+                    "token", token,
+                    "email", tk.getEmail(),
+                    "hoTen", thongTin != null ? thongTin.getHoTen() : name,
+                    "anhDaiDien", thongTin != null ? thongTin.getAnhDaiDien() : pictureUrl,
+                    "maTaiKhoan", tk.getMaTaiKhoan(),
+                    "role", tk.getVaiTro()
+            ));
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("status", "fail", "message", "Lỗi xác minh Facebook token"));
+        }
+    }
+
+    /**
+     * 📌 Đăng ký tài khoản thông thường
+     */
+    @PostMapping("/register")
+    public ResponseEntity<?> register(@RequestBody DangKyRequest request) {
+        if (taiKhoanService.getByEmail(request.getEmail()).isPresent()) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(Map.of("status", "fail", "message", "Email đã tồn tại trong hệ thống"));
+        }
+
         String encodedPassword = passwordEncoder.encode(request.getMatKhau());
 
-        // ✅ Tạo tài khoản
         TaiKhoanEntity taiKhoan = TaiKhoanEntity.builder()
-            .email(request.getEmail())
-            .matKhau(encodedPassword)
-            .vaiTro("KhachHang")
-            .build();
-
+                .email(request.getEmail())
+                .matKhau(encodedPassword)
+                .vaiTro("KhachHang")
+                .build();
         taiKhoanService.save(taiKhoan);
 
-        // ✅ Tạo thông tin người dùng
         ThongTinNguoiDungEntity thongTin = ThongTinNguoiDungEntity.builder()
-            .taiKhoan(taiKhoan)
-            .hoTen(request.getHoTen())
-            .dienThoai(request.getDienThoai())
-            .gioiTinh(request.getGioiTinh())
-            .build();
+                .taiKhoan(taiKhoan)
+                .hoTen(request.getHoTen())
+                .dienThoai(request.getDienThoai())
+                .gioiTinh(request.getGioiTinh())
+                .build();
+        taiKhoanService.saveThongTin(thongTin);
 
-        taiKhoanService.saveThongTin(thongTin); // Hàm này bạn cần có trong service
-
-        return ResponseEntity.ok(Map.of(
-            "status", "success",
-            "message", "Đăng ký thành công"
-        ));
+        return ResponseEntity.ok(Map.of("status", "success", "message", "Đăng ký thành công"));
     }
-    
-   
-    // ✅ Gửi OTP quên mật khẩu
+
+    /**
+     * 📌 Gửi mã OTP khi quên mật khẩu
+     */
     @PostMapping("/send-otp-quen-mk")
     public ResponseEntity<?> sendOtp(@RequestBody SendOtpRequest request) {
         String message = request.getCustomMessage() != null && !request.getCustomMessage().isEmpty()
-            ? request.getCustomMessage()
-            : "Bạn đã yêu cầu đặt lại mật khẩu trên hệ thống";
+                ? request.getCustomMessage()
+                : "Bạn đã yêu cầu đặt lại mật khẩu trên hệ thống";
 
         boolean sent = otpService.sendOTP(request.getEmail(), message);
         if (sent) {
             return ResponseEntity.ok(Map.of("status", "success", "message", "OTP đã được gửi đến email của bạn"));
         } else {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("status", "fail", "message", "Email không tồn tại hoặc bị vô hiệu hóa"));
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(Map.of("status", "fail", "message", "Email không tồn tại hoặc bị vô hiệu hóa"));
         }
     }
 
-    // ✅ Xác minh OTP
+    /**
+     * 📌 Xác minh mã OTP
+     */
     @PostMapping("/verify-otp-quen-mk")
     public ResponseEntity<?> verifyOtp(@RequestBody VerifyOtpRequest request) {
         boolean valid = otpService.verifyOTP(request.getEmail(), request.getOtp());
         if (valid) {
             return ResponseEntity.ok(Map.of("status", "success", "message", "OTP hợp lệ, bạn có thể đặt lại mật khẩu"));
         } else {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("status", "fail", "message", "OTP không đúng hoặc đã hết hạn"));
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(Map.of("status", "fail", "message", "OTP không đúng hoặc đã hết hạn"));
         }
     }
 
-    // ✅ Đặt lại mật khẩu
+    /**
+     * 📌 Đặt lại mật khẩu mới sau khi xác minh OTP
+     */
     @PostMapping("/reset-password-quen-mk")
     public ResponseEntity<?> resetPassword(@RequestBody ResetPasswordRequest request) {
         boolean reset = otpService.resetPassword(request.getEmail(), request.getOtp(), request.getNewPassword());
         if (reset) {
             return ResponseEntity.ok(Map.of("status", "success", "message", "Mật khẩu đã được đặt lại thành công"));
         } else {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("status", "fail", "message", "Không thể đặt lại mật khẩu. Vui lòng kiểm tra OTP hoặc thử lại"));
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(Map.of("status", "fail", "message", "Không thể đặt lại mật khẩu. Vui lòng kiểm tra OTP hoặc thử lại"));
         }
     }
-    
 
 }
