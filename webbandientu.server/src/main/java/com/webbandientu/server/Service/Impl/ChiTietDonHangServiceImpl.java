@@ -29,8 +29,8 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class ChiTietDonHangServiceImpl implements ChiTietDonHangService {
 	
-	
-    private final TaiKhoanRepository taiKhoanRepository;
+	@Autowired
+    private TaiKhoanRepository taiKhoanRepository;
 
 
 

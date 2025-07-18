@@ -642,7 +642,7 @@ export default {
     },
     getImageUrl(maMedia, duongDan) {
       if (!duongDan) {
-        return "https://via.placeholder.com/300x200?text=No+Image";
+        return "https://cdnv2.tgdd.vn/mwg-static/common/News/1569924/9.jpg";
       }
       const isLink = duongDan.startsWith("http") || duongDan.startsWith("//");
       if (isLink) {

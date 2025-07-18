@@ -89,4 +89,110 @@ public class MediaSanPhamEntity {
     public void preUpdate() {
         ngayCapNhat = LocalDateTime.now();
     }
+
+	public String getMaMedia() {
+		return maMedia;
+	}
+
+	public void setMaMedia(String maMedia) {
+		this.maMedia = maMedia;
+	}
+
+	public SanPhamEntity getSanPham() {
+		return sanPham;
+	}
+
+	public void setSanPham(SanPhamEntity sanPham) {
+		this.sanPham = sanPham;
+	}
+
+	public String getTenMedia() {
+		return tenMedia;
+	}
+
+	public void setTenMedia(String tenMedia) {
+		this.tenMedia = tenMedia;
+	}
+
+	public String getDuongDan() {
+		return duongDan;
+	}
+
+	public void setDuongDan(String duongDan) {
+		this.duongDan = duongDan;
+	}
+
+	public boolean isLaChinh() {
+		return laChinh;
+	}
+
+	public void setLaChinh(boolean laChinh) {
+		this.laChinh = laChinh;
+	}
+
+	public NhomMediaSanPhamEntity getNhomMedia() {
+		return nhomMedia;
+	}
+
+	public void setNhomMedia(NhomMediaSanPhamEntity nhomMedia) {
+		this.nhomMedia = nhomMedia;
+	}
+
+	public LocalDateTime getNgayTao() {
+		return ngayTao;
+	}
+
+	public void setNgayTao(LocalDateTime ngayTao) {
+		this.ngayTao = ngayTao;
+	}
+
+	public TaiKhoanEntity getNguoiTao() {
+		return nguoiTao;
+	}
+
+	public void setNguoiTao(TaiKhoanEntity nguoiTao) {
+		this.nguoiTao = nguoiTao;
+	}
+
+	public LocalDateTime getNgayCapNhat() {
+		return ngayCapNhat;
+	}
+
+	public void setNgayCapNhat(LocalDateTime ngayCapNhat) {
+		this.ngayCapNhat = ngayCapNhat;
+	}
+
+	public TaiKhoanEntity getNguoiCapNhat() {
+		return nguoiCapNhat;
+	}
+
+	public void setNguoiCapNhat(TaiKhoanEntity nguoiCapNhat) {
+		this.nguoiCapNhat = nguoiCapNhat;
+	}
+
+	public boolean isDaXoa() {
+		return daXoa;
+	}
+
+	public void setDaXoa(boolean daXoa) {
+		this.daXoa = daXoa;
+	}
+
+	public LocalDateTime getNgayXoa() {
+		return ngayXoa;
+	}
+
+	public void setNgayXoa(LocalDateTime ngayXoa) {
+		this.ngayXoa = ngayXoa;
+	}
+
+	public TaiKhoanEntity getNguoiXoa() {
+		return nguoiXoa;
+	}
+
+	public void setNguoiXoa(TaiKhoanEntity nguoiXoa) {
+		this.nguoiXoa = nguoiXoa;
+	}
+    
+    
 }

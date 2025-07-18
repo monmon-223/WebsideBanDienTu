@@ -76,4 +76,126 @@ public class TaiKhoanEntity {
     public void preUpdate() {
         ngayCapNhat = LocalDateTime.now();
     }
+
+	public String getMaTaiKhoan() {
+		return maTaiKhoan;
+	}
+
+	public void setMaTaiKhoan(String maTaiKhoan) {
+		this.maTaiKhoan = maTaiKhoan;
+	}
+
+	public String getMatKhau() {
+		return matKhau;
+	}
+
+	public void setMatKhau(String matKhau) {
+		this.matKhau = matKhau;
+	}
+
+	public String getVaiTro() {
+		return vaiTro;
+	}
+
+	public void setVaiTro(String vaiTro) {
+		this.vaiTro = vaiTro;
+	}
+
+	public String getEmail() {
+		return email;
+	}
+
+	public void setEmail(String email) {
+		this.email = email;
+	}
+
+	public String getToken() {
+		return token;
+	}
+
+	public void setToken(String token) {
+		this.token = token;
+	}
+
+	public LocalDateTime getNgayTao() {
+		return ngayTao;
+	}
+
+	public void setNgayTao(LocalDateTime ngayTao) {
+		this.ngayTao = ngayTao;
+	}
+
+	public TaiKhoanEntity getNguoiTao() {
+		return nguoiTao;
+	}
+
+	public void setNguoiTao(TaiKhoanEntity nguoiTao) {
+		this.nguoiTao = nguoiTao;
+	}
+
+	public LocalDateTime getNgayCapNhat() {
+		return ngayCapNhat;
+	}
+
+	public void setNgayCapNhat(LocalDateTime ngayCapNhat) {
+		this.ngayCapNhat = ngayCapNhat;
+	}
+
+	public TaiKhoanEntity getNguoiCapNhat() {
+		return nguoiCapNhat;
+	}
+
+	public void setNguoiCapNhat(TaiKhoanEntity nguoiCapNhat) {
+		this.nguoiCapNhat = nguoiCapNhat;
+	}
+
+	public boolean isDaXoa() {
+		return daXoa;
+	}
+
+	public void setDaXoa(boolean daXoa) {
+		this.daXoa = daXoa;
+	}
+
+	public LocalDateTime getNgayXoa() {
+		return ngayXoa;
+	}
+
+	public void setNgayXoa(LocalDateTime ngayXoa) {
+		this.ngayXoa = ngayXoa;
+	}
+
+	public TaiKhoanEntity getNguoiXoa() {
+		return nguoiXoa;
+	}
+
+	public void setNguoiXoa(TaiKhoanEntity nguoiXoa) {
+		this.nguoiXoa = nguoiXoa;
+	}
+
+	public String getOtpCode() {
+		return otpCode;
+	}
+
+	public void setOtpCode(String otpCode) {
+		this.otpCode = otpCode;
+	}
+
+	public LocalDateTime getOtpExpiration() {
+		return otpExpiration;
+	}
+
+	public void setOtpExpiration(LocalDateTime otpExpiration) {
+		this.otpExpiration = otpExpiration;
+	}
+
+	public Boolean getOtpVerified() {
+		return otpVerified;
+	}
+
+	public void setOtpVerified(Boolean otpVerified) {
+		this.otpVerified = otpVerified;
+	}
+    
+    
 }

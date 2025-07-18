@@ -18,6 +18,8 @@ import com.google.api.client.googleapis.auth.oauth2.GoogleIdTokenVerifier;
 import com.google.api.client.googleapis.auth.oauth2.GooglePublicKeysManager;
 import com.google.api.client.json.jackson2.JacksonFactory;
 import com.google.api.client.http.javanet.NetHttpTransport;
+
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 
 import java.security.SecureRandom;
@@ -38,11 +40,14 @@ import java.util.Map;
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor
 public class AuthController {
-
-    private final TaiKhoanService taiKhoanService;
-    private final JwtTokenUtil jwtTokenUtil;
-    private final PasswordEncoder passwordEncoder;
-    private final OTPService otpService;
+	@Autowired
+    private TaiKhoanService taiKhoanService;
+	@Autowired
+    private JwtTokenUtil jwtTokenUtil;
+	@Autowired
+	private PasswordEncoder passwordEncoder;
+	@Autowired
+	private OTPService otpService;
 
     @Value("${google.client-id}")
     private String googleClientId;
@@ -123,19 +128,18 @@ public class AuthController {
                     String encodedPassword = passwordEncoder.encode(rawPassword);
 
                     // Tạo tài khoản
-                    tk = TaiKhoanEntity.builder()
-                            .email(email)
-                            .matKhau(encodedPassword)
-                            .vaiTro("KhachHang")
-                            .build();
+                    tk.setEmail(email);
+                    tk.setMatKhau(encodedPassword);
+                    tk.setVaiTro("KhachHang");
+
                     taiKhoanService.save(tk);
 
                     // Tạo thông tin người dùng
-                    ThongTinNguoiDungEntity info = ThongTinNguoiDungEntity.builder()
-                            .taiKhoan(tk)
-                            .hoTen(name)
-                            .anhDaiDien(picture)
-                            .build();
+                    ThongTinNguoiDungEntity info = new ThongTinNguoiDungEntity();
+                    info.setTaiKhoan(tk);
+                    info.setHoTen(name);
+                    info.setAnhDaiDien(picture);
+
                     taiKhoanService.saveThongTin(info);
                 }
 
@@ -204,19 +208,18 @@ public class AuthController {
             if (tk == null) {
                 String randomPassword = PasswordConfig.generateSecurePassword();
                 String encodedPassword = passwordEncoder.encode(randomPassword);
+                
+                tk.setEmail(email);
+                tk.setMatKhau(encodedPassword);
+                tk.setVaiTro("KhachHang");
 
-                tk = TaiKhoanEntity.builder()
-                        .email(email)
-                        .matKhau(encodedPassword)
-                        .vaiTro("KhachHang")
-                        .build();
                 taiKhoanService.save(tk);
 
-                ThongTinNguoiDungEntity thongTin = ThongTinNguoiDungEntity.builder()
-                        .taiKhoan(tk)
-                        .hoTen(name)
-                        .anhDaiDien(pictureUrl)
-                        .build();
+                ThongTinNguoiDungEntity thongTin = new ThongTinNguoiDungEntity();
+                thongTin.setTaiKhoan(tk);
+                thongTin.setHoTen(name);
+                thongTin.setAnhDaiDien(pictureUrl);
+
                 taiKhoanService.saveThongTin(thongTin);
             }
 
@@ -256,19 +259,20 @@ public class AuthController {
 
         String encodedPassword = passwordEncoder.encode(request.getMatKhau());
 
-        TaiKhoanEntity taiKhoan = TaiKhoanEntity.builder()
-                .email(request.getEmail())
-                .matKhau(encodedPassword)
-                .vaiTro("KhachHang")
-                .build();
+        TaiKhoanEntity taiKhoan = new TaiKhoanEntity();
+        taiKhoan.setEmail(request.getEmail());
+        taiKhoan.setMatKhau(encodedPassword);
+        taiKhoan.setVaiTro("KhachHang");
+
         taiKhoanService.save(taiKhoan);
 
-        ThongTinNguoiDungEntity thongTin = ThongTinNguoiDungEntity.builder()
-                .taiKhoan(taiKhoan)
-                .hoTen(request.getHoTen())
-                .dienThoai(request.getDienThoai())
-                .gioiTinh(request.getGioiTinh())
-                .build();
+
+        ThongTinNguoiDungEntity thongTin = new ThongTinNguoiDungEntity();
+        thongTin.setTaiKhoan(taiKhoan);
+        thongTin.setHoTen(request.getHoTen());
+        thongTin.setDienThoai(request.getDienThoai());
+        thongTin.setGioiTinh(request.getGioiTinh());
+
         taiKhoanService.saveThongTin(thongTin);
 
         return ResponseEntity.ok(Map.of("status", "success", "message", "Đăng ký thành công"));

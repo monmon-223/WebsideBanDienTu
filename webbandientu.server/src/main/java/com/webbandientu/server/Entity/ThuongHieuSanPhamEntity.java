@@ -64,4 +64,94 @@ public class ThuongHieuSanPhamEntity {
     public void preUpdate() {
         ngayCapNhat = LocalDateTime.now();
     }
+
+	public String getMaThuongHieu() {
+		return maThuongHieu;
+	}
+
+	public void setMaThuongHieu(String maThuongHieu) {
+		this.maThuongHieu = maThuongHieu;
+	}
+
+	public String getTenThuongHieu() {
+		return tenThuongHieu;
+	}
+
+	public void setTenThuongHieu(String tenThuongHieu) {
+		this.tenThuongHieu = tenThuongHieu;
+	}
+
+	public String getQuocGia() {
+		return quocGia;
+	}
+
+	public void setQuocGia(String quocGia) {
+		this.quocGia = quocGia;
+	}
+
+	public Integer getThoiHanBaoHanh() {
+		return thoiHanBaoHanh;
+	}
+
+	public void setThoiHanBaoHanh(Integer thoiHanBaoHanh) {
+		this.thoiHanBaoHanh = thoiHanBaoHanh;
+	}
+
+	public LocalDateTime getNgayTao() {
+		return ngayTao;
+	}
+
+	public void setNgayTao(LocalDateTime ngayTao) {
+		this.ngayTao = ngayTao;
+	}
+
+	public TaiKhoanEntity getNguoiTao() {
+		return nguoiTao;
+	}
+
+	public void setNguoiTao(TaiKhoanEntity nguoiTao) {
+		this.nguoiTao = nguoiTao;
+	}
+
+	public LocalDateTime getNgayCapNhat() {
+		return ngayCapNhat;
+	}
+
+	public void setNgayCapNhat(LocalDateTime ngayCapNhat) {
+		this.ngayCapNhat = ngayCapNhat;
+	}
+
+	public TaiKhoanEntity getNguoiCapNhat() {
+		return nguoiCapNhat;
+	}
+
+	public void setNguoiCapNhat(TaiKhoanEntity nguoiCapNhat) {
+		this.nguoiCapNhat = nguoiCapNhat;
+	}
+
+	public boolean isDaXoa() {
+		return daXoa;
+	}
+
+	public void setDaXoa(boolean daXoa) {
+		this.daXoa = daXoa;
+	}
+
+	public LocalDateTime getNgayXoa() {
+		return ngayXoa;
+	}
+
+	public void setNgayXoa(LocalDateTime ngayXoa) {
+		this.ngayXoa = ngayXoa;
+	}
+
+	public TaiKhoanEntity getNguoiXoa() {
+		return nguoiXoa;
+	}
+
+	public void setNguoiXoa(TaiKhoanEntity nguoiXoa) {
+		this.nguoiXoa = nguoiXoa;
+	}
+    
+    
 }
