@@ -32,10 +32,10 @@
         <h5 class="card-title text-dark fw-semibold tensp" style="min-height: 48px;" >
           {{ product.tenSanPham }}
         </h5>
-        <p class="card-text text-danger fw-bold mb-1">
-          <p class="gia-khuyen-mai">
+        <p class="card-text text-danger fw-bold mb-3">
+          <span class="gia-khuyen-mai">
             {{ formatPrice(product.giaKhuyenMai || product.gia) }}₫
-          </p>
+          </span>
           <span
             v-if="product.giaKhuyenMai && product.gia > product.giaKhuyenMai"
             class="text-muted text-decoration-line-through ms-2"
