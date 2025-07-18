@@ -28,9 +28,10 @@
                   <label class="form-label">Họ và tên *</label>
                   <input type="text" class="form-control" v-model="form.fullName" required />
                 </div>
-                <div class="col-md-6 mb-3" > 
+                <div class="col-md-6 mb-3">
                   <label class="form-label">Số điện thoại *</label>
-                  <input type="tel" class="form-control" v-model="form.phone" required pattern="(0|\+84)[0-9]{9}" placeholder="VD: 0912345678"/>
+                  <input type="tel" class="form-control" v-model="form.phone" required pattern="(0|\\+84)[0-9]{9}"
+                    placeholder="VD: 0912345678" />
                 </div>
               </div>
 
@@ -39,83 +40,84 @@
                 <input type="email" class="form-control" v-model="form.email" />
               </div>
 
-              <div class="row mb-3">
-                <div class="col-md-4">
-                  <label class="form-label">Tỉnh/Thành phố</label>
-                  <v-select
-                    v-model="form.province"
-                    :options="provinces"
-                    label="name"
-                    :reduce="p => p.code"
-                    :search="customSearch"
-                    placeholder="Chọn tỉnh/thành"
-                    clearable
-                    searchable
-                    class="v-select"
-                    :class="{ 'is-invalid': submitAttempted && !form.province }"
-                  >
-                    <template #no-options>
-                      <span>Không tìm thấy kết quả</span>
-                    </template>
-                    <template #no-results>
-                      <span>Không tìm thấy kết quả</span>
-                    </template>
-                  </v-select>
-
+              <!-- Phương thức nhập địa chỉ -->
+              <div class="mb-3">
+                <div class="d-flex justify-content-between align-items-center">
+                  <label class="form-label fw-bold mb-0">Phương thức nhập địa chỉ</label>
+                  <button type="button" class="btn btn-sm btn-outline-info" @click="goToAddressKit"
+                    title="Mở công cụ chuẩn hóa địa chỉ">
+                    Chuẩn hóa địa chỉ
+                  </button>
                 </div>
-                <div class="col-md-4">
-                  <label class="form-label">Quận/Huyện</label>
-                  <v-select
-                    v-model="form.district"
-                    :options="districts"
-                    label="name"
-                    :reduce="d => d.code"
-                    :search="customSearch"
-                    placeholder="Chọn quận/huyện"
-                    :disabled="!districts.length"
-                    clearable
-                    searchable
-                    class="v-select"
-                    :class="{ 'is-invalid': submitAttempted && !form.district }"
-                  >
-                    <template #no-options>
-                      <span>Không tìm thấy kết quả</span>
-                    </template>
-                    <template #no-results>
-                      <span>Không tìm thấy kết quả</span>
-                    </template>
-                  </v-select>
 
+                <!-- Chọn phương thức nhập -->
+                <div class="form-check mt-2">
+                  <input class="form-check-input" type="radio" id="structured" value="structured"
+                    v-model="addressInputMethod" />
+                  <label class="form-check-label" for="structured">Nhập địa chỉ</label>
                 </div>
-                <div class="col-md-4">
-                  <label class="form-label">Phường/Xã</label>
-                  <v-select
-                    v-model="form.ward"
-                    :options="wards"
-                    label="name"
-                    :reduce="w => w.code"
-                    :search="customSearch"
-                    placeholder="Chọn phường/xã"
-                    :disabled="!wards.length"
-                    clearable
-                    searchable
-                    class="v-select"
-                    :class="{ 'is-invalid': submitAttempted && !form.ward }"
-                  >
-                    <template #no-options>
-                      <span>Không tìm thấy kết quả</span>
-                    </template>
-                    <template #no-results>
-                      <span>Không tìm thấy kết quả</span>
-                    </template>
-                  </v-select>
-                  
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" id="manual" value="manual"
+                    v-model="addressInputMethod" />
+                  <label class="form-check-label" for="manual">Nhập địa chỉ theo danh sách 34 tỉnh thành (VN)</label>
+                </div>
+
+                <!-- Hiển thị địa chỉ và nút sao chép (chỉ với structured) -->
+                <div class="mt-3" v-if="addressInputMethod === 'structured'">
+                  <label class="form-label">Địa chỉ hiện tại</label>
+                  <div class="input-group">
+                    <input type="text" class="form-control bg-light" :value="getFullAddress()" readonly />
+                    <button class="btn btn-outline-secondary" type="button" @click="copyFullAddress">
+                      Sao chép
+                    </button>
+                  </div>
                 </div>
               </div>
 
-              <div class="mb-3">
-                <label class="form-label">Địa chỉ chi tiết *</label>
-                <input type="text" class="form-control" v-model="form.diaChiGiaoHang" placeholder="Số nhà, tên đường" required />
+              <!-- Nhập theo cấu trúc -->
+              <div v-if="addressInputMethod === 'structured'">
+                <div class="row mb-3">
+                  <div class="col-md-4">
+                    <label class="form-label">Tỉnh/Thành phố</label>
+                    <v-select v-model="form.province" :options="provinces" label="name" :reduce="p => p.code"
+                      :search="customSearch" placeholder="Chọn tỉnh/thành" clearable searchable class="v-select"
+                      :class="{ 'is-invalid': submitAttempted && !form.province }">
+                      <template #no-options><span>Không tìm thấy kết quả</span></template>
+                      <template #no-results><span>Không tìm thấy kết quả</span></template>
+                    </v-select>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label">Quận/Huyện</label>
+                    <v-select v-model="form.district" :options="districts" label="name" :reduce="d => d.code"
+                      :search="customSearch" placeholder="Chọn quận/huyện" :disabled="!districts.length" clearable
+                      searchable class="v-select" :class="{ 'is-invalid': submitAttempted && !form.district }">
+                      <template #no-options><span>Không tìm thấy kết quả</span></template>
+                      <template #no-results><span>Không tìm thấy kết quả</span></template>
+                    </v-select>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label">Phường/Xã</label>
+                    <v-select v-model="form.ward" :options="wards" label="name" :reduce="w => w.code"
+                      :search="customSearch" placeholder="Chọn phường/xã" :disabled="!wards.length" clearable searchable
+                      class="v-select" :class="{ 'is-invalid': submitAttempted && !form.ward }">
+                      <template #no-options><span>Không tìm thấy kết quả</span></template>
+                      <template #no-results><span>Không tìm thấy kết quả</span></template>
+                    </v-select>
+                  </div>
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label">Địa chỉ chi tiết *</label>
+                  <input type="text" class="form-control" v-model="form.diaChiGiaoHang" placeholder="Số nhà, tên đường"
+                    required />
+                </div>
+              </div>
+
+              <!-- Nhập địa chỉ thủ công -->
+              <div v-if="addressInputMethod === 'manual'" class="mb-3">
+                <label class="form-label">Nhập địa chỉ đã coppy từ trang chuẩn hóa</label>
+                <textarea class="form-control" v-model="form.diaChiThuCong" rows="3"
+                  placeholder="Nhập toàn bộ địa chỉ..."></textarea>
               </div>
 
               <div class="mb-3">
@@ -136,12 +138,14 @@
               <h5 class="card-title fw-bold">Phương thức vận chuyển</h5>
 
               <div class="form-check">
-                <input class="form-check-input" type="radio" value="standard" v-model="form.shippingMethod" checked id="standard" />
+                <input class="form-check-input" type="radio" value="standard" v-model="form.shippingMethod" checked
+                  id="standard" />
                 <label class="form-check-label" for="standard">Giao hàng tiêu chuẩn (3-5 ngày) - Miễn phí</label>
               </div>
 
               <div class="form-check">
-                <input class="form-check-input" type="radio" value="express" v-model="form.shippingMethod" id="express" />
+                <input class="form-check-input" type="radio" value="express" v-model="form.shippingMethod"
+                  id="express" />
                 <label class="form-check-label" for="express">Giao hàng nhanh (1 ngày) - +50.000₫</label>
               </div>
             </div>
@@ -259,6 +263,7 @@ const form = ref({
   ward: "",
   diaChiGiaoHang: "",
   tongTien: null,
+  diachiThuCong: ""
 });
 
 const provinces = ref([]);
@@ -272,6 +277,40 @@ const discountAmount = ref(0);
 const submitAttempted = ref(false);
 
 const API_BASE = import.meta.env.VITE_IMAGE_BASE_URL || "http://localhost:8080";
+
+const copyFullAddress = () => {
+  const address = getFullAddress();
+  navigator.clipboard.writeText(address).then(() => {
+    Swal.fire({
+      icon: "success",
+      title: "Đã sao chép",
+      text: "Địa chỉ đã được sao chép vào clipboard!",
+      timer: 1500,
+      showConfirmButton: false
+    });
+  }).catch(() => {
+    Swal.fire("Lỗi", "Không thể sao chép địa chỉ!", "error");
+  });
+};
+
+
+const goToAddressKit = () => {
+  Swal.fire({
+    title: 'Bạn có chắc muốn mở trang chuẩn hóa địa chỉ?',
+    text: 'Bạn sẽ được chuyển hướng đến website addresskit.cas.so.',
+    icon: 'info',
+    showCancelButton: true,
+    confirmButtonText: 'Mở trang',
+    cancelButtonText: 'Hủy'
+  }).then((result) => {
+    if (result.isConfirmed) {
+      window.open('https://addresskit.cas.so/demo-convert', '_blank');
+    }
+  });
+};
+
+const addressInputMethod = ref('structured'); // 'structured' hoặc 'manual'
+form.value.diaChiThuCong = ''; // Địa chỉ khi nhập thủ công
 
 // --- Custom search không dấu ---
 const customSearch = (options, search) => {
@@ -378,18 +417,20 @@ const applyDiscount = () => {
 
 // --- Lấy địa chỉ đầy đủ ---
 const getFullAddress = () => {
+  if (addressInputMethod.value === 'manual') {
+    return form.value.diaChiThuCong;
+  }
   const provinceObj = provinces.value.find(p => p.code === form.value.province);
   const districtObj = districts.value.find(d => d.code === form.value.district);
   const wardObj = wards.value.find(w => w.code === form.value.ward);
 
   return [
     form.value.diaChiGiaoHang,
-    wardObj ? wardObj.name : "",
-    districtObj ? districtObj.name : "",
-    provinceObj ? provinceObj.name : ""
-  ]
-    .filter(part => part && part.trim() !== "")
-    .join(", ");
+    wardObj?.name || '',
+    districtObj?.name || '',
+    provinceObj?.name || ''
+  ].filter(Boolean).join(', ');
+
 };
 
 // --- Đặt hàng ---
@@ -409,7 +450,7 @@ const submitOrder = async () => {
 
     await api.post("/don-hang/kiemtratonkho", checkData);
 
-    const fullAddress = getFullAddress();
+    const fullAddress = `${form.value.phone}, ${getFullAddress()}${form.value.note ? `, Ghi chú: ${form.value.note}` : ""}`;
 
     const requestPayload = {
       userInfo: {

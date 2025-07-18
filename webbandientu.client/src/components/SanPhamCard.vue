@@ -14,6 +14,11 @@
         <div class="px-1 pt-0">
           <div class="installment-badge">Trả góp 0%</div>
         </div>
+        
+
+      </div>
+      <div class="ribbon-sale position-absolute text-white text-center fw-bold px-3 py-1">
+          BÁN CHẠY
       </div>
 
       <!-- Ảnh -->
@@ -24,11 +29,13 @@
       />
 
       <div class="card-body d-flex flex-column">
-        <h5 class="card-title text-dark fw-semibold" style="min-height: 48px;">
+        <h5 class="card-title text-dark fw-semibold tensp" style="min-height: 48px;" >
           {{ product.tenSanPham }}
         </h5>
         <p class="card-text text-danger fw-bold mb-1">
-          {{ formatPrice(product.giaKhuyenMai || product.gia) }}₫
+          <p class="gia-khuyen-mai">
+            {{ formatPrice(product.giaKhuyenMai || product.gia) }}₫
+          </p>
           <span
             v-if="product.giaKhuyenMai && product.gia > product.giaKhuyenMai"
             class="text-muted text-decoration-line-through ms-2"
@@ -44,7 +51,7 @@
             class="btn add-to-cart-btn d-flex align-items-center justify-content-center gap-1 rounded-3"
             @click.stop.prevent="handleAddToCart"
           >
-            <i class="fas fa-cart-plus"></i> <span>Thêm</span>
+            <i class="fas fa-cart-plus"></i> <span>Thêm vào giỏ</span>
           </button>
 
           <span class="text-secondary small heart-container d-flex align-items-center gap-1">
@@ -146,10 +153,18 @@ const getImageSrc = (anhChinh) => {
 };
 </script>
 <style scoped>
+
+.tensp:hover {
+  color: #007bff !important;
+
+}
+
 .product-card {
   transition: transform 0.3s ease, box-shadow 0.3s ease;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  overflow: hidden; /* ✅ Giới hạn hiển thị bên trong */
 }
+
 .product-card:hover {
   transform: translateY(-5px);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
@@ -239,5 +254,74 @@ const getImageSrc = (anhChinh) => {
   display: inline;
 }
 
+.product-card:hover .gia-khuyen-mai::after {
+  width: 100%;
+  opacity: 1;
+}
+.gia-khuyen-mai {
+  position: relative;
+  display: inline-block;
+  cursor: pointer;
+}
+
+.gia-khuyen-mai::after {
+  content: "";
+  position: absolute;
+  width: 120%;
+  left: 50%;
+  bottom: -2px;
+  width: 0;
+  height: 1.9px; /* ⬅ Giảm từ 3px xuống 1.5px hoặc 1px */
+  background: linear-gradient(to right, transparent, rgb(204, 1, 1) 50%, transparent);
+  transform: translateX(-50%);
+  transition: width 0.4s ease, opacity 0.7s ease;
+  opacity: 10;
+}
+
+.product-card:hover .gia-khuyen-mai::after {
+  width: 100%;
+  opacity: 1;
+}
+
+
+@keyframes heartbeatPulse {
+  0%, 100% {
+    transform: scale(1);
+    background-color: #0056b3;
+  }
+  25% {
+    transform: scale(1.1);
+    background-color: #007bffc6;
+  }
+  50% {
+    transform: scale(1);
+    background-color: #0056b3;
+  }
+  75% {
+    transform: scale(1.1);
+    background-color: #007bffc6;
+  }
+}
+
+.add-to-cart-btn:hover {
+  background-color: #0056b3;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  animation: heartbeatPulse 3s infinite;
+}
+
+.ribbon-sale {
+  top: 0.5rem;
+  right: -1rem;
+  background-color: #dc3545; /* tương đương bg-red-500 */
+  font-size: 0.75rem; /* text-xs */
+  transform: rotate(45deg) translateX(0.5rem);
+  opacity: 0;
+  z-index: 0;
+  transition: opacity 0.3s ease;
+}
+
+.product-card:hover .ribbon-sale {
+  opacity: 1;
+}
 
 </style>

@@ -9,8 +9,8 @@
         <h2 class="section-title">🔥 Sản phẩm nổi bật</h2>
         <p class="section-subtitle">Danh sách sản phẩm theo xu hướng không nên bỏ lỡ</p>
 
-        <div v-if="productsHot.length" class="row row-cols-2 row-cols-sm-2 row-cols-md-3 row-cols-lg-5 g-3">
-          <div class="col" v-for="p in productsHot" :key="p.maSanPham">
+        <div v-if="productsHot.length" class="row row-cols-2 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-3">
+          <div class="col mb-3" v-for="p in productsHot" :key="p.maSanPham">
             <SanPhamCard :product="p" />
           </div>
         </div>
