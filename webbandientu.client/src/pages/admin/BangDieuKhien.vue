@@ -191,7 +191,10 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import { api } from "../../services/api"
+import axios from 'axios'
+
+const API_BASE_URL = 'http://localhost:8080/api/admin'
+const API_BASE = import.meta.env.VITE_IMAGE_BASE_URL || 'http://localhost:8080'
 
 const statsCards = ref([])
 const recentOrders = ref([])
@@ -223,14 +226,13 @@ const statusClass = (status) => {
 
 const viewOrderDetails = async (maDonHang) => {
   try {
-    const response = await api.get(`/admin/don-hang/${maDonHang}/chi-tiet`)
-    orderDetails.value = await Promise.all(response.map(async (detail) => {
-      const product = await api.get(`/admin/san-pham/${detail.maSanPham}`)
-      const imageResponse = await api.get(`/admin/media-san-pham/chinh/${detail.maSanPham}`)
+    const response = await axios.get(`${API_BASE_URL}/don-hang/${maDonHang}/chi-tiet`)
+    orderDetails.value = await Promise.all(response.data.map(async (detail) => {
+      const product = await fetchProductDetails(detail.maSanPham)
       return {
         ...detail,
         tenSanPham: product?.tenSanPham || 'Đang tải...',
-        imageUrl: imageResponse?.duongDan ? getImageSrc(imageResponse.duongDan) : 'https://cdnv2.tgdd.vn/mwg-static/common/News/1569924/9.jpg'
+        imageUrl: await fetchProductImage(detail.maSanPham)
       }
     }))
     console.log('Order details:', orderDetails.value) // Debug dữ liệu
@@ -241,14 +243,35 @@ const viewOrderDetails = async (maDonHang) => {
   }
 }
 
+const fetchProductDetails = async (maSanPham) => {
+  try {
+    const response = await axios.get(`${API_BASE_URL}/san-pham/${maSanPham}`)
+    return response.data
+  } catch (error) {
+    console.error(`Error fetching product details for maSanPham ${maSanPham}:`, error)
+    return null
+  }
+}
+
+const fetchProductImage = async (maSanPham) => {
+  try {
+    const response = await axios.get(`${API_BASE_URL}/media-san-pham/chinh/${maSanPham}`)
+    const duongDan = response.data?.duongDan || null
+    return duongDan ? getImageSrc(duongDan) : 'https://cdnv2.tgdd.vn/mwg-static/common/News/1569924/9.jpg'
+  } catch (error) {
+    console.error(`Error fetching product image for maSanPham ${maSanPham}:`, error)
+    return 'https://cdnv2.tgdd.vn/mwg-static/common/News/1569924/9.jpg'
+  }
+}
+
 const showAllOrders = async () => {
   const now = new Date()
   const pastMonth = new Date(now.setMonth(now.getMonth() - 1))
   try {
-    const response = await api.get('/admin/don-hang', {
+    const response = await axios.get(`${API_BASE_URL}/don-hang`, {
       params: { fromDate: pastMonth.toISOString().split('T')[0], toDate: new Date().toISOString().split('T')[0] }
     })
-    pastMonthOrders.value = response
+    pastMonthOrders.value = response.data
     monthlyRevenue.value = pastMonthOrders.value.reduce((sum, order) => sum + (order.tongTien || 0), 0)
     showAllOrdersModal.value = true
   } catch (error) {
@@ -260,8 +283,8 @@ const showAllOrders = async () => {
 
 const fetchOrderDetails = async (maDonHang) => {
   try {
-    const response = await api.get(`/admin/don-hang/${maDonHang}/chi-tiet`)
-    return response
+    const response = await axios.get(`${API_BASE_URL}/don-hang/${maDonHang}/chi-tiet`)
+    return response.data
   } catch (error) {
     console.error(`Error fetching details for order ${maDonHang}:`, error)
     return []
@@ -284,12 +307,12 @@ const calculateSoldQuantities = async (orders) => {
 const fetchDashboardData = async () => {
   try {
     // Fetch products
-    const productsResponse = await api.get('/admin/san-pham')
-    let products = productsResponse
+    const productsResponse = await axios.get(`${API_BASE_URL}/san-pham`)
+    let products = productsResponse.data
 
     // Fetch orders
-    const ordersResponse = await api.get('/admin/don-hang')
-    const orders = ordersResponse
+    const ordersResponse = await axios.get(`${API_BASE_URL}/don-hang`)
+    const orders = ordersResponse.data
     recentOrders.value = orders
       .sort((a, b) => new Date(b.ngayTao) - new Date(a.ngayTao))
       .slice(0, 3)
@@ -341,8 +364,8 @@ const fetchDashboardData = async () => {
 const fetchMainImage = async (maSanPham) => {
   if (productImages.value[maSanPham]) return productImages.value[maSanPham]
   try {
-    const response = await api.get(`/admin/media-san-pham/chinh/${maSanPham}`)
-    const duongDan = response?.duongDan || null
+    const response = await axios.get(`${API_BASE_URL}/media-san-pham/chinh/${maSanPham}`)
+    const duongDan = response.data?.duongDan || null
     productImages.value[maSanPham] = duongDan ? getImageSrc(duongDan) : 'https://cdnv2.tgdd.vn/mwg-static/common/News/1569924/9.jpg'
     return productImages.value[maSanPham]
   } catch (error) {
@@ -360,7 +383,7 @@ const getImageSrc = (mainImage) => {
   if (isLink) {
     return mainImage
   }
-  return `${API_URL}/${mainImage}` // Sử dụng API_URL từ api.js
+  return `${API_BASE}/${mainImage}`
 }
 
 const onImageError = (event) => {
