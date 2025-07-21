@@ -127,9 +127,15 @@
             </div>
           </div>
 
-          <router-link to="/thanh-toan" class="btn btn-primary w-100 mb-2 d-flex align-items-center justify-content-center pulse">
+          <router-link
+            :to="selectedItems.length > 0 ? '/thanh-toan' : '#'"
+            class="btn btn-primary w-100 mb-2 d-flex align-items-center justify-content-center pulse"
+            :class="{ disabled: selectedItems.length === 0 }"
+            @click.prevent="selectedItems.length === 0 && showSelectWarning()"
+          >
             <i class="fas fa-lock me-2"></i> Tiến hành thanh toán
           </router-link>
+
 
 
           <div class="d-flex align-items-center mt-2 small text-muted">
@@ -164,6 +170,15 @@ const selectedItems = ref([]);
 const selectAll = ref(false);
 
 const API_BASE = import.meta.env.VITE_IMAGE_BASE_URL || "http://localhost:8080";
+
+const showSelectWarning = () => {
+  Swal.fire({
+    icon: "warning",
+    title: "Chưa chọn sản phẩm",
+    text: "Vui lòng chọn ít nhất một sản phẩm để thanh toán.",
+  });
+};
+
 
 const getCart = async () => {
   try {
@@ -295,7 +310,7 @@ const selectedTotal = computed(() => {
 });
 
 const getImageSrc = (anhChinh) => {
-  if (!anhChinh) return "https://via.placeholder.com/300x200?text=No+Image";
+  if (!anhChinh) return "https://cdnv2.tgdd.vn/mwg-static/common/News/1569924/9.jpg";
   const isLink = anhChinh.startsWith("http") || anhChinh.startsWith("//");
   return isLink ? anhChinh : `${API_BASE}/${anhChinh}`;
 };
@@ -365,4 +380,10 @@ onMounted(() => {
   margin: 0 auto;
   max-width: 600px;
 }
+.disabled {
+  pointer-events: none;
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 </style>

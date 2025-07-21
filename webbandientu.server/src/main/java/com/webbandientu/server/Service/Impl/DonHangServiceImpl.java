@@ -81,16 +81,20 @@ public class DonHangServiceImpl implements DonHangService {
                 })
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        DonHangEntity donHang = DonHangEntity.builder()
-                .taiKhoan(currentUser)
-                .nguoiTao(currentUser)
-                .ngayTao(LocalDateTime.now())
-                .trangThai(request.getPhuongThucThanhToan().equalsIgnoreCase("cod") ? "Chờ xử lý" : "Chờ thanh toán")
-                .diaChiGiaoHang(request.getUserInfo().getDiaChiGiaoHang())
-                .phuongThucGiaoHang("NhanTaiNha")
-                .phuongThucThanhToan(request.getPhuongThucThanhToan())
-                .tongTien(tongTien.longValue())
-                .build();
+        DonHangEntity donHang = new DonHangEntity();
+        donHang.setTaiKhoan(currentUser);
+        donHang.setNguoiTao(currentUser);
+        donHang.setNgayTao(LocalDateTime.now());
+        donHang.setTrangThai(
+            request.getPhuongThucThanhToan().equalsIgnoreCase("cod") 
+                ? "Chờ xử lý" 
+                : "Chờ thanh toán"
+        );
+        donHang.setDiaChiGiaoHang(request.getUserInfo().getDiaChiGiaoHang());
+        donHang.setPhuongThucGiaoHang("NhanTaiNha");
+        donHang.setPhuongThucThanhToan(request.getPhuongThucThanhToan());
+        donHang.setTongTien(tongTien.longValue());
+
 
         DonHangEntity savedDonHang = donHangRepository.save(donHang);
         savedDonHang.setNoiDungChuyenKhoan("thanhtoan_" + currentUser.getMaTaiKhoan() + "_" + savedDonHang.getMaDonHang());
@@ -105,14 +109,19 @@ public class DonHangServiceImpl implements DonHangService {
             sanPham.setSoLuong(sanPham.getSoLuong() - chiTiet.getSoLuong());
             sanPhamRepository.save(sanPham);
 
-            ChiTietDonHangEntity chiTietDonHang = ChiTietDonHangEntity.builder()
-                    .donHang(savedDonHang)
-                    .sanPham(sanPham)
-                    .soLuong(chiTiet.getSoLuong())
-                    .giaBan(sanPham.getGiaKhuyenMai() != null ? sanPham.getGiaKhuyenMai() : sanPham.getGia())
-                    .nguoiTao(currentUser)
-                    .ngayTao(LocalDateTime.now())
-                    .build();
+            ChiTietDonHangEntity chiTietDonHang = new ChiTietDonHangEntity();
+            chiTietDonHang.setDonHang(savedDonHang);
+            chiTietDonHang.setSanPham(sanPham);
+            chiTietDonHang.setSoLuong(chiTiet.getSoLuong());
+
+            BigDecimal giaBan = sanPham.getGiaKhuyenMai() != null 
+                ? sanPham.getGiaKhuyenMai() 
+                : sanPham.getGia();
+
+            chiTietDonHang.setGiaBan(giaBan);
+            chiTietDonHang.setNguoiTao(currentUser);
+            chiTietDonHang.setNgayTao(LocalDateTime.now());
+
 
             chiTietDonHangRepository.save(chiTietDonHang);
         }
@@ -265,7 +274,7 @@ public class DonHangServiceImpl implements DonHangService {
 
         String maTaiKhoan = jwtTokenUtil.getUserIdFromToken(token);
 
-        List<DonHangEntity> donHangs = donHangRepository.findByNguoiTao_MaTaiKhoan(maTaiKhoan);
+        List<DonHangEntity> donHangs = donHangRepository.findByNguoiTao_MaTaiKhoanOrderByNgayTaoDesc(maTaiKhoan);
 
         return donHangs.stream().map(donHang -> {
             List<ChiTietDonHangEntity> chiTiets = chiTietDonHangRepository.findByDonHang_MaDonHang(donHang.getMaDonHang());
@@ -284,7 +293,7 @@ public class DonHangServiceImpl implements DonHangService {
 
         String maTaiKhoan = jwtTokenUtil.getUserIdFromToken(token);
 
-        List<DonHangEntity> donHangs = donHangRepository.findByTrangThaiAndNguoiTao_MaTaiKhoan(trangThai, maTaiKhoan);
+        List<DonHangEntity> donHangs = donHangRepository.findByTrangThaiAndNguoiTao_MaTaiKhoanOrderByNgayTaoDesc(trangThai, maTaiKhoan);
 
         return donHangs.stream().map(donHang -> {
             List<ChiTietDonHangEntity> chiTiets = chiTietDonHangRepository.findByDonHang_MaDonHang(donHang.getMaDonHang());

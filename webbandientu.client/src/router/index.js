@@ -38,6 +38,8 @@ import DanhMucThongSo from '../pages/admin/DanhMucThongSo.vue';
 import ThongSoSanPham from '../pages/admin/ThongSoSanPham.vue';
 import QuanLyDonHang from '../pages/admin/QuanLyDonHang.vue';
 import QuanLyBanner from '../pages/admin/QuanLyBanner.vue';
+import KhuyenMai from '../pages/admin/KhuyenMai.vue';
+import DanhGia from '../pages/admin/DanhGia.vue';
 import QuanLyTaiKhoan from '../pages/admin/QuanLyTaiKhoan.vue';
 
 // 🔹 Staff pages
@@ -88,6 +90,8 @@ const routes = [
   { path: '/admin/thong-so-san-pham', component: ThongSoSanPham, meta: { layout: 'Manager', requiresAuth: true, allowedRoles: ['QuanTri'] } },
   { path: '/admin/don-hang', component: QuanLyDonHang, meta: { layout: 'Manager', requiresAuth: true, allowedRoles: ['QuanTri'] } },
   { path: '/admin/banner', component: QuanLyBanner, meta: { layout: 'Manager', requiresAuth: true, allowedRoles: ['QuanTri'] } },
+  { path: '/admin/khuyen-mai', component: KhuyenMai, meta: { layout: 'Manager', requiresAuth: true } },
+  { path: '/admin/danh-gia', component: DanhGia, meta: { layout: 'Manager', requiresAuth: true } },
   { path: '/admin/tai-khoan', component: QuanLyTaiKhoan, meta: { layout: 'Manager', requiresAuth: true, allowedRoles: ['QuanTri'] } },
 
   // 👷 Nhân viên
@@ -108,17 +112,24 @@ const router = createRouter({
  */
 import { useToast } from "vue-toastification";
 import { useAuth } from "@/context/useAuth";
+import { parseJwt, isTokenExpired } from "@/context/jwtHelper";
 
 
 const toast = useToast();
 
+
 router.beforeEach((to, from, next) => {
-  const { isLoggedIn, userRole } = useAuth();
   const token = localStorage.getItem('token');
+  let role = null;
+
+  if (token && !isTokenExpired(token)) {
+    const decoded = parseJwt(token);
+    role = decoded?.role;
+  }
 
   // Nếu route yêu cầu login
   if (to.meta.requiresAuth) {
-    if (!token || !isLoggedIn.value) {
+    if (!token || isTokenExpired(token)) {
       Swal.fire({
         icon: 'warning',
         title: 'Thông báo',
@@ -130,7 +141,7 @@ router.beforeEach((to, from, next) => {
       return;
     }
 
-    if (to.meta.allowedRoles && !to.meta.allowedRoles.includes(userRole.value)) {
+    if (to.meta.allowedRoles && !to.meta.allowedRoles.includes(role)) {
       Swal.fire({
         icon: 'error',
         title: 'Không có quyền',
@@ -141,18 +152,18 @@ router.beforeEach((to, from, next) => {
       });
       return;
     }
-
   }
 
   // Nếu đã login mà cố vào trang auth
-  if ((to.fullPath.includes('/auth') || to.path === '/dang-ky' || to.path === '/dang-nhap') && isLoggedIn.value) {
-    if (userRole.value === 'QuanTri') return next('/admin');
-    if (userRole.value === 'NhanVien') return next('/nhan-vien/xu-ly-don-hang');
-    if (userRole.value === 'KhachHang') return next('/');
+  if ((to.fullPath.includes('/auth') || to.path === '/dang-ky' || to.path === '/dang-nhap') && token && !isTokenExpired(token)) {
+    if (role === 'QuanTri') return next('/admin');
+    if (role === 'NhanVien') return next('/nhan-vien/xu-ly-don-hang');
+    if (role === 'KhachHang') return next('/');
   }
 
   next();
 });
+
 
 
 export default router;

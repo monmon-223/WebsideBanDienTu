@@ -67,7 +67,6 @@
               <th>Ngày Bắt Đầu</th>
               <th>Ngày Kết Thúc</th>
               <th>Giới Hạn Sử Dụng</th>
-              <th>Trạng thái</th>
               <th>Hành Động</th>
             </tr>
           </thead>
@@ -80,7 +79,6 @@
               <td>{{ formatDate(item.ngayBatDau) }}</td>
               <td>{{ formatDate(item.ngayKetThuc) }}</td>
               <td>{{ item.gioiHanSuDung || 'N/A' }}</td>
-              <td>{{ item.daXoa ? 'Đã xóa' : (item.laHoatDong ? 'Hoạt động' : 'Không hoạt động') }}</td>
               <td>
                 <div v-if="!item.daXoa">
                   <button @click="editKhuyenMai(item)" class="btn btn-warning btn-sm me-2">Sửa</button>

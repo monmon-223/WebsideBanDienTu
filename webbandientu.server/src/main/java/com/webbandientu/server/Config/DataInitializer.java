@@ -5,6 +5,8 @@ import com.webbandientu.server.Entity.TaiKhoanEntity;
 import com.webbandientu.server.Service.TaiKhoanService;
 
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -13,9 +15,10 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 @RequiredArgsConstructor
 public class DataInitializer implements CommandLineRunner {
 
-    
-    private final TaiKhoanService taiKhoanService;
-    private final PasswordEncoder passwordEncoder;
+	@Autowired
+    private TaiKhoanService taiKhoanService;
+	@Autowired
+    private PasswordEncoder passwordEncoder;
 
     @Override
     public void run(String... args) throws Exception {

@@ -89,4 +89,150 @@ public class DonHangEntity {
     @Column(name = "orderCode", unique = true)
     private Long orderCode;
 
+	public String getMaDonHang() {
+		return maDonHang;
+	}
+
+	public void setMaDonHang(String maDonHang) {
+		this.maDonHang = maDonHang;
+	}
+
+	public LocalDateTime getNgayTao() {
+		return ngayTao;
+	}
+
+	public void setNgayTao(LocalDateTime ngayTao) {
+		this.ngayTao = ngayTao;
+	}
+
+	public TaiKhoanEntity getNguoiTao() {
+		return nguoiTao;
+	}
+
+	public void setNguoiTao(TaiKhoanEntity nguoiTao) {
+		this.nguoiTao = nguoiTao;
+	}
+
+	public String getTrangThai() {
+		return trangThai;
+	}
+
+	public void setTrangThai(String trangThai) {
+		this.trangThai = trangThai;
+	}
+
+	public String getDiaChiGiaoHang() {
+		return diaChiGiaoHang;
+	}
+
+	public void setDiaChiGiaoHang(String diaChiGiaoHang) {
+		this.diaChiGiaoHang = diaChiGiaoHang;
+	}
+
+	public String getPhuongThucGiaoHang() {
+		return phuongThucGiaoHang;
+	}
+
+	public void setPhuongThucGiaoHang(String phuongThucGiaoHang) {
+		this.phuongThucGiaoHang = phuongThucGiaoHang;
+	}
+
+	public TaiKhoanEntity getTaiKhoan() {
+		return taiKhoan;
+	}
+
+	public void setTaiKhoan(TaiKhoanEntity taiKhoan) {
+		this.taiKhoan = taiKhoan;
+	}
+
+	public KhuyenMaiEntity getKhuyenMai() {
+		return khuyenMai;
+	}
+
+	public void setKhuyenMai(KhuyenMaiEntity khuyenMai) {
+		this.khuyenMai = khuyenMai;
+	}
+
+	public LocalDateTime getNgayCapNhat() {
+		return ngayCapNhat;
+	}
+
+	public void setNgayCapNhat(LocalDateTime ngayCapNhat) {
+		this.ngayCapNhat = ngayCapNhat;
+	}
+
+	public TaiKhoanEntity getNguoiCapNhat() {
+		return nguoiCapNhat;
+	}
+
+	public void setNguoiCapNhat(TaiKhoanEntity nguoiCapNhat) {
+		this.nguoiCapNhat = nguoiCapNhat;
+	}
+
+	public boolean isDaXoa() {
+		return daXoa;
+	}
+
+	public void setDaXoa(boolean daXoa) {
+		this.daXoa = daXoa;
+	}
+
+	public LocalDateTime getNgayXoa() {
+		return ngayXoa;
+	}
+
+	public void setNgayXoa(LocalDateTime ngayXoa) {
+		this.ngayXoa = ngayXoa;
+	}
+
+	public TaiKhoanEntity getNguoiXoa() {
+		return nguoiXoa;
+	}
+
+	public void setNguoiXoa(TaiKhoanEntity nguoiXoa) {
+		this.nguoiXoa = nguoiXoa;
+	}
+
+	public TaiKhoanEntity getNguoiDuyet() {
+		return nguoiDuyet;
+	}
+
+	public void setNguoiDuyet(TaiKhoanEntity nguoiDuyet) {
+		this.nguoiDuyet = nguoiDuyet;
+	}
+
+	public Long getTongTien() {
+		return tongTien;
+	}
+
+	public void setTongTien(Long tongTien) {
+		this.tongTien = tongTien;
+	}
+
+	public String getPhuongThucThanhToan() {
+		return phuongThucThanhToan;
+	}
+
+	public void setPhuongThucThanhToan(String phuongThucThanhToan) {
+		this.phuongThucThanhToan = phuongThucThanhToan;
+	}
+
+	public String getNoiDungChuyenKhoan() {
+		return noiDungChuyenKhoan;
+	}
+
+	public void setNoiDungChuyenKhoan(String noiDungChuyenKhoan) {
+		this.noiDungChuyenKhoan = noiDungChuyenKhoan;
+	}
+
+	public Long getOrderCode() {
+		return orderCode;
+	}
+
+	public void setOrderCode(Long orderCode) {
+		this.orderCode = orderCode;
+	}
+    
+    
+
 }

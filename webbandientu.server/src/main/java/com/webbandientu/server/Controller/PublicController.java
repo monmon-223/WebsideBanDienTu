@@ -1,6 +1,8 @@
 package com.webbandientu.server.Controller;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -8,13 +10,25 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import com.webbandientu.server.DTO.ChiTietDonHangResponseDTO;
+import com.webbandientu.server.DTO.DanhGiaSanPhamDTO;
 import com.webbandientu.server.DTO.DanhMucSanPhamDTO;
+import com.webbandientu.server.DTO.DonHangResponseDTO;
 import com.webbandientu.server.DTO.SanPhamChiTietDTO;
 import com.webbandientu.server.DTO.SanPhamResponseDTO;
+import com.webbandientu.server.Entity.ChiTietDonHangEntity;
+import com.webbandientu.server.Entity.DanhGiaSanPhamEntity;
 import com.webbandientu.server.Entity.DanhMucSanPhamEntity;
+import com.webbandientu.server.Entity.DonHangEntity;
 import com.webbandientu.server.Entity.SanPhamEntity;
+import com.webbandientu.server.Entity.TaiKhoanEntity;
+import com.webbandientu.server.Repository.DanhGiaRepository;
+import com.webbandientu.server.Repository.SanPhamRepository;
+import com.webbandientu.server.Repository.TaiKhoanRepository;
 import com.webbandientu.server.Request.ApiResponse;
+import com.webbandientu.server.Service.ChiTietDonHangService;
 import com.webbandientu.server.Service.DanhMucSanPhamService;
+import com.webbandientu.server.Service.DonHangService;
 import com.webbandientu.server.Service.SanPhamService;
 
 import lombok.RequiredArgsConstructor;
@@ -176,4 +190,108 @@ public class PublicController {
         }
         return dto;
     }
+    
+    @Autowired
+    private DonHangService donHangService;
+
+    @Autowired
+    private ChiTietDonHangService chiTietDonHangService;
+    
+    @GetMapping("/don-hang")
+    public ResponseEntity<List<DonHangResponseDTO>> getDonHangByNguoiTao(@RequestParam String maTaiKhoan) {
+        List<DonHangEntity> donHangs = donHangService.getDonHangsByNguoiTao(maTaiKhoan);
+
+        List<DonHangResponseDTO> dtoList = donHangs.stream()
+                .map(donHangService::convertToResponseDTO)
+                .collect(Collectors.toList());
+
+        return ResponseEntity.ok(dtoList);
+    }
+
+
+    @GetMapping("/don-hang/{maDonHang}/chi-tiet")
+    public ResponseEntity<List<ChiTietDonHangResponseDTO>> getChiTietDonHangsByDonHangId(@PathVariable String maDonHang) {
+        List<ChiTietDonHangEntity> chiTietDonHangs = chiTietDonHangService.getChiTietDonHangsByDonHangId(maDonHang);
+        List<ChiTietDonHangResponseDTO> responseDTOs = chiTietDonHangs.stream()
+                .map(chiTietDonHangService::convertToResponseDTO)
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(responseDTOs);
+    }
+    
+    @DeleteMapping("/don-hang/{maDonHang}")
+    public ResponseEntity<Void> delete(@PathVariable String maDonHang) {
+    	donHangService.deleteDonHang(maDonHang);
+    	return ResponseEntity.ok().build();
+    }
+    
+    @Autowired
+    private DanhGiaRepository danhGiaRepo;
+
+    @Autowired
+    private SanPhamRepository sanPhamRepo;
+
+    @Autowired
+    private TaiKhoanRepository taiKhoanRepo;
+
+
+    @GetMapping("/danh-gia/{maSanPham}")
+    public ResponseEntity<?> getDanhGiaBySanPham(@PathVariable String maSanPham) {
+        List<DanhGiaSanPhamDTO> danhGias = danhGiaRepo.findBySanPham_MaSanPham(maSanPham).stream().map(DanhGiaSanPhamDTO::fromEntity)
+                .collect(Collectors.toList());;
+        return ResponseEntity.ok(danhGias);
+    }
+    
+    @PostMapping("/danh-gia/them")
+    public ResponseEntity<?> themDanhGia(@RequestBody DanhGiaSanPhamDTO dto) {
+        try {
+            SanPhamEntity sanPham = sanPhamRepo.findById(dto.getMaSanPham())
+                    .orElseThrow(() -> new RuntimeException("Không tìm thấy sản phẩm"));
+            TaiKhoanEntity taiKhoan = taiKhoanRepo.findById(dto.getMaTaiKhoan())
+                    .orElseThrow(() -> new RuntimeException("Không tìm thấy tài khoản"));
+
+            DanhGiaSanPhamEntity dg = new DanhGiaSanPhamEntity();
+            dg.setMaDanhGia(UUID.randomUUID().toString());
+            dg.setSanPham(sanPham);
+            dg.setTaiKhoan(taiKhoan);
+            dg.setDiemDanhGia(dto.getDiemDanhGia());
+            dg.setNoiDung(dto.getNoiDung());
+            dg.setReply(null);
+            dg.setNgayTao(LocalDateTime.now());
+            dg.setNguoiTao(taiKhoan);
+            dg.setDaXoa(false);
+
+            danhGiaRepo.save(dg);
+            return ResponseEntity.ok("Đánh giá đã được ghi nhận.");
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body("Lỗi: " + e.getMessage());
+        }
+    }
+
+    @PutMapping("/danh-gia/sua/{maDanhGia}")
+    public ResponseEntity<?> suaDanhGia(@PathVariable String maDanhGia, @RequestBody DanhGiaSanPhamDTO dto) {
+        try {
+            DanhGiaSanPhamEntity dg = danhGiaRepo.findById(maDanhGia)
+                    .orElseThrow(() -> new RuntimeException("Không tìm thấy đánh giá"));
+            dg.setDiemDanhGia(dto.getDiemDanhGia());
+            dg.setNoiDung(dto.getNoiDung());
+            dg.setNgayTao(LocalDateTime.now());
+            danhGiaRepo.save(dg);
+            return ResponseEntity.ok("Cập nhật đánh giá thành công.");
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body("Lỗi: " + e.getMessage());
+        }
+    }
+
+    @DeleteMapping("/danh-gia/xoa/{maDanhGia}")
+    public ResponseEntity<?> xoaDanhGia(@PathVariable String maDanhGia) {
+        try {
+            DanhGiaSanPhamEntity dg = danhGiaRepo.findById(maDanhGia)
+                    .orElseThrow(() -> new RuntimeException("Không tìm thấy đánh giá"));
+            danhGiaRepo.delete(dg);
+            return ResponseEntity.ok("Xóa đánh giá thành công.");
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body("Lỗi: " + e.getMessage());
+        }
+    }
+
 }

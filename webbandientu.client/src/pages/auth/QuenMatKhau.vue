@@ -1,82 +1,135 @@
 <template>
-  <div class="container">
-    <div class="card shadow-lg w-100 mt-5 mb-5 bg-white rounded-4 mx-auto border-0" style="max-width: 500px;">
+  <div class="container py-5">
+    <div class="card mx-auto shadow-lg rounded-4 border-0" style="max-width: 500px;">
+      <!-- Tiêu đề -->
       <div
-        class="card-header text-white text-center bg-gradient-primary py-4 rounded-top-4"
+        class="card-header text-white text-center py-4 rounded-top-4"
         style="background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);"
       >
-        <h2 class="h4 fw-bold mb-1">{{ headerTitle }}</h2>
-        <p class="mb-0 pt-2 medium" style="color: rgba(255, 255, 255, 0.8); font-weight: 400;">
-          {{ headerSubtitle }}
-        </p>
-      </div>
-
-      <!-- icon -->
-      <div class="rounded-circle d-flex align-items-center justify-content-center mx-auto mt-5 mb-3" style="width: 80px; height: 80px; background-color: #e8f0fe;">
-        <svg xmlns="http://www.w3.org/2000/svg" class="text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width: 40px; height: 40px;">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-        </svg>
-      </div>
-
-      <div class="card-body">
-        <!-- Step 1 -->
-        <form @submit.prevent="handleSendOtp" v-if="step === 1">
-          <div class="form-floating mb-4">
-            <input type="email" v-model="email" class="form-control" placeholder=" " required />
-            <label>Email</label>
-          </div>
-          <button type="submit" class="btn text-white w-100" :disabled="loading" style="background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);">
-            <i v-if="loading" class="fas fa-spinner fa-spin me-2"></i>
-            {{ loading ? "Đang gửi OTP..." : "Gửi OTP" }}
-          </button>
-        </form>
-
-        <!-- Step 2 -->
-        <form @submit.prevent="handleVerifyOtp" v-if="step === 2">
-          <div class="mb-3 d-flex justify-content-between otp-inputs">
-            <input v-for="(digit, index) in otpDigits" :key="index" ref="otpRefs" type="text" class="form-control text-center border-2"
-              maxlength="1" v-model="otpDigits[index]" @input="handleOtpInput(index, $event)" />
-          </div>
-
-          <!-- Timer hoặc nút gửi lại -->
-          <div class="mb-3 text-center">
-            <span v-if="countdown > 0" class="text-muted small">Bạn có thể gửi lại OTP sau {{ countdown }} giây</span>
-            <button v-else type="button" class="btn btn-link p-0 custom-link small" @click="handleResendOtp">Gửi lại OTP</button>
-          </div>
-
-          <button type="submit" class="btn btn-primary w-100" :disabled="loading" style="background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);">
-            <i v-if="loading" class="fas fa-spinner fa-spin me-2"></i>
-            {{ loading ? "Đang xác minh..." : "Xác minh OTP" }}
-          </button>
-        </form>
-
-        <!-- Step 3 -->
-        <form @submit.prevent="handleResetPassword" v-if="step === 3">
-          <div class="form-floating mb-3">
-            <input type="password" v-model="newPassword" class="form-control" placeholder=" " required />
-            <label>Mật khẩu mới</label>
-          </div>
-          <div class="form-floating mb-3">
-            <input type="password" v-model="confirmPassword" class="form-control" placeholder=" " required />
-            <label>Xác nhận mật khẩu mới</label>
-          </div>
-          <button type="submit" class="btn btn-success w-100" :disabled="loading" style="background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);">
-            <i v-if="loading" class="fas fa-spinner fa-spin me-2"></i>
-            {{ loading ? "Đang đặt lại..." : "Đặt lại mật khẩu" }}
-          </button>
-        </form>
-
-        <!-- Alert -->
-        <div v-if="message" :class="['alert-custom ', alertTypeClass, 'd-flex', 'align-items-start', 'p-3', 'mt-3']" role="alert" style="margin-right: 30px; margin-left: 30px;">
-          <i :class="iconClass" class="flex-shrink-0 fs-5"></i>
-          <div class="ms-3">
-            <h6 :class="['fw-semibold', textColorClass, 'mb-1']">{{ alertTitle }}</h6>
-            <p :class="[textColorClass, 'mb-0', 'small']">{{ message }}</p>
-          </div>
+        <!-- Icon từng bước -->
+        <div v-if="step === 1" class="rounded-circle bg-white bg-opacity-25 d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 80px; height: 80px;">
+          <i class="fas fa-key fs-3 text-white"></i>
+        </div>
+        <div v-else-if="step === 2" class="rounded-circle bg-white bg-opacity-25 d-flex align-items-center justify-content-center mx-auto mb-3 animate__animated animate__pulse" style="width: 80px; height: 80px;">
+          <i class="fas fa-mail-bulk fs-3 text-white"></i>
+        </div>
+        <div v-else-if="step === 3" class="rounded-circle bg-white bg-opacity-25 d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 80px; height: 80px;">
+          <i class="fas fa-lock fs-3 text-white"></i>
+        </div>
+        <div v-else-if="step === 4" class="rounded-circle bg-success-subtle d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 80px; height: 80px;">
+          <i class="fas fa-check-circle fs-3 text-success"></i>
         </div>
 
-        <div class="mt-3 mb-3 text-center">
-          <router-link to="/auth" class="custom-link">Quay lại đăng nhập</router-link>
+        <!-- Tiêu đề động -->
+        <h2 class="h5 fw-bold mb-0">
+          {{ step === 1 ? 'Quên mật khẩu' : step === 2 ? 'Xác minh OTP' : step === 3 ? 'Đặt lại mật khẩu' : 'Hoàn tất' }}
+        </h2>
+        <small class="opacity-75">
+          {{
+            step === 1
+              ? 'Nhập email để nhận mã xác minh'
+              : step === 2
+              ? 'Nhập mã OTP gửi đến email của bạn'
+              : step === 3
+              ? 'Nhập mật khẩu mới để hoàn tất'
+              : 'Bạn đã đặt lại mật khẩu thành công'
+          }}
+        </small>
+      </div>
+
+
+      <!-- Form nhập email -->
+      <div class="card-body px-4">
+        <form @submit.prevent="handleSendOtp" v-if="step === 1" style="min-height: 200px;">
+          <div class="mb-3 mt-4">
+            <label class="form-label mb-3">Địa chỉ email</label>
+            <div class="input-group mb-4">
+              <input type="email" class="form-control" v-model="email" required placeholder="your@email.com" />
+              <span class="input-group-text"><i class="fas fa-envelope text-muted"></i></span>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary w-100" :disabled="loading">
+            <span v-if="!loading">Gửi mã xác minh</span>
+            <span v-else><i class="fas fa-spinner fa-spin me-2"></i>Đang gửi...</span>
+          </button>
+
+          <div class="text-center mt-3">
+            <router-link to="/auth" class=" underline-hover text-decoration-none small text-primary">Quay lại đăng nhập</router-link>
+          </div>
+        </form>
+
+        <!-- Form xác minh OTP -->
+        <form @submit.prevent="handleVerifyOtp" v-if="step === 2">
+          <label class="form-label">Nhập mã OTP gồm 6 chữ số:</label>
+          <div class="d-flex justify-content-center gap-2 mb-3">
+            <input
+              v-for="(digit, index) in otpDigits"
+              :key="index"
+              v-model="otpDigits[index]"
+              maxlength="1"
+              type="text"
+              class="form-control text-center otp-box"
+              ref="otpRefs"
+              :ref="el => otpRefs[index] = el"
+              :class="{
+                'otp-filled': otpDigits[index] !== '',
+                'otp-empty': otpDigits[index] === ''
+              }"
+              @input="handleOtpInput(index, $event)"
+              @keydown.backspace="handleBackspace(index, $event)"
+              @paste="handlePaste"
+            />
+            
+
+          </div>
+
+
+          <div class="text-center small text-muted mb-3">
+            <span v-if="countdown > 0">Bạn có thể gửi lại mã sau {{ countdown }} giây</span>
+            <button v-else type="button" class="btn btn-link p-0 small" @click="handleResendOtp">Gửi lại mã</button>
+          </div>
+
+          <button type="submit" class="btn btn-primary w-100" :disabled="loading">
+            <span v-if="!loading">Xác minh mã</span>
+            <span v-else><i class="fas fa-spinner fa-spin me-2"></i>Đang xác minh...</span>
+          </button>
+
+          <div class="text-center mt-3">
+            <button type="button" class="underline-hover border-0 bg-white btn-link small p-0" @click="step = 1">Thay đổi email</button>
+          </div>
+
+          <div class="pt-3 text-center text-muted small">
+            <p class="mb-0">Mã OTP sẽ hết hạn sau 5 phút vì lý do bảo mật.</p>
+          </div>
+        </form>
+
+        <!-- Form đặt lại mật khẩu -->
+        <form @submit.prevent="handleResetPassword" v-if="step === 3">
+          <div class="form-floating mb-3">
+            <input type="password" v-model="newPassword" class="form-control" placeholder="Mật khẩu mới" required />
+            <label>Mật khẩu mới</label>
+          </div>
+
+          <div class="form-floating mb-3">
+            <input type="password" v-model="confirmPassword" class="form-control" placeholder="Xác nhận mật khẩu" required />
+            <label>Xác nhận mật khẩu</label>
+          </div>
+
+          <button type="submit" class="btn btn-success w-100" :disabled="loading">
+            <span v-if="!loading">Đặt lại mật khẩu</span>
+            <span v-else><i class="fas fa-spinner fa-spin me-2"></i>Đang xử lý...</span>
+          </button>
+
+          <div class="text-center mt-3">
+            <router-link to="/auth" class=" underline-hover text-decoration-none small text-success">Quay lại đăng nhập</router-link>
+          </div>
+        </form>
+
+        <!-- Thông báo -->
+        <div v-if="message" :class="['alert mt-1', messageType === 'success' ? 'alert-success' : 'alert-danger']">
+          <i :class="messageType === 'success' ? 'fas fa-check-circle me-2' : 'fas fa-exclamation-circle me-2'"></i>
+          {{ message }}
         </div>
       </div>
     </div>
@@ -142,6 +195,21 @@ const handleOtpInput = (index, event) => {
     });
   }
 };
+const handleBackspace = (index, event) => {
+  if (event.key === "Backspace") {
+    if (otpDigits.value[index] === "") {
+      if (index > 0) {
+        nextTick(() => {
+          otpRefs.value[index - 1]?.focus();
+        });
+      }
+    } else {
+      // Nếu ô hiện tại có giá trị thì xoá
+      otpDigits.value[index] = "";
+    }
+  }
+};
+
 
 const handleSendOtp = async () => {
   message.value = "";
@@ -220,58 +288,67 @@ const handleResetPassword = async () => {
 </script>
 
 <style scoped>
-form{
-  padding-right: 30px;
-  padding-left: 30px;
-}
-.otp-inputs {
-  display: flex;
-  justify-content: center; /* ⭐ căn giữa theo chiều ngang */
-  gap: 4px;                /* khoảng cách giữa các ô */
-  text-align: center;
-  width: 80%;            /* hoặc max-width: 300px nếu muốn cố định */
-  margin: 0 auto;        /* ⭐ nếu cần căn giữa container chính */
+.otp-box {
+  border: 2px solid #cfe2ff; /* Mặc định xanh dương nhạt */
+  transition: border 0.2s, box-shadow 0.2s;
+  width: 45px;
+  height: 55px;
+  font-size: 22px;
+  border: 2px solid #e2e8f0;
+  transition: all 0.3s;
 }
 
-.otp-inputs input {
-  width: 42px;
-  height: 48px;
-  font-size: 20px;
-  border-width: 2px;
-  border-color: #c4c5c8; /* Màu xám nhạt */
+.otp-box:focus {
+  border-color: #372bdcb9 !important;        /* Đỏ khi focus */
+  box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25); /* Bóng xanh dương */
 }
 
-.otp-inputs input {
-  width: 40px;
-  height: 45px;
-  margin-right: 5px;
-  font-size: 20px;
+.otp-filled {
+  border-color: #198754 !important; /* Xanh lá khi đã nhập */
 }
-.otp-inputs input:focus {
-  border-color: #5a94f1; /* Màu xanh dương */
-  
+.otp-filled:focus {
+  border-color: #198754 !important; /* Xanh lá khi đã nhập */
 }
 
-.overlay-loading {
-  position: fixed;
-  top: 0; left: 0; width: 100%; height: 100%;
-  background: rgba(255, 255, 255, 0.5);
-  display: flex; align-items: center; justify-content: center;
-  z-index: 9999;
+.otp-empty {
+  border-color: #cfe2ff; /* Xanh dương nhạt khi chưa nhập */
 }
-.custom-link { text-decoration: none; position: relative; }
-.custom-link::after { content: ""; position: absolute; left: 0; bottom: 0; width: 0%; height: 2px; background-color: #0d6efd; transition: width 0.3s; }
-.custom-link:hover::after { width: 100%; }
-.custom-link:hover { color: #0d6efd; }
-.btn { font-weight: 600; border-radius: 6px; padding: 12px 20px; font-size: 16px; }
-.alert-custom { border-radius: 8px; padding-right: 30px;
-  padding-left: 30px;}
-.alert-success-custom { background-color: #f0fdf4; border: 1px solid #bbf7d0; }
-.alert-error-custom { background-color: #fef2f2; border: 1px solid #fecaca; }
-.icon-success { color: #22c55e; }
-.icon-error { color: #ef4444; }
-.text-success-custom { color: #16a34a; }
-.text-error-custom { color: #dc2626; }
-.fw-semibold { font-weight: 600; }
-.text-sm { font-size: 0.95rem; }
+.btn {
+  transition: all 0.3s ease-in-out;
+  transform: scale(1);
+}
+
+.btn:hover {
+  transform: scale(1.02);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+}
+.underline-hover {
+  position: relative;
+  display: inline-block;
+  color: #0d6efd;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+.underline-hover {
+  font-weight: 600; /* hoặc 700 cho bold */
+}
+
+
+.underline-hover::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 0%;
+  height: 2px;
+  background-color: #0d6efd;
+  transition: width 0.3s ease;
+}
+
+.underline-hover:hover::after {
+  width: 100%;
+}
+
+
+
 </style>

@@ -5,6 +5,8 @@ import com.webbandientu.server.Entity.TaiKhoanEntity;
 import com.webbandientu.server.Entity.ThongTinNguoiDungEntity;
 import com.webbandientu.server.Service.TaiKhoanService;
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -18,9 +20,10 @@ import java.util.Map;
 @RequestMapping("/api/user")
 @RequiredArgsConstructor
 public class UserController {
-
-    private final TaiKhoanService taiKhoanService;
-    private final PasswordEncoder passwordEncoder;
+	@Autowired
+    private TaiKhoanService taiKhoanService;
+	@Autowired
+    private PasswordEncoder passwordEncoder;
 
     // ✅ Lấy thông tin người dùng
     @GetMapping("/info")

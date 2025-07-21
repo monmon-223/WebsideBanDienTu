@@ -82,4 +82,134 @@ public class BannerQuangCaoEntity {
     public void preUpdate() {
         ngayCapNhat = LocalDateTime.now();
     }
+
+	public String getMaBanner() {
+		return maBanner;
+	}
+
+	public void setMaBanner(String maBanner) {
+		this.maBanner = maBanner;
+	}
+
+	public String getTenBanner() {
+		return tenBanner;
+	}
+
+	public void setTenBanner(String tenBanner) {
+		this.tenBanner = tenBanner;
+	}
+
+	public String getDuongDanHinhAnh() {
+		return duongDanHinhAnh;
+	}
+
+	public void setDuongDanHinhAnh(String duongDanHinhAnh) {
+		this.duongDanHinhAnh = duongDanHinhAnh;
+	}
+
+	public SanPhamEntity getSanPham() {
+		return sanPham;
+	}
+
+	public void setSanPham(SanPhamEntity sanPham) {
+		this.sanPham = sanPham;
+	}
+
+	public String getLienKet() {
+		return lienKet;
+	}
+
+	public void setLienKet(String lienKet) {
+		this.lienKet = lienKet;
+	}
+
+	public int getThuTu() {
+		return thuTu;
+	}
+
+	public void setThuTu(int thuTu) {
+		this.thuTu = thuTu;
+	}
+
+	public LocalDateTime getNgayBatDau() {
+		return ngayBatDau;
+	}
+
+	public void setNgayBatDau(LocalDateTime ngayBatDau) {
+		this.ngayBatDau = ngayBatDau;
+	}
+
+	public LocalDateTime getNgayKetThuc() {
+		return ngayKetThuc;
+	}
+
+	public void setNgayKetThuc(LocalDateTime ngayKetThuc) {
+		this.ngayKetThuc = ngayKetThuc;
+	}
+
+	public boolean isLaHoatDong() {
+		return laHoatDong;
+	}
+
+	public void setLaHoatDong(boolean laHoatDong) {
+		this.laHoatDong = laHoatDong;
+	}
+
+	public LocalDateTime getNgayTao() {
+		return ngayTao;
+	}
+
+	public void setNgayTao(LocalDateTime ngayTao) {
+		this.ngayTao = ngayTao;
+	}
+
+	public TaiKhoanEntity getNguoiTao() {
+		return nguoiTao;
+	}
+
+	public void setNguoiTao(TaiKhoanEntity nguoiTao) {
+		this.nguoiTao = nguoiTao;
+	}
+
+	public LocalDateTime getNgayCapNhat() {
+		return ngayCapNhat;
+	}
+
+	public void setNgayCapNhat(LocalDateTime ngayCapNhat) {
+		this.ngayCapNhat = ngayCapNhat;
+	}
+
+	public TaiKhoanEntity getNguoiCapNhat() {
+		return nguoiCapNhat;
+	}
+
+	public void setNguoiCapNhat(TaiKhoanEntity nguoiCapNhat) {
+		this.nguoiCapNhat = nguoiCapNhat;
+	}
+
+	public boolean isDaXoa() {
+		return daXoa;
+	}
+
+	public void setDaXoa(boolean daXoa) {
+		this.daXoa = daXoa;
+	}
+
+	public LocalDateTime getNgayXoa() {
+		return ngayXoa;
+	}
+
+	public void setNgayXoa(LocalDateTime ngayXoa) {
+		this.ngayXoa = ngayXoa;
+	}
+
+	public TaiKhoanEntity getNguoiXoa() {
+		return nguoiXoa;
+	}
+
+	public void setNguoiXoa(TaiKhoanEntity nguoiXoa) {
+		this.nguoiXoa = nguoiXoa;
+	}
+    
+    
 }

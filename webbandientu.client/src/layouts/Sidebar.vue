@@ -1,4 +1,3 @@
-
 <template>
   <div class="sidebar" :class="{ 'sidebar-collapsed': isCollapsed }">
     <!-- Logo -->
@@ -13,7 +12,8 @@
       <li class="menu-group" v-if="!isCollapsed">
         <span class="menu-group-title">Đơn Hàng</span>
       </li>
-      <li v-for="item in donHangItems" :key="item.path" class="menu-item" :class="{ 'active': $route.path === item.path }">
+      <li v-for="item in donHangItems" :key="item.path" class="menu-item"
+        :class="{ 'active': $route.path === item.path }">
         <router-link :to="item.path" class="menu-link">
           <i :class="item.icon"></i>
           <span class="menu-text" v-if="!isCollapsed">{{ item.name }}</span>
@@ -24,7 +24,8 @@
       <li class="menu-group" v-if="!isCollapsed">
         <span class="menu-group-title">Sản Phẩm</span>
       </li>
-      <li v-for="item in sanPhamItems" :key="item.path" class="menu-item" :class="{ 'active': $route.path === item.path }">
+      <li v-for="item in sanPhamItems" :key="item.path" class="menu-item"
+        :class="{ 'active': $route.path === item.path }">
         <router-link :to="item.path" class="menu-link">
           <i :class="item.icon"></i>
           <span class="menu-text" v-if="!isCollapsed">{{ item.name }}</span>
@@ -35,7 +36,8 @@
       <li class="menu-group" v-if="!isCollapsed">
         <span class="menu-group-title">Danh Mục</span>
       </li>
-      <li v-for="item in danhMucItems" :key="item.path" class="menu-item" :class="{ 'active': $route.path === item.path }">
+      <li v-for="item in danhMucItems" :key="item.path" class="menu-item"
+        :class="{ 'active': $route.path === item.path }">
         <router-link :to="item.path" class="menu-link">
           <i :class="item.icon"></i>
           <span class="menu-text" v-if="!isCollapsed">{{ item.name }}</span>
@@ -46,7 +48,8 @@
       <li class="menu-group" v-if="!isCollapsed">
         <span class="menu-group-title">Thương Hiệu</span>
       </li>
-      <li v-for="item in thuongHieuItems" :key="item.path" class="menu-item" :class="{ 'active': $route.path === item.path }">
+      <li v-for="item in thuongHieuItems" :key="item.path" class="menu-item"
+        :class="{ 'active': $route.path === item.path }">
         <router-link :to="item.path" class="menu-link">
           <i :class="item.icon"></i>
           <span class="menu-text" v-if="!isCollapsed">{{ item.name }}</span>
@@ -57,7 +60,29 @@
       <li class="menu-group" v-if="!isCollapsed">
         <span class="menu-group-title">Giao Diện</span>
       </li>
-      <li v-for="item in giaoDienItems" :key="item.path" class="menu-item" :class="{ 'active': $route.path === item.path }">
+      <li v-for="item in giaoDienItems" :key="item.path" class="menu-item"
+        :class="{ 'active': $route.path === item.path }">
+        <router-link :to="item.path" class="menu-link">
+          <i :class="item.icon"></i>
+          <span class="menu-text" v-if="!isCollapsed">{{ item.name }}</span>
+        </router-link>
+      </li>
+
+      <li class="menu-group" v-if="!isCollapsed">
+        <span class="menu-group-title">Đánh giá</span>
+      </li>
+      <li v-for="item in danhGiaItems" :key="item.path" class="menu-item"
+        :class="{ 'active': $route.path === item.path }">
+        <router-link :to="item.path" class="menu-link">
+          <i :class="item.icon"></i>
+          <span class="menu-text" v-if="!isCollapsed">{{ item.name }}</span>
+        </router-link>
+      </li>
+      <li class="menu-group" v-if="!isCollapsed">
+        <span class="menu-group-title">Khuyến mãi</span>
+      </li>
+      <li v-for="item in khuyenMaiItems" :key="item.path" class="menu-item"
+        :class="{ 'active': $route.path === item.path }">
         <router-link :to="item.path" class="menu-link">
           <i :class="item.icon"></i>
           <span class="menu-text" v-if="!isCollapsed">{{ item.name }}</span>
@@ -98,6 +123,12 @@ export default {
       ],
       giaoDienItems: [
         { name: 'Quản Lý Banner', icon: 'fas fa-ad', path: '/admin/banner' }
+      ],
+      danhGiaItems: [
+        { name: 'Quản Lý Đánh giá', icon: 'fas fa-ad', path: '/admin/danh-gia' }
+      ],
+      khuyenMaiItems: [
+        { name: 'Quản Lý Khuyến mãi', icon: 'fas fa-ad', path: '/admin/khuyen-mai' }
       ]
     };
   },
@@ -192,7 +223,8 @@ export default {
   transition: all 0.3s ease;
 }
 
-.menu-link:hover, .menu-item.active .menu-link {
+.menu-link:hover,
+.menu-item.active .menu-link {
   background: rgba(90, 103, 216, 0.2);
   color: #ffffff;
 }
@@ -235,7 +267,10 @@ export default {
     justify-content: center;
   }
 
-  .logo-img, .menu-text, .sidebar-footer, .menu-group-title {
+  .logo-img,
+  .menu-text,
+  .sidebar-footer,
+  .menu-group-title {
     display: none;
   }
 
