@@ -20,11 +20,11 @@
         </router-link>
       </li>
 
-      <!-- Nhóm Quản Lý Báo Cáo -->
+      <!-- Nhóm Quảng trị -->
       <li class="menu-group" v-if="!isCollapsed">
-        <span class="menu-group-title">Thống kê</span>
+        <span class="menu-group-title">Quảng Trị</span>
       </li>
-      <li v-for="item in BaocaoItems" :key="item.path" class="menu-item" :class="{ 'active': $route.path === item.path }">
+      <li v-for="item in QuangTriItems" :key="item.path" class="menu-item" :class="{ 'active': $route.path === item.path }">
         <router-link :to="item.path" class="menu-link">
           <i :class="item.icon"></i>
           <span class="menu-text" v-if="!isCollapsed">{{ item.name }}</span>
@@ -96,8 +96,9 @@ export default {
       donHangItems: [
         { name: 'Quản Lý Đơn Hàng', icon: 'fas fa-shopping-cart', path: '/admin/don-hang' }
       ],
-        BaocaoItems: [
-        { name: 'Bảng Điều Khiển', icon: 'fas fa-bar-chart', path: '/admin' }
+        QuangTriItems: [
+        { name: 'Bảng Điều Khiển', icon: 'fas fa-bar-chart', path: '/admin' },
+        { name: 'Quản lý tài khoản', icon: 'fas fa-bar-chart', path: '/admin/tai-khoan' }
       ],
       sanPhamItems: [
         { name: 'Quản Lý Sản Phẩm', icon: 'fas fa-box', path: '/admin/san-pham' },

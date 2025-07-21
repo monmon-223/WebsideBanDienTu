@@ -38,6 +38,7 @@ import DanhMucThongSo from '../pages/admin/DanhMucThongSo.vue';
 import ThongSoSanPham from '../pages/admin/ThongSoSanPham.vue';
 import QuanLyDonHang from '../pages/admin/QuanLyDonHang.vue';
 import QuanLyBanner from '../pages/admin/QuanLyBanner.vue';
+import QuanLyTaiKhoan from '../pages/admin/QuanLyTaiKhoan.vue';
 
 // 🔹 Staff pages
 import XuLyDonHang from '../pages/nhanvien/XuLyDonHang.vue';
@@ -87,6 +88,7 @@ const routes = [
   { path: '/admin/thong-so-san-pham', component: ThongSoSanPham, meta: { layout: 'Manager', requiresAuth: true, allowedRoles: ['QuanTri'] } },
   { path: '/admin/don-hang', component: QuanLyDonHang, meta: { layout: 'Manager', requiresAuth: true, allowedRoles: ['QuanTri'] } },
   { path: '/admin/banner', component: QuanLyBanner, meta: { layout: 'Manager', requiresAuth: true, allowedRoles: ['QuanTri'] } },
+  { path: '/admin/tai-khoan', component: QuanLyTaiKhoan, meta: { layout: 'Manager', requiresAuth: true, allowedRoles: ['QuanTri'] } },
 
   // 👷 Nhân viên
   { path: '/nhan-vien/xu-ly-don-hang', component: XuLyDonHang, meta: { layout: 'Manager', requiresAuth: true, allowedRoles: ['NhanVien'] } },
