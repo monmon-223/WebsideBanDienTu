@@ -1,6 +1,7 @@
 package com.webbandientu.server.Service.Impl;
 
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -25,11 +26,13 @@ import com.webbandientu.server.DTO.MediaSanPhamResponseDTO;
 import com.webbandientu.server.DTO.NoiDungChiTietResponseDTO;
 import com.webbandientu.server.DTO.SanPhamChiTietDTO;
 import com.webbandientu.server.DTO.ThongSoSanPhamResponseDTO;
+import com.webbandientu.server.Entity.DanhGiaSanPhamEntity;
 import com.webbandientu.server.Entity.DanhMucSanPhamEntity;
 import com.webbandientu.server.Entity.SanPhamEntity;
 import com.webbandientu.server.Entity.TaiKhoanEntity;
 import com.webbandientu.server.Entity.ThongSoSanPhamEntity;
 import com.webbandientu.server.Entity.ThuongHieuSanPhamEntity;
+import com.webbandientu.server.Repository.DanhGiaRepository;
 import com.webbandientu.server.Repository.DanhMucSanPhamRepository;
 import com.webbandientu.server.Repository.SanPhamRepository;
 import com.webbandientu.server.Repository.ThuongHieuSanPhamRepository;
@@ -72,6 +75,10 @@ public class SanPhamServiceImpl implements SanPhamService {
 
     @Autowired
     private ThongSoSanPhamRepository thongSoSanPhamRepository;
+    
+    @Autowired
+    private DanhGiaRepository danhGiaRepository;
+
 
     @Override
     public List<SanPhamEntity> getAll() {
@@ -252,6 +259,7 @@ public class SanPhamServiceImpl implements SanPhamService {
 
         // Danh mục
         if (sp.getDanhMuc() != null) {
+        	dto.setMaDanhMuc(sp.getDanhMuc().getMaDanhMuc());
             dto.setTenDanhMuc(sp.getDanhMuc().getTenDanhMuc());
             dto.setIconDanhMuc(sp.getDanhMuc().getIcon());
         }
@@ -299,6 +307,7 @@ public class SanPhamServiceImpl implements SanPhamService {
             tsDto.setMaThongSo(ts.getMaThongSo());
             tsDto.setMaSanPham(ts.getSanPham().getMaSanPham());
             tsDto.setMaDanhMucThongSo(ts.getDanhMucThongSo().getMaDanhMucThongSo());
+            tsDto.setTenDanhMucThongSo(ts.getDanhMucThongSo().getTenDanhMuc());
             tsDto.setTenThongSo(ts.getTenThongSo());
             tsDto.setGiaTri(ts.getGiaTri());
             tsDto.setThuTu(ts.getThuTu());
@@ -345,8 +354,30 @@ public class SanPhamServiceImpl implements SanPhamService {
         
 
         // Đánh giá (phần này bạn chưa gửi repository nên có thể bổ sung sau)
-        dto.setDiemDanhGiaTrungBinh(0.0);
-        dto.setTongSoDanhGia(0L);
+        // Đánh giá
+        List<DanhGiaSanPhamEntity> danhGias = danhGiaRepository.findBySanPham_MaSanPhamAndDaXoaFalse(maSanPham);
+        dto.setTongSoDanhGia((long) danhGias.size());
+
+        // Khởi tạo HashMap mặc định với các sao từ 1 → 5
+        HashMap<Integer, Long> soSaoTheoDanhGia = new HashMap<>();
+        for (int i = 1; i <= 5; i++) {
+            soSaoTheoDanhGia.put(i, 0L);
+        }
+
+        // Đảm bảo đủ 5 mức sao
+        for (DanhGiaSanPhamEntity dg : danhGias) {
+            int sao = dg.getDiemDanhGia();
+            soSaoTheoDanhGia.put(sao, soSaoTheoDanhGia.getOrDefault(sao, 0L) + 1);
+        }
+        dto.setSoSaoTheoDanhGia(soSaoTheoDanhGia);
+
+        // Tính điểm trung bình
+        double diemTrungBinh = danhGias.stream()
+            .mapToInt(DanhGiaSanPhamEntity::getDiemDanhGia)
+            .average()
+            .orElse(0.0);
+        dto.setDiemDanhGiaTrungBinh(diemTrungBinh);
+
 
         return dto;
     }

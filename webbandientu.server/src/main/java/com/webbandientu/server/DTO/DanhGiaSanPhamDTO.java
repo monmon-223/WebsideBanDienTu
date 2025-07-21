@@ -19,6 +19,8 @@ public class DanhGiaSanPhamDTO {
     private String maTaiKhoan;
     private String tenSanPham;
     private String hoTenNguoiDanhGia;
+    private String emailNguoiDanhGia;
+    private String avatarNguoiDanhGia;
     private short diemDanhGia;
     private String noiDung;
     private String reply;
@@ -85,11 +87,34 @@ public class DanhGiaSanPhamDTO {
         dto.setMaDanhGia(entity.getMaDanhGia());
         dto.setMaTaiKhoan(entity.getNguoiTao().getMaTaiKhoan());
         dto.setTenSanPham(entity.getSanPham() != null ? entity.getSanPham().getTenSanPham() : null);
-        dto.setHoTenNguoiDanhGia(entity.getTaiKhoan() != null ? entity.getTaiKhoan().getEmail() : null);
+        dto.setEmailNguoiDanhGia(entity.getTaiKhoan() != null ? entity.getTaiKhoan().getEmail() : null);
         dto.setDiemDanhGia(entity.getDiemDanhGia());
         dto.setNoiDung(entity.getNoiDung());
         dto.setReply(entity.getReply());
         dto.setNgayTao(entity.getNgayTao());
         return dto;
     }
+	
+//	public static DanhGiaSanPhamDTO fromEntity(DanhGiaSanPhamEntity entity) {
+//	    DanhGiaSanPhamDTO dto = new DanhGiaSanPhamDTO();
+//	    dto.setMaDanhGia(entity.getMaDanhGia());
+//	    dto.setMaTaiKhoan(entity.getNguoiTao().getMaTaiKhoan());
+//	    dto.setTenSanPham(entity.getSanPham() != null ? entity.getSanPham().getTenSanPham() : null);
+//
+//	    // ✅ Lấy từ bảng ThongTinNguoiDung liên kết với TaiKhoan
+//	    if (entity.getTaiKhoan() != null && entity.getTaiKhoan().getThongTinNguoiDung() != null) {
+//	        dto.setHoTenNguoiDanhGia(entity.getTaiKhoan().getThongTinNguoiDung().getHoTen());
+//	    } else {
+//	        dto.setHoTenNguoiDanhGia("Ẩn danh");
+//	    }
+//	    
+//	    dto.setEmailNguoiDanhGia(entity.getTaiKhoan() != null ? entity.getTaiKhoan().getEmail() : null);
+//	    dto.setDiemDanhGia(entity.getDiemDanhGia());
+//	    dto.setNoiDung(entity.getNoiDung());
+//	    dto.setReply(entity.getReply());
+//	    dto.setNgayTao(entity.getNgayTao());
+//
+//	    return dto;
+//	}
+
 }

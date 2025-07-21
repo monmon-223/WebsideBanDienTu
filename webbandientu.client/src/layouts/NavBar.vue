@@ -72,11 +72,11 @@
               style="cursor: pointer;"
             >
               <div
-                class="rounded-circle d-flex justify-content-center align-items-center border"
+                class="rounded-circle d-flex justify-content-center align-items-center border-1"
                 style="width: 40px; height: 40px; overflow: hidden;"
               >
                 <img 
-                  :src="getImageSrc(user.anhDaiDien)" 
+                  :src="getImageSrc(user.anhDaiDien || 'uploads/img/avatar/avata-mac-dinh.png')"
                   alt="" 
                   class="rounded-circle"
                   style="width: 95%; height: 95%; object-fit: cover; margin: auto;"

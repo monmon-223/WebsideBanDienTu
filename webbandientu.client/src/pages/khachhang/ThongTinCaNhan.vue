@@ -5,7 +5,7 @@
       <div class="col-md-3 text-center">
         <div class="card shadow border-0 p-3 ">
           <img 
-            :src="fullImageUrl(originalInfo.anhDaiDien)" 
+            :src="fullImageUrl(originalInfo.anhDaiDien || 'uploads/img/avatar/avata-mac-dinh.png')" 
             class="rounded-circle m-auto mb-4 mt-2 border border-primary shadow" 
             width="130" 
             height="130" 

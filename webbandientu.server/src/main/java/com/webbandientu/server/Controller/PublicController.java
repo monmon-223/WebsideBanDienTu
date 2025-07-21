@@ -25,6 +25,7 @@ import com.webbandientu.server.Entity.TaiKhoanEntity;
 import com.webbandientu.server.Repository.DanhGiaRepository;
 import com.webbandientu.server.Repository.SanPhamRepository;
 import com.webbandientu.server.Repository.TaiKhoanRepository;
+import com.webbandientu.server.Repository.ThongTinNguoiDungRepository;
 import com.webbandientu.server.Request.ApiResponse;
 import com.webbandientu.server.Service.ChiTietDonHangService;
 import com.webbandientu.server.Service.DanhMucSanPhamService;
@@ -234,12 +235,28 @@ public class PublicController {
     private TaiKhoanRepository taiKhoanRepo;
 
 
+    @Autowired
+    private ThongTinNguoiDungRepository thongTinRepo;
+
     @GetMapping("/danh-gia/{maSanPham}")
     public ResponseEntity<?> getDanhGiaBySanPham(@PathVariable String maSanPham) {
-        List<DanhGiaSanPhamDTO> danhGias = danhGiaRepo.findBySanPham_MaSanPham(maSanPham).stream().map(DanhGiaSanPhamDTO::fromEntity)
-                .collect(Collectors.toList());;
+        List<DanhGiaSanPhamEntity> danhGiaEntities = danhGiaRepo.findBySanPham_MaSanPham(maSanPham);
+
+        List<DanhGiaSanPhamDTO> danhGias = danhGiaEntities.stream().map(entity -> {
+            DanhGiaSanPhamDTO dto = DanhGiaSanPhamDTO.fromEntity(entity);
+
+            // Lấy họ tên từ bảng thông tin người dùng (nếu có)
+            thongTinRepo.findByTaiKhoan_MaTaiKhoan(entity.getTaiKhoan().getMaTaiKhoan())
+                .ifPresent(info -> dto.setHoTenNguoiDanhGia(info.getHoTen()));
+            thongTinRepo.findByTaiKhoan_MaTaiKhoan(entity.getTaiKhoan().getMaTaiKhoan())
+            	.ifPresent(info -> dto.setAvatarNguoiDanhGia(info.getAnhDaiDien()));
+            
+            return dto;
+        }).collect(Collectors.toList());
+
         return ResponseEntity.ok(danhGias);
     }
+
     
     @PostMapping("/danh-gia/them")
     public ResponseEntity<?> themDanhGia(@RequestBody DanhGiaSanPhamDTO dto) {

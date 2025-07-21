@@ -12,6 +12,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.time.LocalDateTime;
 import java.util.List;
 
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
@@ -42,6 +43,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     List<SimpleGrantedAuthority> authorities = List.of(
                         new SimpleGrantedAuthority("ROLE_" + tk.getVaiTro())
                     );
+                    tk.setLastLoginAt(LocalDateTime.now());
+                    taiKhoanRepository.save(tk);
 
                     // ✅ FIX: gán email làm principal để dùng principal.getName()
                     UsernamePasswordAuthenticationToken authentication =

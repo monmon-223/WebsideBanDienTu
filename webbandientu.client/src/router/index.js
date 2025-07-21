@@ -139,6 +139,12 @@ router.beforeEach((to, from, next) => {
     }
 
     if (to.meta.allowedRoles && !to.meta.allowedRoles.includes(role)) {
+      // Nếu là quản trị viên thì cho phép vào tất cả
+      if (role === 'QuanTri') {
+        return next(); // Cho phép truy cập
+      }
+
+      // Còn lại thì chặn truy cập
       Swal.fire({
         icon: 'error',
         title: 'Không có quyền',

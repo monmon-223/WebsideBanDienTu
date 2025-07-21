@@ -76,6 +76,11 @@ public class TaiKhoanEntity {
     public void preUpdate() {
         ngayCapNhat = LocalDateTime.now();
     }
+    
+
+
+
+
 
 	public String getMaTaiKhoan() {
 		return maTaiKhoan;
@@ -196,6 +201,10 @@ public class TaiKhoanEntity {
 	public void setOtpVerified(Boolean otpVerified) {
 		this.otpVerified = otpVerified;
 	}
+	
+	@Column(name = "last_login_at")
+	private LocalDateTime lastLoginAt;
+
     
     
 }

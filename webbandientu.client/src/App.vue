@@ -81,4 +81,6 @@ router.afterEach((to) => {
   min-height: 100vh;
   overflow-x: hidden;
 }
+
+
 </style>

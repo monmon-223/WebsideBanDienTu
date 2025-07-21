@@ -15,16 +15,18 @@ export default {
   data() {
     return {
       editorInstance: null,
-      data: this.modelValue
+      internalValue: this.modelValue // tránh trực tiếp dùng modelValue
     };
   },
   watch: {
     modelValue(newVal) {
-      if (newVal !== this.data) {
-        this.data = newVal;
-        if (this.editorInstance) {
-          this.editorInstance.setData(newVal);
-        }
+      if (
+        this.editorInstance &&
+        newVal !== this.internalValue &&
+        newVal !== this.editorInstance.getData()
+      ) {
+        this.internalValue = newVal;
+        this.editorInstance.setData(newVal);
       }
     }
   },
@@ -38,18 +40,37 @@ export default {
       placeholder: 'Nhập nội dung đánh giá...'
     }).then(editor => {
       this.editorInstance = editor;
+
+      // Thiết lập nội dung ban đầu
+      editor.setData(this.internalValue || '');
+
       editor.model.document.on('change:data', () => {
-        this.data = editor.getData();
-        this.$emit('update:modelValue', this.data);
+        const newData = editor.getData();
+        if (newData !== this.internalValue) {
+          this.internalValue = newData;
+          this.$emit('update:modelValue', newData);
+        }
       });
     }).catch(err => {
       console.error('Lỗi khởi tạo CKEditor:', err);
     });
   },
   beforeUnmount() {
-    if (this.editorInstance) {
-      this.editorInstance.destroy();
+    if (this.editorInstance && typeof this.editorInstance.destroy === 'function') {
+      // Kiểm tra có đang destroy lần đầu
+      try {
+        this.editorInstance.destroy()
+          .then(() => {
+            this.editorInstance = null;
+          })
+          .catch(err => {
+            console.warn('CKEditor destroy failed:', err);
+          });
+      } catch (e) {
+        console.warn('CKEditor destroy exception:', e);
+      }
     }
   }
+
 };
 </script>

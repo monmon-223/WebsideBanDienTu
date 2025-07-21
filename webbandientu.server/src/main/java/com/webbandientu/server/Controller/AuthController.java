@@ -23,6 +23,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 
 import java.security.SecureRandom;
+import java.time.LocalDateTime;
 import java.util.Collections;
 
 
@@ -80,6 +81,7 @@ public class AuthController {
         // ✅ Tạo JWT token và lưu
         String token = jwtTokenUtil.generateToken(tk.getMaTaiKhoan(), tk.getEmail(), tk.getVaiTro());
         tk.setToken(token);
+        tk.setLastLoginAt(LocalDateTime.now());
         taiKhoanService.save(tk);
 
         // ✅ Lấy thông tin người dùng kèm theo
@@ -146,6 +148,7 @@ public class AuthController {
                 // ✅ Tạo token mới
                 String token = jwtTokenUtil.generateToken(tk.getMaTaiKhoan(), tk.getEmail(), tk.getVaiTro());
                 tk.setToken(token);
+                tk.setLastLoginAt(LocalDateTime.now());
                 taiKhoanService.save(tk);
 
                 ThongTinNguoiDungEntity thongTin = taiKhoanService.getThongTinByTaiKhoanId(tk.getMaTaiKhoan()).orElse(null);
@@ -226,6 +229,7 @@ public class AuthController {
             // 🎫 Tạo token
             String token = jwtTokenUtil.generateToken(tk.getMaTaiKhoan(), tk.getEmail(), tk.getVaiTro());
             tk.setToken(token);
+            tk.setLastLoginAt(LocalDateTime.now());
             taiKhoanService.save(tk);
 
             ThongTinNguoiDungEntity thongTin = taiKhoanService.getThongTinByTaiKhoanId(tk.getMaTaiKhoan()).orElse(null);

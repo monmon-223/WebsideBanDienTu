@@ -1,6 +1,7 @@
 package com.webbandientu.server.DTO;
 
 import java.math.BigDecimal;
+import java.util.HashMap;
 import java.util.List;
 import lombok.Data;
 
@@ -11,7 +12,8 @@ public class SanPhamChiTietDTO {
     private BigDecimal gia;
     private BigDecimal giaKhuyenMai;
     private Integer soLuong;
-
+    
+    private String maDanhMuc;
     private String tenDanhMuc;
     private String iconDanhMuc;
 
@@ -31,6 +33,9 @@ public class SanPhamChiTietDTO {
 
     private Double diemDanhGiaTrungBinh;
     private Long tongSoDanhGia;
+    private HashMap<Integer, Long> soSaoTheoDanhGia;
+    
+    
 	public String getMaSanPham() {
 		return maSanPham;
 	}

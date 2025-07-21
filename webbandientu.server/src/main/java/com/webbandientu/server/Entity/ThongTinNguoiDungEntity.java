@@ -70,6 +70,8 @@ public class ThongTinNguoiDungEntity {
         daXoa = false;
     }
 
+    
+    
     @PreUpdate
     public void preUpdate() {
         ngayCapNhat = LocalDateTime.now();

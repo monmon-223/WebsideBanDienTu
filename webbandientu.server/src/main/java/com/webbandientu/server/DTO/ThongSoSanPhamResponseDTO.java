@@ -9,6 +9,7 @@ public class ThongSoSanPhamResponseDTO {
     private String maThongSo;
     private String maSanPham; // Thay vì liên kết trực tiếp với SanPhamEntity
     private String maDanhMucThongSo; // Thay vì liên kết trực tiếp với DanhMucThongSoEntity
+    private String tenDanhMucThongSo;
     private String tenThongSo;
     private String giaTri;
     private Integer thuTu;

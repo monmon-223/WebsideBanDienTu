@@ -7,6 +7,7 @@
         <li class="breadcrumb-item">
           <RouterLink to="/">
             <i class="fas fa-home"></i>
+            Trang chủ
           </RouterLink>
         </li>
         <li class="breadcrumb-item active" aria-current="page">
