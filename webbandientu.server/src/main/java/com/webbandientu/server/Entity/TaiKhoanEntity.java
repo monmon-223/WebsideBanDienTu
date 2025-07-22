@@ -8,9 +8,11 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "TaiKhoan")
 @Data
+@ToString(exclude = {"nguoiTao", "nguoiCapNhat", "nguoiXoa"})
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+
 public class TaiKhoanEntity {
 
     @Id

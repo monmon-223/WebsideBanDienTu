@@ -318,7 +318,7 @@
                     <tbody>
                       <tr v-for="product in filteredProductList" :key="product.maSanPham" @click="selectProduct(product)" class="table-row cursor-pointer">
                         <td>
-                          <img v-if="product.mediaChinhUrl" :src="product.mediaChinhUrl" alt="Hình ảnh sản phẩm" class="media-thumbnail" />
+                          <img v-if="product.mediaChinhUrl" :src="'http://localhost:8080/'+product.mediaChinhUrl" alt="Hình ảnh sản phẩm" class="media-thumbnail" />
                           <span v-else class="text-danger">Không có ảnh</span>
                         </td>
                         <td>{{ product.tenSanPham }}</td>
@@ -336,7 +336,7 @@
                 <div class="row justify-content-center">
                   <div class="col-md-4 mb-3">
                     <label class="form-label">Hình ảnh</label>
-                    <img :src="chiTietForm.mediaChinhUrl" alt="Hình ảnh sản phẩm" class="media-thumbnail mx-auto d-block" />
+                    <img :src="'http://localhost:8080/'+chiTietForm.mediaChinhUrl" alt="Hình ảnh sản phẩm" class="media-thumbnail mx-auto d-block" />
                   </div>
                   <div class="col-md-8">
                     <div class="row">
@@ -690,27 +690,66 @@ export default {
         this.notificationMessage = '';
       }, 3000);
     },
-    async fetchSanPhamInfo(maSanPham) {
-      try {
-        const response = await api.get(`/admin/san-pham/${maSanPham}`);
-        const category = this.categories.find(c => c.maDanhMuc === response.maDanhMuc)?.tenDanhMuc || 'Chưa có';
-        const brand = this.brands.find(b => b.maThuongHieu === response.maThuongHieu)?.tenThuongHieu || 'Chưa có';
-        return {
-          tenSanPham: response.tenSanPham,
-          gia: response.gia || 0,
-          giaKhuyenMai: response.giaKhuyenMai || null,
-          category,
-          brand
-        };
-      } catch (error) {
-        console.error('Lỗi sản phẩm:', error);
-        return { tenSanPham: 'Chưa có tên', gia: 0, giaKhuyenMai: null, category: 'Chưa có', brand: 'Chưa có' };
-      }
-    },
+async fetchSanPhamInfo(maSanPham) {
+  try {
+    // Ghi log maSanPham để kiểm tra
+    console.log('fetchSanPhamInfo called with maSanPham:', maSanPham);
+
+    // Gọi API để lấy thông tin sản phẩm
+    const response = await api.get(`/admin/san-pham/${maSanPham}`);
+    console.log('API response:', response);
+
+    // Kiểm tra dữ liệu response
+    if (!response || !response.maDanhMuc || !response.maThuongHieu) {
+      console.warn('Phản hồi API thiếu maDanhMuc hoặc maThuongHieu:', response);
+      return {
+        tenSanPham: response?.tenSanPham || 'Chưa có tên',
+        gia: response?.gia || 0,
+        giaKhuyenMai: response?.giaKhuyenMai || null,
+        category: 'Chưa có',
+        brand: 'Chưa có'
+      };
+    }
+
+    // Ghi log dữ liệu categories và brands để kiểm tra
+    console.log('this.categories:', this.categories);
+    console.log('this.brands:', this.brands);
+
+    // Tìm danh mục và thương hiệu
+    const category = this.categories.find(c => {
+      const match = c.maDanhMuc === response.maDanhMuc;
+      console.log(`So sánh maDanhMuc: ${c.maDanhMuc} === ${response.maDanhMuc} -> ${match}`);
+      return match;
+    })?.tenDanhMuc || 'Chưa có';
+
+    const brand = this.brands.find(b => {
+      const match = b.maThuongHieu === response.maThuongHieu;
+      console.log(`So sánh maThuongHieu: ${b.maThuongHieu} === ${response.maThuongHieu} -> ${match}`);
+      return match;
+    })?.tenThuongHieu || 'Chưa có';
+
+    return {
+      tenSanPham: response.tenSanPham || 'Chưa có tên',
+      gia: response.gia || 0,
+      giaKhuyenMai: response.giaKhuyenMai || null,
+      category,
+      brand
+    };
+  } catch (error) {
+    console.error('Lỗi sản phẩm:', error);
+    return {
+      tenSanPham: 'Chưa có tên',
+      gia: 0,
+      giaKhuyenMai: null,
+      category: 'Chưa có',
+      brand: 'Chưa có'
+    };
+  }
+},
     async fetchMediaChinhUrl(maSanPham) {
       try {
         const response = await api.get(`/admin/media-san-pham/chinh/${maSanPham}`);
-        return response.duongDan ? response.duongDan : '';
+        return  response.duongDan ? response.duongDan : '';
       } catch (error) {
         console.error('Lỗi media:', error);
         return '';
@@ -734,21 +773,42 @@ export default {
         this.brands = [];
       }
     },
-    async fetchProductList() {
-      try {
-        const params = { tenSanPham: this.searchProduct };
-        const response = await axios.get(`${this.apiUrl}/san-pham`, { params });
-        this.productList = await Promise.all(response.data.map(async (product) => {
-          const mediaChinhUrl = await this.fetchMediaChinhUrl(product.maSanPham);
-          return { ...product, mediaChinhUrl };
-        }));
-        this.filterProducts();
-      } catch (error) {
-        console.error('Lỗi khi tải danh sách sản phẩm:', error);
-        this.productList = [];
-        this.filteredProductList = [];
-      }
-    },
+async fetchProductList() {
+  try {
+    // Prepare params, use empty string if searchProduct is invalid
+    const searchTerm = typeof this.searchProduct === 'string' && this.searchProduct.trim() !== ''
+      ? this.searchProduct
+      : '';
+    console.log('searchProduct value:', searchTerm);
+
+    const params = searchTerm ? { tenSanPham: searchTerm } : {};
+    const response = await api.get(`/admin/san-pham`, { params });
+    console.log('response:', response);
+
+    // Check if response is an array
+    if (!response || !Array.isArray(response)) {
+      console.warn('Dữ liệu API không phải mảng hoặc undefined:', response);
+      this.productList = [];
+      this.filteredProductList = [];
+      return;
+    }
+
+    // Process product data
+    this.productList = await Promise.all(response.map(async (product) => {
+      const mediaChinhUrl = await this.fetchMediaChinhUrl(product.maSanPham);
+      return { ...product, mediaChinhUrl };
+    }));
+
+    // Call filterProducts to filter the list
+    this.filterProducts();
+  } catch (error) {
+    console.error('Lỗi khi tải danh sách sản phẩm:', error);
+    this.productList = [];
+    this.filteredProductList = [];
+    // Optional: Show user notification
+    this.$message?.error('Không thể tải danh sách sản phẩm');
+  }
+},
     filterProducts() {
       let list = [...this.productList];
       const existingProductIds = this.chiTietList.map(item => item.maSanPham);
@@ -832,7 +892,7 @@ export default {
           soLuong: this.chiTietForm.soLuong,
           giaBan: this.chiTietForm.giaBan
         };
-        await axios.post(`${this.apiUrl}/don-hang/${this.selectedMaDonHang}/chi-tiet`, dataToSend);
+        await api.post(`/admin/don-hang/${this.selectedMaDonHang}/chi-tiet`, dataToSend);
         this.closeAddModal();
         this.showChiTiet(this.selectedMaDonHang);
         this.fetchDonHangList();
@@ -864,7 +924,7 @@ export default {
           soLuong: this.chiTietForm.soLuong,
           giaBan: this.chiTietForm.giaBan
         };
-        await axios.put(`${this.apiUrl}/don-hang/chi-tiet/${this.chiTietForm.maChiTiet}`, dataToSend);
+        await api.put(`/admin/don-hang/chi-tiet/${this.chiTietForm.maChiTiet}`, dataToSend);
         this.closeEditModal();
         this.showChiTiet(this.selectedMaDonHang);
         this.fetchDonHangList();
@@ -884,7 +944,7 @@ export default {
     },
     async deleteChiTietConfirmed() {
       try {
-        await axios.delete(`${this.apiUrl}/don-hang/chi-tiet/${this.chiTietForm.maChiTiet}`);
+        await api.delete(`/admin/don-hang/chi-tiet/${this.chiTietForm.maChiTiet}`);
         this.closeDeleteModal();
         this.showChiTiet(this.selectedMaDonHang);
         this.fetchDonHangList();

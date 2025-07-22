@@ -6,19 +6,11 @@
       <i class="fas fa-bars toggle-btn" @click="toggleSidebar"></i>
     </div>
 
+
+    
     <!-- Menu Items -->
     <ul class="menu-list">
-      <!-- Nhóm Quản Lý Đơn Hàng -->
-      <li class="menu-group" v-if="!isCollapsed">
-        <span class="menu-group-title">Đơn Hàng</span>
-      </li>
-      <li v-for="item in donHangItems" :key="item.path" class="menu-item"
-        :class="{ 'active': $route.path === item.path }">
-        <router-link :to="item.path" class="menu-link">
-          <i :class="item.icon"></i>
-          <span class="menu-text" v-if="!isCollapsed">{{ item.name }}</span>
-        </router-link>
-      </li>
+
 
       <!-- Nhóm Quản Lý Báo Cáo -->
       <li class="menu-group" v-if="!isCollapsed">
@@ -31,6 +23,32 @@
           <span class="menu-text" v-if="!isCollapsed">{{ item.name }}</span>
         </router-link>
       </li>
+
+
+      <!-- Nhóm Quản Lý Đơn Hàng -->
+      <li class="menu-group" v-if="!isCollapsed">
+        <span class="menu-group-title">Đơn Hàng</span>
+      </li>
+      <li v-for="item in donHangItems" :key="item.path" class="menu-item"
+        :class="{ 'active': $route.path === item.path }">
+        <router-link :to="item.path" class="menu-link">
+          <i :class="item.icon"></i>
+          <span class="menu-text" v-if="!isCollapsed">{{ item.name }}</span>
+        </router-link>
+      </li>
+
+
+      <li class="menu-group" v-if="!isCollapsed">
+        <span class="menu-group-title">TÀI KHOẢN</span>
+      </li>
+      <li v-for="item in taiKhoanItems" :key="item.path" class="menu-item"
+        :class="{ 'active': $route.path === item.path }">
+        <router-link :to="item.path" class="menu-link">
+          <i :class="item.icon"></i>
+          <span class="menu-text" v-if="!isCollapsed">{{ item.name }}</span>
+        </router-link>
+      </li>
+
 
       <!-- Nhóm Quản Lý Sản Phẩm -->
       <li class="menu-group" v-if="!isCollapsed">
@@ -123,6 +141,9 @@ export default {
       isCollapsed: localStorage.getItem('sidebarCollapsed') === 'true', // Sử dụng localStorage để lưu trạng thái
       donHangItems: [
         { name: 'Quản Lý Đơn Hàng', icon: 'fas fa-shopping-cart', path: '/admin/don-hang' }
+      ],
+      taiKhoanItems: [
+        { name: 'Quản Lý Tài Khoản', icon: 'fas fa-shopping-cart', path: '/admin/tai-khoan' }
       ],
       BaocaoItems: [
         { name: 'Bảng Điều Khiển', icon: 'fas fa-bar-chart', path: '/admin' }
