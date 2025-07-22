@@ -77,8 +77,8 @@
               <thead>
                 <tr>
                   <th><i class="fas fa-key me-2"></i> Mã Đơn Hàng</th>
-                  <th><i class="fas fa-calendar-alt me-2"></i> Ngày Tạo</th>
-                  <th><i class="fas fa-user me-2"></i> Người Tạo</th>
+                  <th style="width: 150px !important;"><i class="fas fa-calendar-alt me-2"></i> Ngày Tạo</th>
+                  <th style="width: 150px !important;"><i class="fas fa-user me-2"></i> Người Tạo</th>
                   <th><i class="fas fa-info-circle me-2"></i> Trạng Thái</th>
                   <th><i class="fas fa-money-bill-wave me-2"></i> Tổng Giá Trị (VNĐ)</th>
                   <th><i class="fas fa-cog me-2"></i> Hành Động</th>
@@ -87,7 +87,7 @@
               <tbody>
                 <tr v-for="donHang in donHangList" :key="donHang.maDonHang" class="table-row">
                   <td class="fw-bold text-primary">{{ donHang.maDonHang }}</td>
-                  <td class="fw-medium">{{ donHang.ngayTao }}</td>
+                  <td class="fw-medium" v-html="formatDateTime(donHang.ngayTao)"></td>
                   <td class="text-muted">{{ donHang.tenNguoiTao || 'Chưa có tên' }}</td>
                   <td class="position-relative">
                     <div class="dropdown-status">
@@ -554,6 +554,12 @@ export default {
       const isLink = anhChinh.startsWith("http") || anhChinh.startsWith("//");
       return isLink ? anhChinh : `${this.API_BASE}/${anhChinh}`;
     },
+
+    formatDateTime(datetime) {
+      if (!datetime) return '';
+      return String(datetime).replace('T', '<br/>');
+    },
+
     async fetchDonHangList() {
       try {
         const params = {};
@@ -773,42 +779,42 @@ async fetchSanPhamInfo(maSanPham) {
         this.brands = [];
       }
     },
-async fetchProductList() {
-  try {
-    // Prepare params, use empty string if searchProduct is invalid
-    const searchTerm = typeof this.searchProduct === 'string' && this.searchProduct.trim() !== ''
-      ? this.searchProduct
-      : '';
-    console.log('searchProduct value:', searchTerm);
+    async fetchProductList() {
+      try {
+        // Prepare params, use empty string if searchProduct is invalid
+        const searchTerm = typeof this.searchProduct === 'string' && this.searchProduct.trim() !== ''
+          ? this.searchProduct
+          : '';
+        console.log('searchProduct value:', searchTerm);
 
-    const params = searchTerm ? { tenSanPham: searchTerm } : {};
-    const response = await api.get(`/admin/san-pham`, { params });
-    console.log('response:', response);
+        const params = searchTerm ? { tenSanPham: searchTerm } : {};
+        const response = await api.get(`/admin/san-pham`, { params });
+        console.log('response:', response);
 
-    // Check if response is an array
-    if (!response || !Array.isArray(response)) {
-      console.warn('Dữ liệu API không phải mảng hoặc undefined:', response);
-      this.productList = [];
-      this.filteredProductList = [];
-      return;
-    }
+        // Check if response is an array
+        if (!response || !Array.isArray(response)) {
+          console.warn('Dữ liệu API không phải mảng hoặc undefined:', response);
+          this.productList = [];
+          this.filteredProductList = [];
+          return;
+        }
 
-    // Process product data
-    this.productList = await Promise.all(response.map(async (product) => {
-      const mediaChinhUrl = await this.fetchMediaChinhUrl(product.maSanPham);
-      return { ...product, mediaChinhUrl };
-    }));
+        // Process product data
+        this.productList = await Promise.all(response.map(async (product) => {
+          const mediaChinhUrl = await this.fetchMediaChinhUrl(product.maSanPham);
+          return { ...product, mediaChinhUrl };
+        }));
 
-    // Call filterProducts to filter the list
-    this.filterProducts();
-  } catch (error) {
-    console.error('Lỗi khi tải danh sách sản phẩm:', error);
-    this.productList = [];
-    this.filteredProductList = [];
-    // Optional: Show user notification
-    this.$message?.error('Không thể tải danh sách sản phẩm');
-  }
-},
+        // Call filterProducts to filter the list
+        this.filterProducts();
+      } catch (error) {
+        console.error('Lỗi khi tải danh sách sản phẩm:', error);
+        this.productList = [];
+        this.filteredProductList = [];
+        // Optional: Show user notification
+        this.$message?.error('Không thể tải danh sách sản phẩm');
+      }
+    },
     filterProducts() {
       let list = [...this.productList];
       const existingProductIds = this.chiTietList.map(item => item.maSanPham);

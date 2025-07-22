@@ -229,10 +229,6 @@ public class DonHangKhachHangController {
         return result.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
     }
 
-    @GetMapping("/tat-ca")
-    public ResponseEntity<List<DonHangEntity>> getAll() {
-        return ResponseEntity.ok(donHangService.getAllDonHangs());
-    }
 
     @GetMapping("/trang-thai/{trangThai}")
     public ResponseEntity<List<DonHangEntity>> getByTrangThai(@PathVariable String trangThai) {

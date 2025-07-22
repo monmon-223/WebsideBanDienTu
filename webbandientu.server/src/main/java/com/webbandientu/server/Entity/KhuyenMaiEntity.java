@@ -17,6 +17,7 @@ public class KhuyenMaiEntity {
     @Id
     @Column(length = 255, nullable = false)
     private String maKhuyenMai;
+    
 
     @Column(length = 100, nullable = false)
     private String tenKhuyenMai;
