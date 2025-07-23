@@ -5,12 +5,14 @@ import com.webbandientu.server.DTO.DonHangResponseDTO;
 import com.webbandientu.server.DTO.KiemTraTonKhoDTO;
 import com.webbandientu.server.DTO.TaoDonHangRequestDTO;
 import com.webbandientu.server.Entity.DonHangEntity;
+import com.webbandientu.server.Entity.KhuyenMaiEntity;
 import com.webbandientu.server.Entity.TaiKhoanEntity;
 import com.webbandientu.server.Entity.GioHangEntity;
 import com.webbandientu.server.Entity.ChiTietGioHangEntity;
 import com.webbandientu.server.Repository.TaiKhoanRepository;
 import com.webbandientu.server.Repository.GioHangRepository;
 import com.webbandientu.server.Repository.ChiTietGioHangRepository;
+import com.webbandientu.server.Repository.KhuyenMaiRepository;
 import com.webbandientu.server.Service.DonHangService;
 import com.webbandientu.server.Service.PayOSService;
 
@@ -31,7 +33,7 @@ import lombok.extern.slf4j.Slf4j;
 @RequestMapping("/api/don-hang")
 public class DonHangKhachHangController {
 
-    @Autowired
+	@Autowired
     private DonHangService donHangService;
 
     @Autowired
@@ -44,8 +46,11 @@ public class DonHangKhachHangController {
     private ChiTietGioHangRepository chiTietGioHangRepository;
 
     @Autowired
-    private PayOSService payOSService;
+    private KhuyenMaiRepository khuyenMaiRepository;
 
+    @Autowired
+    private PayOSService payOSService;
+    
     // ✅ API lấy tất cả đơn hàng của khách hàng
     @GetMapping("/khach-hang/tat-ca")
     public ResponseEntity<List<DonHangChiTietKhachHangDTO>> layTatCaDonHangKhachHang(HttpServletRequest request) {
@@ -59,7 +64,33 @@ public class DonHangKhachHangController {
         List<DonHangChiTietKhachHangDTO> list = donHangService.layDonHangTheoTrangThaiKhachHang(trangThai, request);
         return ResponseEntity.ok(list);
     }
+    
+    @GetMapping("/kiem-tra-ma-giam/{ma}")
+    public ResponseEntity<?> kiemTraMaGiamGia(@PathVariable String ma) {
+        Optional<KhuyenMaiEntity> kmOpt = khuyenMaiRepository.findByMaGiamGiaAndLaHoatDongTrueAndDaXoaFalse(ma);
 
+        if (kmOpt.isEmpty()) {
+            return ResponseEntity.status(404).body(Map.of("message", "Mã giảm giá không tồn tại hoặc đã hết hạn"));
+        }
+
+        KhuyenMaiEntity km = kmOpt.get();
+        LocalDateTime now = LocalDateTime.now();
+
+        if (now.isBefore(km.getNgayBatDau()) || now.isAfter(km.getNgayKetThuc())) {
+            return ResponseEntity.status(400).body(Map.of("message", "Mã giảm giá đã hết hạn"));
+        }
+
+        if (km.getGioiHanSuDung() != null && km.getGioiHanSuDung() <= 0) {
+            return ResponseEntity.status(400).body(Map.of("message", "Mã giảm giá đã hết lượt sử dụng"));
+        }
+
+        return ResponseEntity.ok(Map.of(
+                "phanTramGiam", km.getPhanTramGiam(),
+                "moTa", km.getTenKhuyenMai()
+        ));
+    }
+
+    
     // ✅ Lấy thông tin thanh toán tạm thời
     @GetMapping("/tong-tien")
     public ResponseEntity<?> getThongTinThanhToanTamThoi() {
@@ -153,52 +184,52 @@ public class DonHangKhachHangController {
     @PostMapping("/callback-thanh-toan")
     public ResponseEntity<String> callbackThanhToan(@RequestBody Map<String, Object> payload) {
         try {
-            log.info("👉 Nhận callback từ PayOS: {}", payload);
+//            log.info("👉 Nhận callback từ PayOS: {}", payload);
 
             // Lấy data
             Map<String, Object> data = (Map<String, Object>) payload.get("data");
             if (data == null) {
-                log.error("❌ Payload không chứa 'data'");
+            	//   log.error("❌ Payload không chứa 'data'");
                 return ResponseEntity.badRequest().body("Payload không chứa 'data'");
             }
 
             Object orderCodeObj = data.get("orderCode");
             if (orderCodeObj == null) {
-                log.error("❌ Không tìm thấy orderCode trong data");
+            	//     log.error("❌ Không tìm thấy orderCode trong data");
                 return ResponseEntity.badRequest().body("Không tìm thấy orderCode");
             }
 
             Long orderCode = Long.parseLong(orderCodeObj.toString());
             String status = payload.get("code").toString();
 
-            log.info("➡️ orderCode nhận được: {}", orderCode);
-            log.info("➡️ Trạng thái thanh toán: {}", status);
+            //   log.info("➡️ orderCode nhận được: {}", orderCode);
+            //    log.info("➡️ Trạng thái thanh toán: {}", status);
 
             if ("00".equalsIgnoreCase(status)) {
                 Optional<DonHangEntity> optDonHang = donHangService.findByOrderCode(orderCode);
                 if (optDonHang.isPresent()) {
                     DonHangEntity donHang = optDonHang.get();
-                    log.info("💡 Trạng thái hiện tại: {}", donHang.getTrangThai());
+                    //      log.info("💡 Trạng thái hiện tại: {}", donHang.getTrangThai());
 
                     if ("Chờ thanh toán".equalsIgnoreCase(donHang.getTrangThai())) {
                         donHang.setTrangThai("Đã Thanh Toán - Đang vận chuyển");
                         donHang.setNgayCapNhat(LocalDateTime.now());
                         donHangService.updateDonHang(donHang.getMaDonHang(), donHang);
 
-                        log.info("✅ Đã cập nhật trạng thái: Đã Thanh Toán - Đang vận chuyển");
+                        //     log.info("✅ Đã cập nhật trạng thái: Đã Thanh Toán - Đang vận chuyển");
                     } else {
-                        log.warn("⚠️ Trạng thái hiện tại không hợp lệ để cập nhật: {}", donHang.getTrangThai());
+                    	//     log.warn("⚠️ Trạng thái hiện tại không hợp lệ để cập nhật: {}", donHang.getTrangThai());
                     }
                 } else {
-                    log.warn("⚠️ Không tìm thấy đơn hàng với orderCode: {}", orderCode);
+                	//    log.warn("⚠️ Không tìm thấy đơn hàng với orderCode: {}", orderCode);
                 }
             } else {
-                log.warn("⚠️ Callback nhận trạng thái khác 00: {}", status);
+            	//  log.warn("⚠️ Callback nhận trạng thái khác 00: {}", status);
             }
 
             return ResponseEntity.ok("Callback xử lý thành công");
         } catch (Exception e) {
-            log.error("❌ Lỗi xử lý callback: {}", e.getMessage(), e);
+        	//   log.error("❌ Lỗi xử lý callback: {}", e.getMessage(), e);
             return ResponseEntity.badRequest().body("Lỗi xử lý callback: " + e.getMessage());
         }
     }
@@ -229,10 +260,6 @@ public class DonHangKhachHangController {
         return result.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
     }
 
-    @GetMapping("/tat-ca")
-    public ResponseEntity<List<DonHangEntity>> getAll() {
-        return ResponseEntity.ok(donHangService.getAllDonHangs());
-    }
 
     @GetMapping("/trang-thai/{trangThai}")
     public ResponseEntity<List<DonHangEntity>> getByTrangThai(@PathVariable String trangThai) {

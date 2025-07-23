@@ -79,4 +79,110 @@ public class ThongSoSanPhamEntity {
     public void preUpdate() {
         ngayCapNhat = LocalDateTime.now();
     }
+
+	public String getMaThongSo() {
+		return maThongSo;
+	}
+
+	public void setMaThongSo(String maThongSo) {
+		this.maThongSo = maThongSo;
+	}
+
+	public SanPhamEntity getSanPham() {
+		return sanPham;
+	}
+
+	public void setSanPham(SanPhamEntity sanPham) {
+		this.sanPham = sanPham;
+	}
+
+	public DanhMucThongSoEntity getDanhMucThongSo() {
+		return danhMucThongSo;
+	}
+
+	public void setDanhMucThongSo(DanhMucThongSoEntity danhMucThongSo) {
+		this.danhMucThongSo = danhMucThongSo;
+	}
+
+	public String getTenThongSo() {
+		return tenThongSo;
+	}
+
+	public void setTenThongSo(String tenThongSo) {
+		this.tenThongSo = tenThongSo;
+	}
+
+	public String getGiaTri() {
+		return giaTri;
+	}
+
+	public void setGiaTri(String giaTri) {
+		this.giaTri = giaTri;
+	}
+
+	public Integer getThuTu() {
+		return thuTu;
+	}
+
+	public void setThuTu(Integer thuTu) {
+		this.thuTu = thuTu;
+	}
+
+	public LocalDateTime getNgayTao() {
+		return ngayTao;
+	}
+
+	public void setNgayTao(LocalDateTime ngayTao) {
+		this.ngayTao = ngayTao;
+	}
+
+	public TaiKhoanEntity getNguoiTao() {
+		return nguoiTao;
+	}
+
+	public void setNguoiTao(TaiKhoanEntity nguoiTao) {
+		this.nguoiTao = nguoiTao;
+	}
+
+	public TaiKhoanEntity getNguoiCapNhat() {
+		return nguoiCapNhat;
+	}
+
+	public void setNguoiCapNhat(TaiKhoanEntity nguoiCapNhat) {
+		this.nguoiCapNhat = nguoiCapNhat;
+	}
+
+	public TaiKhoanEntity getNguoiXoa() {
+		return nguoiXoa;
+	}
+
+	public void setNguoiXoa(TaiKhoanEntity nguoiXoa) {
+		this.nguoiXoa = nguoiXoa;
+	}
+
+	public LocalDateTime getNgayCapNhat() {
+		return ngayCapNhat;
+	}
+
+	public void setNgayCapNhat(LocalDateTime ngayCapNhat) {
+		this.ngayCapNhat = ngayCapNhat;
+	}
+
+	public boolean isDaXoa() {
+		return daXoa;
+	}
+
+	public void setDaXoa(boolean daXoa) {
+		this.daXoa = daXoa;
+	}
+
+	public LocalDateTime getNgayXoa() {
+		return ngayXoa;
+	}
+
+	public void setNgayXoa(LocalDateTime ngayXoa) {
+		this.ngayXoa = ngayXoa;
+	}
+    
+    
 }

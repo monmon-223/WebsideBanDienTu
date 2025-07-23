@@ -1,7 +1,8 @@
 <template>
   <header class="admin-header" :class="{ 'sidebar-collapsed': isSidebarCollapsed }">
     <div class="header-content flex items-center justify-between w-full h-full px-4">
-      <!-- Left Section -->
+
+      <!-- 🔧 Left: Title -->
       <div class="header-left flex items-center space-x-4">
         <div class="system-icon">
           <i class="fas fa-cog text-white text-xl"></i>
@@ -9,89 +10,91 @@
         <h1 class="page-title text-xl font-bold text-white">{{ currentPageTitle }}</h1>
       </div>
 
-      <!-- Right Section -->
+      <!-- 👤 Right: User Dropdown -->
       <div class="header-right flex items-center space-x-4">
-        <div class="user-info relative" @click="toggleUserMenu">
-          <div class="flex items-center space-x-2 cursor-pointer">
-            <img :src="userAvatar" alt="Avatar" class="user-avatar w-10 h-10 rounded-full object-cover border-2 border-white/20" />
-            <span class="user-name text-white font-medium hidden md:inline">{{ userName }}</span>
-            <i class="fas fa-chevron-down text-white text-sm"></i>
+        <div class="user-dropdown-wrapper position-relative me-3">
+          <div class="d-flex align-items-center p-1 dropdown-trigger" style="cursor: pointer;">
+            <div class="rounded-circle d-flex justify-content-center align-items-center border-1"
+                style="width: 40px; height: 40px; overflow: hidden;">
+              <img
+                :src="getImageSrc(user.anhDaiDien || 'uploads/img/avatar/avata-mac-dinh.png')"
+                alt="avatar"
+                class="rounded-circle"
+                style="width: 95%; height: 95%; object-fit: cover;"
+              />
+            </div>
+            <span class="fw-bold ms-2 text-white">{{ user.username }}</span>
           </div>
-          <div class="user-menu absolute top-16 right-4 mt-2 bg-gray-800 text-white rounded-md shadow-lg py-2 w-48" v-if="showUserMenu">
-            <button class="user-menu-item w-full text-left px-4 py-2 hover:bg-gray-700 flex items-center" @click="handleLogout">
-              <i class="fas fa-sign-out-alt mr-2"></i>Đăng Xuất
-            </button>
-            <button class="user-menu-item w-full text-left px-4 py-2 hover:bg-gray-700 flex items-center" @click="profile">
-              <i class="fas fa-user mr-2"></i>Thông Tin
-            </button>
-          </div>
+
+          <!-- Dropdown menu -->
+          <ul class="dropdown-menu dropdown-menu-end shadow-lg show-on-hover">
+            <li>
+              <RouterLink class="dropdown-item" to="/tai-khoan">
+                <i class="fas fa-user-cog me-2"></i>Quản lý tài khoản
+              </RouterLink>
+            </li>
+            <li v-if="user.role === 'QuanTri' || user.role === 'NhanVien'">
+              <RouterLink class="dropdown-item" to="/">
+                <i class="fas fa-user-shield me-2"></i>Trang Client
+              </RouterLink>
+            </li>
+            <li><hr class="dropdown-divider" /></li>
+            <li>
+              <a @click="handleLogout" class="dropdown-item text-danger" style="cursor: pointer;">
+                <i class="fas fa-sign-out-alt me-2"></i>Đăng xuất
+              </a>
+            </li>
+          </ul>
         </div>
       </div>
+
+
     </div>
   </header>
 </template>
 
-<script>
-import { api } from '../../services/api';
-import { useAuth } from '@/context/useAuth'; // import useAuth
+<script setup>
+import { useAuth } from '@/context/useAuth';
+import { useRoute, useRouter } from 'vue-router';
+import { api } from '@/services/api';
+import { computed } from 'vue';
+import { defineProps } from 'vue';
 
-export default {
-  name: 'Quanlyheader',
-  props: {
-    isSidebarCollapsed: Boolean
-  },
-  data() {
-    return {
-      userName: 'Admin',
-      userAvatar: 'https://via.placeholder.com/40',
-      showUserMenu: false,
-      isMobile: window.innerWidth <= 768
-    };
-  },
-  computed: {
-    currentPageTitle() {
-      return this.$route.meta.title || this.$route.name || 'Trang Quản Trị';
-    }
-  },
-  mounted() {
-    this.fetchUserInfo();
-    window.addEventListener('resize', this.handleResize);
-  },
-  beforeDestroy() {
-    window.removeEventListener('resize', this.handleResize);
-  },
-  methods: {
-    async fetchUserInfo() {
-      try {
-        const response = await api.get('admin/taikhoan/me');
-        this.userName = response.hoTen || 'Admin';
-        this.userAvatar = response.avatarUrl
-          ? `${api.baseURL}${response.avatarUrl}`
-          : 'https://via.placeholder.com/40';
-      } catch (error) {
-        console.error('Lỗi khi tải thông tin người dùng:', error);
-        this.userName = 'Admin';
-        this.userAvatar = 'https://via.placeholder.com/40';
-      }
-    },
-    toggleUserMenu() {
-      this.showUserMenu = !this.showUserMenu;
-    },
-    handleLogout() {
-      const { logout } = useAuth();
-      logout();
-      this.$router.push('/auth?tab=login');
-      this.showUserMenu = false;
-    },
-    profile() {
-      this.$router.push('/admin/thong-tin-ca-nhan');
-      this.showUserMenu = false;
-    },
-    handleResize() {
-      this.isMobile = window.innerWidth <= 768;
-    }
+const props = defineProps({
+  isSidebarCollapsed: Boolean
+});
+
+const route = useRoute();
+const router = useRouter();
+
+const { user, logout } = useAuth();
+
+const currentPageTitle = computed(() =>
+  route.meta.title || route.name || 'Trang Quản Trị'
+);
+
+const API_BASE = import.meta.env.VITE_IMAGE_BASE_URL || 'http://localhost:8080';
+
+
+const getImageSrc = (anhChinh) => {
+  if (!anhChinh) {
+    return "https://cdnv2.tgdd.vn/mwg-static/common/News/1569924/9.jpg";
   }
+  const isLink = anhChinh.startsWith("http") || anhChinh.startsWith("//");
+  if (isLink) {
+    return anhChinh;
+  }
+
+  // Nếu không phải link, lấy ảnh từ thư mục uploads/spimg
+  return `${API_BASE}/${anhChinh}`;
 };
+
+
+function handleLogout() {
+  logout();
+  router.push('/auth?tab=login');
+}
+
 </script>
 
 <style scoped>
@@ -105,9 +108,8 @@ export default {
   height: 70px;
   background: linear-gradient(135deg, #2d3748 0%, #4a5568 100%);
   color: white;
-  display: block;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
   z-index: 900;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
   transition: left 0.3s ease;
 }
 
@@ -142,7 +144,6 @@ export default {
 .page-title {
   font-size: 1.5rem;
   font-weight: 700;
-  margin: 0;
   white-space: nowrap;
 }
 
@@ -151,55 +152,9 @@ export default {
   align-items: center;
 }
 
-.user-info {
-  display: flex;
-  align-items: center;
-  padding: 0.5rem;
-  border-radius: 8px;
-  transition: background 0.3s ease;
-}
-
-.user-info:hover {
-  background: rgba(255, 255, 255, 0.15);
-}
-
-.user-avatar {
-  border: 2px solid rgba(255, 255, 255, 0.2);
-}
-
-.user-menu {
-  top: 70px;
-  right: 1rem;
-  background: #2d3748;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-  padding: 0.5rem 0;
-  z-index: 1000;
-}
-
-.user-menu-item {
-  font-size: 0.95rem;
-  padding: 0.5rem 1rem;
-  text-align: left;
-  background: none;
-  border: none;
-  color: white;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background 0.3s ease;
-}
-
-.user-menu-item:hover {
-  background: rgba(255, 255, 255, 0.2);
-}
-
 @media (max-width: 768px) {
   .admin-header {
     left: 70px;
-  }
-
-  .header-left {
-    padding-left: 0.5rem;
   }
 
   .system-icon {
@@ -210,18 +165,33 @@ export default {
   .page-title {
     font-size: 1.2rem;
   }
-
-  .user-name {
-    display: none;
-  }
-
-  .user-info {
-    padding: 0.3rem;
-  }
-
-  .user-avatar {
-    width: 8px;
-    height: 8px;
-  }
 }
+
+.user-dropdown-wrapper {
+  position: relative;
+}
+.show-on-hover {
+  display: none;
+  position: absolute;
+  top: 100%; /* 🧠 Sát ngay bên dưới avatar */
+  right: 0;
+  min-width: 200px;
+  background-color: white;
+  border-radius: 0.25rem;
+  z-index: 1000;
+  padding: 0.5rem 0;
+  transition: all 0.2s ease;
+  opacity: 0;
+  transform: translateY(5px); /* nhẹ hơn để không nhảy quá xa */
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.user-dropdown-wrapper:hover .show-on-hover {
+  display: block !important;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+
+
 </style>

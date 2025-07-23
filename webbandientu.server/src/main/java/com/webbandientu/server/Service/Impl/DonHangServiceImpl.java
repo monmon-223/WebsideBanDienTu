@@ -43,6 +43,9 @@ public class DonHangServiceImpl implements DonHangService {
     
     @Autowired
     private ChiTietDonHangRepository chiTietDonHangRepository;
+    
+    @Autowired
+    private KhuyenMaiRepository khuyenMaiRepository;
 
     @Override
     public DonHangEntity createDonHang(DonHangEntity donHang) {
@@ -81,16 +84,44 @@ public class DonHangServiceImpl implements DonHangService {
                 })
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        DonHangEntity donHang = DonHangEntity.builder()
-                .taiKhoan(currentUser)
-                .nguoiTao(currentUser)
-                .ngayTao(LocalDateTime.now())
-                .trangThai(request.getPhuongThucThanhToan().equalsIgnoreCase("cod") ? "Chờ xử lý" : "Chờ thanh toán")
-                .diaChiGiaoHang(request.getUserInfo().getDiaChiGiaoHang())
-                .phuongThucGiaoHang("NhanTaiNha")
-                .phuongThucThanhToan(request.getPhuongThucThanhToan())
-                .tongTien(tongTien.longValue())
-                .build();
+        DonHangEntity donHang = new DonHangEntity();
+        donHang.setTaiKhoan(currentUser);
+        donHang.setNguoiTao(currentUser);
+        donHang.setNgayTao(LocalDateTime.now());
+        donHang.setTrangThai(
+            request.getPhuongThucThanhToan().equalsIgnoreCase("cod") 
+                ? "Chờ xử lý" 
+                : "Chờ thanh toán"
+        );
+        donHang.setDiaChiGiaoHang(request.getUserInfo().getDiaChiGiaoHang());
+        donHang.setPhuongThucGiaoHang("NhanTaiNha");
+        donHang.setPhuongThucThanhToan(request.getPhuongThucThanhToan());
+
+        // Xử lý mã giảm giá
+        String maGiamGia = request.getMaGiamGia();
+        if (maGiamGia != null && !maGiamGia.trim().isEmpty()) {
+            Optional<KhuyenMaiEntity> optional = khuyenMaiRepository.findByMaGiamGiaAndLaHoatDongTrueAndDaXoaFalse(maGiamGia);
+            if (optional.isPresent()) {
+                KhuyenMaiEntity km = optional.get();
+                LocalDateTime now = LocalDateTime.now();
+
+                boolean validTime = !now.isBefore(km.getNgayBatDau()) && !now.isAfter(km.getNgayKetThuc());
+                boolean hasLimit = km.getGioiHanSuDung() == null || km.getGioiHanSuDung() > 0;
+
+                if (validTime && hasLimit) {
+                    BigDecimal giam = tongTien.multiply(km.getPhanTramGiam().divide(BigDecimal.valueOf(100)));
+                    tongTien = tongTien.subtract(giam);
+                    donHang.setKhuyenMai(km);
+
+                    if (km.getGioiHanSuDung() != null) {
+                        km.setGioiHanSuDung(km.getGioiHanSuDung() - 1);
+                        khuyenMaiRepository.save(km);
+                    }
+                }
+            }
+        }
+
+        donHang.setTongTien(tongTien.longValue());
 
         DonHangEntity savedDonHang = donHangRepository.save(donHang);
         savedDonHang.setNoiDungChuyenKhoan("thanhtoan_" + currentUser.getMaTaiKhoan() + "_" + savedDonHang.getMaDonHang());
@@ -105,25 +136,25 @@ public class DonHangServiceImpl implements DonHangService {
             sanPham.setSoLuong(sanPham.getSoLuong() - chiTiet.getSoLuong());
             sanPhamRepository.save(sanPham);
 
-            ChiTietDonHangEntity chiTietDonHang = ChiTietDonHangEntity.builder()
-                    .donHang(savedDonHang)
-                    .sanPham(sanPham)
-                    .soLuong(chiTiet.getSoLuong())
-                    .giaBan(sanPham.getGiaKhuyenMai() != null ? sanPham.getGiaKhuyenMai() : sanPham.getGia())
-                    .nguoiTao(currentUser)
-                    .ngayTao(LocalDateTime.now())
-                    .build();
+            ChiTietDonHangEntity chiTietDonHang = new ChiTietDonHangEntity();
+            chiTietDonHang.setDonHang(savedDonHang);
+            chiTietDonHang.setSanPham(sanPham);
+            chiTietDonHang.setSoLuong(chiTiet.getSoLuong());
+
+            BigDecimal giaBan = sanPham.getGiaKhuyenMai() != null 
+                ? sanPham.getGiaKhuyenMai() 
+                : sanPham.getGia();
+
+            chiTietDonHang.setGiaBan(giaBan);
+            chiTietDonHang.setNguoiTao(currentUser);
+            chiTietDonHang.setNgayTao(LocalDateTime.now());
 
             chiTietDonHangRepository.save(chiTietDonHang);
         }
 
         chiTietGioHangRepository.deleteAll(chiTietChon);
-
         return savedDonHang;
     }
-
-
-
 
     @Override
     @Transactional

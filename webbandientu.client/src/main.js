@@ -3,6 +3,8 @@ import App from './App.vue';
 import router from './router';
 
 import "bootstrap/dist/css/bootstrap.min.css";
+import 'bootstrap/dist/js/bootstrap.bundle.min.js';
+
 import "bootstrap";
 import Toast from "vue-toastification";
 import "vue-toastification/dist/index.css";
@@ -24,7 +26,8 @@ const toastOptions = {
   showCloseButtonOnHover: false,
   hideProgressBar: false,
   toastClassName: "custom-toast-no-bg",
-  bodyClassName: "custom-toast-body-no-bg"
+  bodyClassName: "custom-toast-body-no-bg",
+  icon: true, // ✅ Hiển thị icon nếu có
 };
 
 // ✅ Tạo app trước

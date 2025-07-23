@@ -1,100 +1,158 @@
 <template>
   <div class="container my-2">
-    <!-- Breadcrumb -->
-    <nav aria-label="breadcrumb">
-      <ol class="breadcrumb mb-4">
-        <li class="breadcrumb-item"><a href="/" class="text-decoration-none text-dark">Trang chủ</a></li>
-        <li class="breadcrumb-item" v-if="product.tenDanhMuc"><a href="#" class="text-decoration-none text-dark">{{ product.tenDanhMuc }}</a></li>
-        <li class="breadcrumb-item active" aria-current="page">{{ product.tenSanPham }}</li>
+
+    <nav aria-label="breadcrumb" class="breadcrumb-nav">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+          <RouterLink to="/">
+            <i class="fas fa-home"></i>
+            <span> Trang chủ</span>
+          </RouterLink>
+        </li>
+
+        <li class="breadcrumb-item">
+          <RouterLink :to="`/danh-muc?maDanhMuc=${product.maDanhMuc}`">
+            {{ product.tenDanhMuc }}
+          </RouterLink>
+        </li>
+
+        <li class="breadcrumb-item active" aria-current="page">
+          {{ product ? product.tenSanPham : 'Tất cả sản phẩm' }}
+        </li>
       </ol>
     </nav>
 
-    <!-- Main Product -->
-    <div class="row g-4">
-      <!-- Gallery -->
-      <div class="col-lg-6">
-        <div class="card shadow-sm border-0">
-          <!-- Carousel -->
-          <div id="mainCarousel" class="carousel slide mb-3" data-bs-ride="carousel">
+    <!-- 🌟 Sản phẩm chính -->
+    <div class="row g-4 shadow mt-2 mb-3 rounded-4">
+
+      <!-- 🖼️ Hình ảnh sản phẩm -->
+      <div class="col-lg-6 mb-4">
+        <div class="card border-0 rounded-4">
+
+          <!-- 🎞️ Carousel chính -->
+          <div id="mainCarousel" ref="carouselRef" class="carousel slide rounded-4 mb-3" data-bs-ride="carousel" style="background-color: #f8f9fa;">
+            <!-- 🔘 Các nút chỉ số (indicator) -->
             <div class="carousel-indicators custom-indicators">
-              <button
-                v-for="(img, index) in images"
-                :key="index"
-                type="button"
-                data-bs-target="#mainCarousel"
-                :data-bs-slide-to="index"
-                :class="{ active: index === 0 }"
-              ></button>
+              <button v-for="(img, index) in images" :key="index" type="button" data-bs-target="#mainCarousel"
+                :data-bs-slide-to="index" :class="{ active: index === 0 }"></button>
             </div>
 
-            <div class="carousel-inner">
-              <div
-                v-for="(img, index) in images"
-                :key="index"
-                class="carousel-item"
-                :class="{ active: index === 0 }"
-              >
-                <img
-                  :src="img"
-                  class="card-img-top rounded"
-                  :alt="product.tenSanPham"
-                />
+            <!-- 📷 Ảnh chính trong carousel -->
+            <div class="carousel-inner rounded-4 position-relative">
+              <div v-for="(img, index) in images" :key="index" class="carousel-item rounded" :class="{ active: index === 0 }">
+                <img :src="img" class="card-img-top rounded" :alt="product.tenSanPham" draggable="false" />
               </div>
-              <span
-                    v-if="discountPercent > 0"
-                    class="badge position-absolute rounded-4 top-0 end-0 m-2"
-                >
-                    -{{ discountPercent }}%
-                </span>
+              <!-- 🔖 Badge giảm giá -->
+              <span v-if="discountPercent > 0" class="badge position-absolute rounded-4 top-0 end-0 m-2 bg-danger text-white p-2">
+                -{{ discountPercent }}%
+              </span>
             </div>
 
-            <button class="my-prev custom-btn border-0" type="button" data-bs-target="#mainCarousel" data-bs-slide="prev">
+            <!-- ⬅️ Nút quay lại -->
+            <button class="my-prev custom-btn border-0" type="button" data-bs-target="#mainCarousel"
+              data-bs-slide="prev">
               <i class="fas fa-chevron-left"></i>
             </button>
-            <button class="my-next custom-btn border-0" type="button" data-bs-target="#mainCarousel" data-bs-slide="next">
+            <!-- ➡️ Nút tiếp theo -->
+            <button class="my-next custom-btn border-0" type="button" data-bs-target="#mainCarousel"
+              data-bs-slide="next">
               <i class="fas fa-chevron-right"></i>
             </button>
           </div>
 
-          <!-- Thumbnails -->
-          <div class="d-flex overflow-auto p-2">
-            <img
-              v-for="(img, idx) in images"
-              :key="idx"
-              :src="img"
-              class="img-thumbnail me-2 thumb"
-              :class="{ 'border-primary': img === mainImage }"
-              @click="mainImage = img"
-            />
+          <!-- Ảnh thu nhỏ bên dưới -->
+          <div class="position-relative">
+            <!-- Nút cuộn trái -->
+            <button
+              v-if="showThumbScroll"
+              class="thumb-scroll-btn start"
+              @click="scrollThumbs('left')"
+            >
+              <i class="fas fa-chevron-left"></i>
+            </button>
+
+            <!-- Danh sách ảnh -->
+            <div class="thumb-container d-flex overflow-auto p-2" ref="thumbRef">
+              <img
+                v-for="(img, idx) in images"
+                :key="idx"
+                :src="img"
+                class="img-thumbnail me-2 thumb"
+                :class="{ 'border-primary': img === mainImage }"
+                @click="goToSlide(idx)"
+                draggable="false"
+              />
+            </div>
+
+            <!-- Nút cuộn phải -->
+            <button
+              v-if="showThumbScroll"
+              class="thumb-scroll-btn end"
+              @click="scrollThumbs('right')"
+            >
+              <i class="fas fa-chevron-right"></i>
+            </button>
           </div>
+
+
         </div>
       </div>
 
-      <!-- Info -->
+      <!-- 🧾 Thông tin sản phẩm -->
       <div class="col-lg-6">
-        <div class="card shadow-sm border-0 p-4">
-          <h1 class="h3 mb-3">{{ product.tenSanPham }}</h1>
+        <div class="card border-0 p-4">
+          <h1 class="h2 mb-3">{{ product.tenSanPham }}</h1>
+
+          <!-- ⭐ Đánh giá -->
+          <!-- ⭐️ Hiển thị sao theo điểm đánh giá -->
           <div class="d-flex align-items-center mb-2">
             <div class="text-warning me-2 fs-5">
-              <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i>
+              <i
+                v-for="n in 5"
+                :key="n"
+                class="me-1"
+                :class="getStarClass(n, product.diemDanhGiaTrungBinh)"
+                style="color: #ffc107;"
+              ></i>
             </div>
-            <span class="text-muted">{{ product.diemDanhGiaTrungBinh?.toFixed(1) || 0 }} ({{ product.tongSoDanhGia || 0 }} đánh giá)</span>
-          </div>
-          <div class="mb-3">
-            <h2 class="h4 text-danger mb-1">
-              {{ product.giaKhuyenMai ? product.giaKhuyenMai.toLocaleString() + '₫' : product.gia?.toLocaleString() + '₫' }}
-              <small v-if="product.giaKhuyenMai" class="text-muted text-decoration-line-through">{{ product.gia?.toLocaleString() + '₫' }}</small>
-            </h2>
-            <span v-if="product.gia && product.giaKhuyenMai" class="badge bg-danger">Tiết kiệm {{ (product.gia - product.giaKhuyenMai).toLocaleString() }}₫</span>
+            <span class="text-muted">
+              {{ product.diemDanhGiaTrungBinh?.toFixed(1) || '0.0' }} / 5
+              ({{ product.tongSoDanhGia || 0 }} đánh giá)
+            </span>
           </div>
 
-          <p>Còn lại: 
-            <span class="sl">
-             {{ product.soLuong || 'Đang cập nhật' }}
+
+
+          <!-- 💰 Giá và khuyến mãi -->
+          <div class="mb-3">
+            <h2 class="h4 text-danger mb-1">
+              <span class="fw-bold me-3 price">
+                 {{ product.giaKhuyenMai ? product.giaKhuyenMai.toLocaleString() + '₫' : product.gia?.toLocaleString() + '₫' }}
+              </span>
+              <small v-if="product.giaKhuyenMai" class="text-muted fw-small text-decoration-line-through">
+                {{ product.gia?.toLocaleString() + '₫' }}
+              </small>
+            </h2>
+            <p class="text-success fw-normal" style="font-size: 14px;">Giá đã bao gồm VAT</p>
+            <span v-if="product.gia && product.giaKhuyenMai" class="promo-badge rounded-pill px-3 py-1">
+              Tiết kiệm {{ (product.gia - product.giaKhuyenMai).toLocaleString() }}₫
+            </span>
+            
+          </div>
+
+          <!-- 📦 Tồn kho -->
+          <p>
+            Tình trạng:
+            <span
+              :class="['fw-medium', 'ms-1', product.soLuong > 0 ? 'text-success' : 'text-danger']"
+              style="font-weight: 400;"
+            >
+              {{ product.soLuong > 0 ? 'Còn hàng' : 'Hết hàng' }}
             </span>
           </p>
-         
-          <p>Giá đã bao gồm VAT</p>
+
+
+          <!-- 🎁 Ưu đãi -->
           <h5>Khuyến mãi</h5>
           <ul class="list-unstyled">
             <li><i class="fas fa-check-circle text-success me-2"></i> Giảm thêm 1.000.000₫ khi thanh toán VNPAY</li>
@@ -103,17 +161,21 @@
             <li><i class="fas fa-check-circle text-success me-2"></i> Trả góp 0% lãi suất</li>
           </ul>
 
+          <!-- ➕ Thêm số lượng và nút hành động -->
           <div class="d-flex flex-column mb-3">
-            <div class="input-group quantity-group rounded-3  align-items-center mb-2" style="width: fit-content;">
+            <div class="input-group quantity-group rounded-3 align-items-center mb-2" style="width: fit-content;">
               <button class="btn btn-outline-secondary border-0" @click="decreaseQty"><i class="fa-regular fa-square-minus"></i></button>
-              <input type="number" class="form-control text-center border-0 quantity-input" v-model.number="quantity" min="1" :max="product.soLuong" />
-              <button class="btn btn-outline-secondary border-0" @click="increaseQty"><i class="fa-regular fa-square-plus "></i></button>
+              <input type="number" class="form-control text-center border-0 quantity-input" v-model.number="quantity"
+                min="1" :max="product.soLuong" />
+              <button class="btn btn-outline-secondary border-0" @click="increaseQty"><i class="fa-regular fa-square-plus"></i></button>
             </div>
+
+            <!-- 🛒 Nút thêm vào giỏ & mua ngay -->
             <div class="d-flex w-100 mt-2">
-              <button class="btn btn-primary flex-fill me-2 rounded-pill" @click.stop.prevent="handleAddToCart">
-                <i class="fas fa-shopping-cart me-1"></i>Thêm vào giỏ
+              <button class="btn btn-primary flex-fill me-2 rounded-pill fw-semibold" @click.stop.prevent="handleAddToCart">
+                <i class="fas fa-shopping-cart me-2"></i>Thêm vào giỏ
               </button>
-              <button class="btn btn-danger flex-fill rounded-pill">
+              <button class="btn btn-danger bg-red-600 flex-fill rounded-pill fw-semibold">
                 <i class="fas fa-bolt me-1"></i>Mua ngay
               </button>
             </div>
@@ -124,62 +186,546 @@
     </div>
 
     <!-- Content tabs -->
-    <div class="card shadow-sm border-0 p-4 rounded-4 noidung-item mt-5">
+    <div class="card  border-0 p-4 rounded-5 noidung-item mt-5">
       <ul class="nav nav-tabs border-0 custom-tabs">
-        <li class="nav-item"><a class="nav-link" :class="{ active: activeTab === 'description' }" @click="activeTab = 'description'">Mô tả sản phẩm</a></li>
-        <li class="nav-item"><a class="nav-link" :class="{ active: activeTab === 'specs' }" @click="activeTab = 'specs'">Thông số kỹ thuật</a></li>
-        <li class="nav-item"><a class="nav-link" :class="{ active: activeTab === 'reviews' }" @click="activeTab = 'reviews'">Đánh giá</a></li>
-        <li class="nav-item"><a class="nav-link" :class="{ active: activeTab === 'qna' }" @click="activeTab = 'qna'">Hỏi đáp</a></li>
+        <li class="nav-item"><a class="nav-link" :class="{ active: activeTab === 'description' }"
+            @click="activeTab = 'description'">Mô tả sản phẩm</a></li>
+        <li class="nav-item"><a class="nav-link" :class="{ active: activeTab === 'specs' }"
+            @click="activeTab = 'specs'">Thông số kỹ thuật</a></li>
+        <li class="nav-item"><a class="nav-link" :class="{ active: activeTab === 'reviews' }"
+            @click="activeTab = 'reviews'">Đánh giá</a></li>
+        <li class="nav-item"><a class="nav-link" :class="{ active: activeTab === 'qna' }"
+            @click="activeTab = 'qna'">Hỏi đáp</a></li>
       </ul>
 
       <div class="border-0 p-4 rounded-bottom bg-white">
+        <!-- 📝 Tab mô tả sản phẩm -->
         <div v-if="activeTab === 'description'">
-          <p>{{ product.moTaSanPham || 'Đang cập nhật...' }}</p>
+          <p v-html="product.moTaSanPham || 'Đang cập nhật...'"></p>
+          <div v-if="sortedNoiDungChiTiet.length" class="mb-3 d-flex gap-2">
+            <button
+              v-if="!isAllExpanded"
+              class="btn btn-primary btn-sm"
+              @click="toggleAll(true)"
+            >
+              <i class="fas fa-chevron-down me-1"></i> Mở tất cả
+            </button>
+
+            <button
+              v-else
+              class="btn btn-outline-secondary btn-sm"
+              @click="toggleAll(false)"
+            >
+              <i class="fas fa-chevron-up me-1"></i> Đóng tất cả
+            </button>
+          </div>
+          <div v-if="sortedNoiDungChiTiet.length" class="accordion" id="accordionNoiDung">
+            <div
+              class="accordion-item"
+              v-for="(item, index) in sortedNoiDungChiTiet"
+              :key="item.maNoiDung"
+            >
+              <h2 class="accordion-header" :id="`heading-${index}`">
+                <button
+                  class="accordion-button collapsed fw-bold fs-5"
+                  type="button"
+                  data-bs-toggle="collapse"
+                  :data-bs-target="`#collapse-${index}`"
+                  aria-expanded="false"
+                  :aria-controls="`collapse-${index}`"
+                >
+                  {{ item.tenPhan || `Phần ${index + 1}` }}
+                </button>
+              </h2>
+
+              <div
+                :id="`collapse-${index}`"
+                class="accordion-collapse collapse"
+                :aria-labelledby="`heading-${index}`"
+                ref="collapses"
+              >
+                <div
+                  class="accordion-body text-secondary"
+                  v-html="item.noiDung?.trim() || 'Đang cập nhật nội dung...'"
+                ></div>
+              </div>
+            </div>
+          </div>
+          <div v-else>
+            <p>Chưa có nội dung chi tiết cho sản phẩm.</p>
+          </div>
         </div>
-        <div v-else-if="activeTab === 'specs'">
-          <ul>
-            <li v-for="(spec, idx) in product.thongSos" :key="idx">{{ spec.tenThongSo }}: {{ spec.giaTri }}</li>
-          </ul>
+
+        <!-- ⚙️ Tab Thông số kỹ thuật -->
+        <div v-else-if="activeTab === 'specs'" class="px-2 py-3">
+          <div class="row">
+            <!-- Duyệt từng nhóm danh mục thông số -->
+            <div
+              class="col-12 col-md-6 mb-4"
+              v-for="(specs, groupName) in groupByDanhMuc(product.thongSos)"
+              :key="groupName"
+            >
+              <div class="border rounded-4 shadow-sm p-3 h-100">
+                <h5 class="fw-semibold text-primary mb-3">
+                  {{ groupName }}
+                </h5>
+                <ul class="list-unstyled mb-0">
+                  <li
+                    v-for="(spec, idx) in specs"
+                    :key="idx"
+                    class="d-flex justify-content-between align-items-start py-2"
+                    :class="{ 'border-bottom': idx !== specs.length - 1 }"
+                  >
+                    <span class="text-secondary" style="min-width: 120px;">
+                      {{ spec.tenThongSo.trim() }}
+                    </span>
+                    <span class="fw-medium text-dark text-end flex-grow-1">
+                      {{ spec.giaTri }}
+                    </span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
         </div>
+
+
+        <!-- ⭐ Tab đánh giá -->
         <div v-else-if="activeTab === 'reviews'">
-          <p>Đánh giá từ khách hàng: {{ product.diemDanhGiaTrungBinh?.toFixed(1) }}/5 ⭐️</p>
+          <h5 class="mb-3 text-primary">Đánh giá từ khách hàng</h5>
+          <div class="mb-3">
+            <button class="btn btn-primary rounded-pill" @click="resetForm">
+              <i class="fas fa-plus me-2"></i>Viết đánh giá
+            </button>
+          </div>
+
+          <div class="bg-light rounded-4 p-4 mb-4 shadow-sm" style="background-color: rgba(59, 130, 246, 0.1) !important;">
+          <!-- ⭐ Điểm trung bình -->
+          <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between mb-3 animate-fade-slide">
+            <div class="d-flex align-items-center mb-2 mb-md-0">
+              <div class="text-warning fs-5 me-3">
+                <i
+                  v-for="n in 5"
+                  :key="n"
+                  :class="['me-1', getStarClass(n, product.diemDanhGiaTrungBinh)]"
+                  style="color: #ffc107;"
+                ></i>
+              </div>
+              <div>
+                <strong class="text-dark">{{ product.diemDanhGiaTrungBinh?.toFixed(1) || '0.0' }} / 5</strong>
+                <span class="text-muted ms-2">({{ product.tongSoDanhGia || 0 }} đánh giá)</span>
+              </div>
+            </div>
+            <small class="text-muted text-md-end">
+              Dựa trên <strong>{{ product.tongSoDanhGia || 0 }}</strong> lượt đánh giá
+            </small>
+          </div>
+
+          <!-- 📊 Biểu đồ đánh giá theo sao -->
+          <div class="d-flex flex-column gap-2">
+            <div
+              v-for="(star, index) in [5, 4, 3, 2, 1]"
+              :key="star"
+              class="d-flex align-items-center gap-2 animate-fade-slide"
+              :style="{ animationDelay: `${index * 0.2}s` }"
+            >
+              <span class="fw-semibold text-secondary" style="width: 45px;">
+                {{ star }} <i class="fas fa-star text-warning"></i>
+              </span>
+              <div class="progress flex-grow-1" style="height: 10px; background-color: #dee1e6;">
+                <div
+                  class="progress-bar bg-warning"
+                  role="progressbar"
+                  :style="{ width: getStarPercent(star) + '%' }"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                ></div>
+              </div>
+              <span class="text-muted" style="width: 40px; text-align: right;">
+                {{ getStarPercent(star).toFixed(0) }}%
+              </span>
+            </div>
+          </div>
         </div>
+
+          <!-- Danh sách đánh giá -->
+          <div v-if="danhGiaList.length">
+            <div
+              v-for="(dg, idx) in danhGiaList"
+              :key="idx"
+              class="border-bottom py-3 px-2 rounded-4 bg-white shadow-sm mb-3"
+              style="border-left: 4px solid #0d6efd;"
+            >
+              <div class="d-flex align-items-start">
+                <div class="me-3">
+                  <img
+                    :src="getAvatarUrl(dg.avatarNguoiDanhGia)"
+                    :title="dg.hoTenNguoiDanhGia"
+                    width="48"
+                    height="48"
+                    class="rounded-circle"
+                  />
+                </div>
+                <div class="flex-fill">
+                  <strong class="text-dark fs-6">{{ dg.hoTenNguoiDanhGia }}</strong>
+                  <div class="text-warning small mb-1">
+                    <i
+                      v-for="n in 5"
+                      :key="n"
+                      class="fas me-1"
+                      :class="{
+                        'fa-star': true,
+                        'text-warning': n <= dg.diemDanhGia,
+                        'saoRong': n > dg.diemDanhGia
+                      }"
+                      style="font-size: 1.2rem;"
+                    ></i>
+
+                    <span class="text-muted ms-2">({{ dg.diemDanhGia }}/5)</span>
+                  </div>
+                  <p class="mb-1" style="color: #374151;">{{ dg.noiDung }}</p>
+                  <small class="text-muted">{{ new Date(dg.ngayTao).toLocaleString() }}</small>
+
+                  <!-- Phản hồi cửa hàng -->
+                  <div v-if="dg.reply" class="border-bottom py-3 px-2 rounded-3 shadow-sm  p-3 mt-2"
+                    style="border-left: 4px solid #0d6efd; background-color: rgba(59, 130, 246, 0.1);"
+                  >
+                    <strong class="d-block mb-1 text-primary">
+                      <i class="fa-solid fa-shop me-2"></i>Phản hồi từ cửa hàng:
+                    </strong>
+                    <p class="mb-0 ms-4 ps-1">{{ dg.reply }}</p>
+                  </div>
+                  
+
+                  <!-- Hành động nếu đúng tài khoản -->
+                  <div v-if="dg.maTaiKhoan === maTaiKhoan" class="mt-2">
+                    <button class="btn btn-sm btn-outline-warning me-2" @click="editDanhGia(dg)">
+                      <i class="fas fa-edit me-1"></i>Sửa
+                    </button>
+                    <button class="btn btn-sm btn-outline-danger" @click="deleteDanhGia(dg.maDanhGia)">
+                      <i class="fas fa-trash me-1"></i>Xoá
+                    </button>
+                  </div>
+                  <!-- Nếu đang sửa đánh giá này -->
+                  <div v-if="isEditing && danhGiaForm.maDanhGia === dg.maDanhGia" class="mt-3">
+                    <form @submit.prevent="submitDanhGia">
+                      <div class="mb-2">
+                        <textarea
+                          class="form-control"
+                          rows="3"
+                          v-model="danhGiaForm.noiDung"
+                          placeholder="Nhập nội dung đánh giá..."
+                          required
+                        ></textarea>
+                      </div>
+                      <div class="mb-2 d-flex flex-column">
+                        <div>
+                          <label class="form-label mb-1 me-3">Số sao:</label>
+                          <i
+                            v-for="star in 5"
+                            :key="star"
+                            class="fas fa-star me-1"
+                            :class="{
+                              'text-warning': star <= danhGiaForm.diemDanhGia,
+                              'text-secondary': star > danhGiaForm.diemDanhGia
+                            }"
+                            @click="danhGiaForm.diemDanhGia = star"
+                            style="cursor: pointer; font-size: 1.2rem;"
+                          ></i>
+                        </div>
+                      </div>
+                      <div class="d-flex justify-content-end">
+                        <button class="btn btn-success btn-sm me-2" type="submit">Cập nhật</button>
+                        <button class="btn btn-outline-secondary btn-sm" @click="cancelEdit" type="button">Hủy</button>
+                      </div>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div v-else>
+            <p class="text-muted">Chưa có đánh giá nào cho sản phẩm này.</p>
+          </div>
+
+          <!-- Form đánh giá (chỉ hiển thị nếu không trong chế độ sửa) -->
+          <div class="mt-4" v-if="!isEditing">
+            <h5 class="text-primary">Gửi đánh giá của bạn</h5>
+            <form @submit.prevent="submitDanhGia">
+              <div class="mb-3">
+                <textarea
+                  class="form-control border border-primary-subtle shadow-sm"
+                  rows="4"
+                  placeholder="Hãy chia sẻ cảm nhận của bạn..."
+                  v-model="danhGiaForm.noiDung"
+                  required
+                ></textarea>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Chọn số sao:</label>
+                <div>
+                  <i
+                    v-for="star in 5"
+                    :key="star"
+                    class="fas fa-star me-1"
+                    :class="{
+                      'text-warning': star <= danhGiaForm.diemDanhGia,
+                      'saoRong': star > danhGiaForm.diemDanhGia
+                    }"
+                    @click="danhGiaForm.diemDanhGia = star"
+                    style="cursor: pointer; font-size: 1.25rem;"
+                  ></i>
+                </div>
+              </div>
+
+              <div>
+                <button class="btn btn-success rounded-pill shadow-sm px-4" type="submit">
+                  <i class="fas fa-paper-plane me-2"></i>Gửi đánh giá
+                </button>
+
+              </div>
+            </form>
+          </div>
+
+        </div>
+
+        <!-- ❓ Tab hỏi đáp -->
         <div v-else-if="activeTab === 'qna'">
-          <p>Hỏi đáp đang cập nhật...</p>
+          <div class="d-flex flex-column align-items-center justify-content-center text-center py-5">
+            <i class="fas fa-question-circle mb-3" style="font-size: 4rem; color: #d1d5db;"></i>
+            <h3 class="h5 fw-bold text-secondary mb-2">Hỏi đáp đang cập nhật</h3>
+            <p class="text-muted mb-0">
+              Chúng tôi sẽ sớm cập nhật mục hỏi đáp để giải đáp thắc mắc của bạn.
+            </p>
+          </div>
         </div>
       </div>
     </div>
+
+
+    
   </div>
 </template>
 
 <script setup>
 import { ref, onMounted, computed, inject } from 'vue';
+import CKEditorWrapper from '../../components/CKEditorWrapper.vue';
 import { useRoute, useRouter } from 'vue-router';
 import { api } from '../../services/api';
 import { useToast } from "vue-toastification";
+import Swal from 'sweetalert2';
+
+
 import AddedToCartToast from "../../components/AddedToCartToast.vue";
+import { Carousel } from 'bootstrap'; 
+
+const thumbRef = ref(null);
+const showThumbScroll = ref(false);
+
+const scrollThumbs = (direction) => {
+  const container = thumbRef.value;
+  const scrollAmount = 100; // px
+  if (direction === 'left') {
+    container.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
+  } else {
+    container.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+  }
+};
+const checkThumbOverflow = () => {
+  const el = thumbRef.value;
+  if (!el) return;
+  showThumbScroll.value = el.scrollWidth > el.clientWidth;
+};
+
+
+// Kéo chuột
+let isThumbDragging = false;
+let thumbStartX = 0;
+let scrollLeftStart = 0;
+
+// CKEditor không import mà dùng window.ClassicEditor từ CDN
+const editor = window.ClassicEditor;
 
 const route = useRoute();
 const router = useRouter();
 const maSanPham = route.params.maSanPham;
 
 const API_BASE = import.meta.env.VITE_IMAGE_BASE_URL || 'http://localhost:8080';
-
+const isEditing = ref(false)
 const product = ref({});
 const images = ref([]);
 const mainImage = ref('');
 const quantity = ref(1);
 const activeTab = ref('description');
+const maTaiKhoan = localStorage.getItem("maTaiKhoan")
+const danhGiaList = ref([]);
+const danhGiaForm = ref({
+  maDanhGia: null, // để lưu id đánh giá khi sửa
+  noiDung: '',
+  diemDanhGia: 5,
+  maSanPham: maSanPham,
+  maTaiKhoan: localStorage.getItem("maTaiKhoan")
+})
+const sortedNoiDungChiTiet = computed(() => {
+  if (!product.value.noiDungChiTiets) return [];
+  return [...product.value.noiDungChiTiets]
+    .filter(item => !item.daXoa) // bỏ nội dung đã xoá
+    .sort((a, b) => {
+      if (a.thuTu == null) return 1;
+      if (b.thuTu == null) return -1;
+      return a.thuTu - b.thuTu;
+    });
+});
+
+const carouselRef = ref(null); // Tham chiếu DOM carousel
+
+const goToSlide = (index) => {
+  const carousel = Carousel.getInstance(carouselRef.value) || new Carousel(carouselRef.value);
+  carousel.to(index); // Chuyển đến slide tương ứng
+  mainImage.value = images.value[index]; // Cập nhật mainImage để highlight thumbnail
+
+};
+
+const collapses = ref([])
+const isAllExpanded = ref(false) // ban đầu là đóng hết
+function toggleAll(open) {
+  isAllExpanded.value = open
+
+  collapses.value.forEach(el => {
+    const collapseInstance = bootstrap.Collapse.getOrCreateInstance(el)
+    open ? collapseInstance.show() : collapseInstance.hide()
+  })
+}
+
 
 const toast = useToast();
 const loadCartCount = inject("loadCartCount");
 
-function increaseQty() {
-  quantity.value++;
+const loadDanhGia = async () => {
+  try {
+    const res = await api.get(`/public/danh-gia/${maSanPham}`);
+    danhGiaList.value = Array.isArray(res) ? res: [];
+
+
+  } catch (err) {
+    console.error('Lỗi khi lấy đánh giá:', err);
+    danhGiaList.value = []; // fallback nếu lỗi
+  }
+};
+
+
+// 👉 Tính phần trăm mỗi số sao
+const getStarPercent = (star) => {
+  const total = product.value.tongSoDanhGia || 0;
+  if (!total || !product.value.soSaoTheoDanhGia) return 0;
+
+  const count = product.value.soSaoTheoDanhGia[star] || 0;
+  return (count / total) * 100;
+};
+
+function getStarClass(index, score) {
+  const diff = score - (index - 1);
+
+  if (diff >= 0.75) return 'fas fa-star';           // >= 0.75 → sao đầy
+  else if (diff >= 0.25) return 'fas fa-star-half-alt'; // 0.25 - 0.74 → sao nửa
+  else return 'far fa-star';                        // < 0.25 → sao rỗng
 }
-function decreaseQty() {
-  if (quantity.value > 1) quantity.value--;
+
+
+
+const submitDanhGia = async () => {
+  try {
+    if (isEditing.value) {
+      // Sửa đánh giá
+      await api.put(`/public/danh-gia/sua/${danhGiaForm.value.maDanhGia}`, danhGiaForm.value);
+      Swal.fire({
+        icon: 'success',
+        title: '🎉 Cảm ơn bạn đã đánh giá!',
+        text: 'Đánh giá của bạn đã được ghi nhận.',
+        showConfirmButton: false,
+        timer: 2500,
+        backdrop: `
+          rgba(168, 168, 168, 0.112)
+          url("https://cdn.dribbble.com/users/60166/screenshots/2245763/check.gif")
+          left top
+          no-repeat
+        `
+      });
+    } else {
+      // Thêm mới đánh giá
+      await api.post('/public/danh-gia/them', danhGiaForm.value);
+      Swal.fire({
+        icon: 'success',
+        title: '🎉 Cảm ơn bạn đã đánh giá!',
+        text: 'Đánh giá của bạn đã được ghi nhận.',
+        showConfirmButton: false,
+        timer: 2500,
+        backdrop: `
+          rgba(168, 168, 168, 0.112)
+          url("https://cdn.dribbble.com/users/60166/screenshots/2245763/check.gif")
+          left top
+          no-repeat
+        `
+      });
+    }
+    resetForm()
+    loadDanhGia()
+  } catch (error) {
+    console.error('Lỗi khi gửi/cập nhật đánh giá:', error)
+    Swal.fire({
+      icon: 'error',
+      title: 'Oops...',
+      text: 'Đã có lỗi xảy ra! Vui lòng thử lại sau.',
+    });
+
+  }
 }
+
+const editDanhGia = (dg) => {
+  danhGiaForm.value.maDanhGia = dg.maDanhGia
+  danhGiaForm.value.noiDung = dg.noiDung
+  danhGiaForm.value.diemDanhGia = dg.diemDanhGia
+  isEditing.value = true
+}
+
+const cancelEdit = () => {
+  resetForm()
+}
+const resetForm = () => {
+  danhGiaForm.value = {
+    maDanhGia: null,
+    noiDung: '',
+    diemDanhGia: 5,
+    maSanPham: maSanPham,
+    maTaiKhoan: maTaiKhoan
+  }
+  isEditing.value = false
+}
+
+const deleteDanhGia = async (maDanhGia) => {
+  if (!confirm("Bạn có chắc muốn xóa đánh giá này?")) return
+  try {
+    await api.delete(`/public/danh-gia/xoa/${maDanhGia}`);
+    Swal.fire({
+      icon: 'success',
+      title: '🗑️ Đã xoá đánh giá',
+      text: 'Cảm ơn bạn đã phản hồi.',
+      timer: 2000,
+      showConfirmButton: false
+    });
+
+    loadDanhGia()
+  } catch (error) {
+    console.error('Lỗi khi xóa đánh giá:', error)
+    Swal.fire({
+      icon: 'error',
+      title: 'Oops...',
+      text: 'Đã có lỗi xảy ra! Vui lòng thử lại sau.',
+    });
+  }
+}
+
 
 const getSanPhamChiTiet = async (maSanPham) => {
   try {
@@ -190,24 +736,17 @@ const getSanPhamChiTiet = async (maSanPham) => {
     return null;
   }
 };
-
-const getImageSrc = (anh) => {
-  if (!anh) {
-    return "https://via.placeholder.com/300x200?text=No+Image";
-  }
-  const isLink = anh.startsWith("http") || anh.startsWith("//");
-  if (isLink) {
-    return anh;
-  }
-  return `${API_BASE}/${anh}`;
-};
-
-const discountPercent = computed(() => {
-  if (product.value.gia && product.value.giaKhuyenMai && product.value.gia > product.value.giaKhuyenMai) {
-    return Math.round((1 - product.value.giaKhuyenMai / product.value.gia) * 100);
-  }
-  return 0;
-});
+function groupByDanhMuc(thongSos) {
+  const result = {};
+  thongSos
+    .filter(spec => !spec.daXoa)
+    .forEach(spec => {
+      const group = spec.tenDanhMucThongSo?.trim() || 'Chưa phân loại';
+      if (!result[group]) result[group] = [];
+      result[group].push(spec);
+    });
+  return result;
+}
 
 const handleAddToCart = async () => {
   try {
@@ -216,15 +755,11 @@ const handleAddToCart = async () => {
       soLuong: quantity.value,
     });
 
-    // ✅ Gọi lại giỏ hàng để lấy chi tiết mới (lấy maChiTiet)
     const res = await api.get(`/gio-hang`);
     const addedItem = res.find(item => item.maSanPham === product.value.maSanPham);
 
     if (addedItem) {
-      // Lấy danh sách selectedItems hiện có từ localStorage
       let selected = JSON.parse(localStorage.getItem("selectedItems")) || [];
-
-      // Nếu chưa có thì thêm
       if (!selected.includes(addedItem.maChiTiet)) {
         selected.push(addedItem.maChiTiet);
         localStorage.setItem("selectedItems", JSON.stringify(selected));
@@ -234,10 +769,10 @@ const handleAddToCart = async () => {
     await loadCartCount?.();
     toast.success({
       component: AddedToCartToast,
-      props: {
-        router: router,
-      },
+      props: { router: router },
     });
+    checkThumbOverflow();
+    window.addEventListener('resize', checkThumbOverflow);
 
   } catch (error) {
     console.error("❌ Lỗi thêm giỏ hàng:", error);
@@ -245,21 +780,138 @@ const handleAddToCart = async () => {
   }
 };
 
+const getImageSrc = (anh) => {
+  if (!anh) return "https://thumb.ac-illust.com/4e/4e859a1c3225615c8f16e6c7c8b7a4bb_t.jpeg";
+  const isLink = anh.startsWith("http") || anh.startsWith("//");
+  return isLink ? anh : `${API_BASE}/${anh}`;
+};
+const getAvatarUrl  = (anh) => {
+  if (!anh) return "https://cdn-icons-png.flaticon.com/512/149/149071.png";
+  const isLink = anh.startsWith("http") || anh.startsWith("//");
+  return isLink ? anh : `${API_BASE}/${anh}`;
+};
+
+const discountPercent = computed(() => {
+  if (product.value.gia && product.value.giaKhuyenMai && product.value.gia > product.value.giaKhuyenMai) {
+    return Math.round((1 - product.value.giaKhuyenMai / product.value.gia) * 100);
+  }
+  return 0;
+});
+
+function increaseQty() {
+  quantity.value++;
+}
+function decreaseQty() {
+  if (quantity.value > 1) quantity.value--;
+}
 
 onMounted(async () => {
+  loadDanhGia();
+
   try {
     const data = await getSanPhamChiTiet(maSanPham);
     if (data) {
       product.value = data;
       images.value = data.mediaList?.map((m) => getImageSrc(m.duongDan)) || [];
-      mainImage.value = data.mediaChinh ? getImageSrc(data.mediaChinh) : (images.value.length > 0 ? images.value[0] : '');
-      console.log("✅ Chi tiết sản phẩm:", data);
+      mainImage.value = data.mediaChinh ? getImageSrc(data.mediaChinh) : (images.value[0] || '');
+
+      // ✅ Carousel chính
+      const carouselEl = carouselRef.value;
+      const carousel = new Carousel(carouselEl);
+
+      // Cập nhật mainImage khi slide thay đổi
+      carouselEl.addEventListener('slid.bs.carousel', (event) => {
+        const newIndex = event.to;
+        mainImage.value = images.value[newIndex];
+      });
+
+      // Kéo chuột carousel chính
+      const inner = carouselEl.querySelector('.carousel-inner');
+      let isDragging = false;
+      let startX = 0;
+
+      inner.addEventListener('mousedown', (e) => {
+        isDragging = true;
+        startX = e.pageX;
+      });
+
+      inner.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        const diff = e.pageX - startX;
+        if (Math.abs(diff) > 50) {
+          diff > 0 ? carousel.prev() : carousel.next();
+          isDragging = false;
+        }
+      });
+
+      document.addEventListener('mouseup', () => {
+        isDragging = false;
+      });
+
+      // Cảm ứng (mobile) carousel chính
+      let touchStartX = 0;
+      inner.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+      });
+
+      inner.addEventListener('touchend', (e) => {
+        const touchEndX = e.changedTouches[0].screenX;
+        const diff = touchEndX - touchStartX;
+        if (Math.abs(diff) > 50) {
+          diff > 0 ? carousel.prev() : carousel.next();
+        }
+      });
+
+      // ✅ Thumbnail ảnh nhỏ (kéo chuột và cảm ứng)
+      const thumbEl = thumbRef.value;
+      let isThumbDragging = false;
+      let thumbStartX = 0;
+      let scrollLeftStart = 0;
+
+      thumbEl.addEventListener('mousedown', (e) => {
+        isThumbDragging = true;
+        thumbStartX = e.pageX - thumbEl.offsetLeft;
+        scrollLeftStart = thumbEl.scrollLeft;
+        thumbEl.style.cursor = 'grabbing';
+      });
+
+      thumbEl.addEventListener('mouseleave', () => {
+        isThumbDragging = false;
+        thumbEl.style.cursor = 'default';
+      });
+
+      thumbEl.addEventListener('mouseup', () => {
+        isThumbDragging = false;
+        thumbEl.style.cursor = 'default';
+      });
+
+      thumbEl.addEventListener('mousemove', (e) => {
+        if (!isThumbDragging) return;
+        const x = e.pageX - thumbEl.offsetLeft;
+        const walk = (x - thumbStartX) * 1.2;
+        thumbEl.scrollLeft = scrollLeftStart - walk;
+      });
+
+      thumbEl.addEventListener('touchstart', (e) => {
+        touchStartX = e.touches[0].clientX;
+      });
+
+      thumbEl.addEventListener('touchmove', (e) => {
+        const touchX = e.touches[0].clientX;
+        const diff = touchStartX - touchX;
+        thumbEl.scrollLeft += diff;
+        touchStartX = touchX;
+      });
     }
   } catch (err) {
     console.error("❌ Lỗi khi load:", err);
   }
 });
+
+
+
 </script>
+
 
 
 
@@ -270,12 +922,14 @@ onMounted(async () => {
   transform: scale(1.05);
   transition: all 0.3s ease;
 }
+
 .nav-tabs .nav-link {
   border: none !important;
 }
 
 .custom-tabs {
-  border-bottom: none !important; /* Xóa gạch ngang tổng thể */
+  border-bottom: none !important;
+  /* Xóa gạch ngang tổng thể */
 }
 
 .custom-tabs .nav-link {
@@ -287,16 +941,18 @@ onMounted(async () => {
 }
 
 .noidung-item {
- 
+  box-shadow: 0 4px 16px rgba(32, 42, 226, 0.17);
 }
 
 .nav-tabs {
-  border-bottom: #8b8b8b; /* Xóa gạch ngang tổng thể */
+  border-bottom: #8b8b8b;
+  /* Xóa gạch ngang tổng thể */
 }
 
 
 .custom-tabs {
-  border-bottom: 1px solid #dee2e6 !important; /* Gạch ngang tổng thể UL */
+  border-bottom: 1px solid #dee2e6 !important;
+  /* Gạch ngang tổng thể UL */
 }
 
 .custom-tabs .nav-link {
@@ -333,14 +989,17 @@ onMounted(async () => {
 
 .card-img-top {
   width: 100%;
-  height: 450px; /* 📏 Chiều cao cố định cho ảnh chính */
-  object-fit: contain; /* Hoặc cover nếu muốn cắt ảnh kín khung */
+  height: 450px;
+  /* 📏 Chiều cao cố định cho ảnh chính */
+  object-fit: contain;
+  /* Hoặc cover nếu muốn cắt ảnh kín khung */
 }
 
 .thumb {
   width: 80px;
   height: 80px;
-  object-fit: contain; /* Hoặc cover tuỳ bạn muốn hiển thị đầy đủ hay cắt */
+  object-fit: contain;
+  /* Hoặc cover tuỳ bạn muốn hiển thị đầy đủ hay cắt */
   cursor: pointer;
   border: none;
   transition: all 0.3s ease;
@@ -354,9 +1013,10 @@ onMounted(async () => {
   border: 2px solid #0d6efd !important;
 }
 
-.carousel-control-next{
-    color: #333;
+.carousel-control-next {
+  color: #333;
 }
+
 .quantity-group {
   border: 1px solid #ced4da;
   overflow: hidden;
@@ -373,24 +1033,35 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 38px; /* ✅ Cùng chiều cao với input */
+  height: 38px;
+  /* ✅ Cùng chiều cao với input */
   padding: 0 10px;
 }
 
 .btn-outline-secondary i {
-  font-size: 20px; /* Không quá lớn để cân đối */
+  font-size: 20px;
+  /* Không quá lớn để cân đối */
 }
 
 
+button.btn-sm i {
+  transition: transform 0.3s ease;
+}
 
 
-.my-prev { left: 10px; }
-.my-next { right: 10px; }
+.my-prev {
+  left: 10px;
+}
+
+.my-next {
+  right: 10px;
+}
+
 .custom-btn {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  z-index: 1000;
+  z-index: 100;
   width: 40px;
   height: 40px;
   background: rgba(255, 255, 255, 0.429);
@@ -404,14 +1075,141 @@ onMounted(async () => {
   cursor: pointer;
   transition: all 0.3s ease;
 }
+
 .custom-btn:hover {
   background: rgba(0, 123, 255, 0.648);
   color: #fff;
 }
 
-.position-absolute{
-    background-color: #3880ea;
+.position-absolute {
+  background-color: #3880ea;
+}
+
+.carousel-inner img {
+  user-select: none;
+  pointer-events: none; /* tránh sự kiện click trong lúc kéo */
+}
+
+.thumb-container {
+  scroll-behavior: smooth;
+}
+
+.thumb-scroll-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+  width: 32px;
+  height: 32px;
+  border: none;
+  background-color: rgba(255, 255, 255, 0.8);
+  border-radius: 50%;
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.thumb-scroll-btn.start {
+  left: 0;
+}
+
+.thumb-scroll-btn.end {
+  right: 0;
+}
+
+.thumb-scroll-btn:hover {
+  background-color: rgba(0, 123, 255, 0.8);
+  color: white;
+}
+
+.accordion-button::after {
+  transition: transform 0.2s ease-in-out;
+}
+.accordion-button.collapsed::after {
+  transform: rotate(0deg);
+}
+.accordion-button:not(.collapsed)::after {
+  transform: rotate(180deg);
+}
+
+textarea.form-control {
+  border-radius: 0.5rem;
+  resize: none;
+}
+textarea.form-control:hover {
+  box-shadow: 0 4px 16px rgba(32, 42, 226, 0.17) !important;
+}
+textarea.form-control:focus{
+  box-shadow: 0 4px 16px rgba(32, 42, 226, 0.17) !important;
+}
+.bg-light.border-start {
+  background-color: #f8f9fa;
+  
+}
+
+.rating-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px; /* khoảng cách giữa các thanh */
+}
+
+.rating-bar {
+  flex: 1 1 calc((100% - 40px) / 5); /* 5 cột trên 1 dòng, trừ 4 khoảng cách = 40px */
+  min-width: 180px; /* đảm bảo không bị quá nhỏ trên mobile */
+  box-sizing: border-box;
 }
 
 
+.promo-badge {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #f59e0b, #f97316);
+  color: white;
+  font-weight: bold;
+  padding: 0.25rem 0.75rem;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  font-size: 14px;
+}
+.text-success {
+  color: #16a34a !important;
+}
+.bg-red-600 {
+  background-color: #dc2626; /* đỏ đậm */
+}
+
+.bg-red-600:hover,
+.hover\:bg-red-700:hover {
+  background-color: #b91c1c; /* đỏ đậm hơn khi hover */
+}
+
+.saoRong{
+  color: #d1d5db; /* màu xám nhạt cho sao rỗng */
+}
+
+.progress-bar {
+  transition: width 0.5s ease;
+}
+/* ⚡ Mượt khi chạy thanh progress */
+.progress-bar {
+  transition: width 1.2s ease-in-out;
+}
+
+/* 🌟 Hiệu ứng fade + slide lên */
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-slide {
+  opacity: 0;
+  animation: fadeSlideUp 0.8s forwards ease-out;
+}
 </style>

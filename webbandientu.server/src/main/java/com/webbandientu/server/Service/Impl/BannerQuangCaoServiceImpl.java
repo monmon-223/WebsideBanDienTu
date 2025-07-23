@@ -148,6 +148,18 @@ public class BannerQuangCaoServiceImpl implements BannerQuangCaoService {
         BannerQuangCaoEntity updatedBanner = bannerQuangCaoRepository.save(existing);
         return convertToResponseDTO(updatedBanner);
     }
+    
+    @Override
+    @Transactional(readOnly = true)
+    public List<BannerQuangCaoResponseDTO> getBannersForClient(LocalDateTime now) {
+        return bannerQuangCaoRepository
+                .findByLaHoatDongTrueAndDaXoaFalseAndNgayKetThucAfter(now)
+                .stream()
+                .map(this::convertToResponseDTO)
+                .collect(Collectors.toList());
+    }
+
+    
 
     @Override
     public BannerQuangCaoEntity convertToEntity(BannerQuangCaoRequestDTO dto) {

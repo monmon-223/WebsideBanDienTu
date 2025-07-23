@@ -40,4 +40,38 @@ public class ChiTietGioHangEntity {
             maChiTiet = java.util.UUID.randomUUID().toString();
         }
     }
+
+	public String getMaChiTiet() {
+		return maChiTiet;
+	}
+
+	public void setMaChiTiet(String maChiTiet) {
+		this.maChiTiet = maChiTiet;
+	}
+
+	public GioHangEntity getGioHang() {
+		return gioHang;
+	}
+
+	public void setGioHang(GioHangEntity gioHang) {
+		this.gioHang = gioHang;
+	}
+
+	public SanPhamEntity getSanPham() {
+		return sanPham;
+	}
+
+	public void setSanPham(SanPhamEntity sanPham) {
+		this.sanPham = sanPham;
+	}
+
+	public int getSoLuong() {
+		return soLuong;
+	}
+
+	public void setSoLuong(int soLuong) {
+		this.soLuong = soLuong;
+	}
+    
+    
 }

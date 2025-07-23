@@ -3,7 +3,6 @@ package com.webbandientu.server.AdminController;
 import com.webbandientu.server.DTO.KhuyenMaiDTO;
 import com.webbandientu.server.Entity.KhuyenMaiEntity;
 import com.webbandientu.server.Service.KhuyenMaiService;
-import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -19,19 +18,16 @@ public class KhuyenMaiController {
     @Autowired
     private KhuyenMaiService khuyenMaiService;
 
-    @Autowired
-    private ModelMapper modelMapper;
-
     @PostMapping
     public ResponseEntity<KhuyenMaiDTO> createKhuyenMai(@RequestBody KhuyenMaiEntity khuyenMai) {
         KhuyenMaiEntity savedEntity = khuyenMaiService.createKhuyenMai(khuyenMai);
-        return ResponseEntity.ok(modelMapper.map(savedEntity, KhuyenMaiDTO.class));
+        return ResponseEntity.ok(convertToKhuyenMaiDTO(savedEntity));
     }
 
     @PutMapping("/{maKhuyenMai}")
     public ResponseEntity<KhuyenMaiDTO> updateKhuyenMai(@PathVariable String maKhuyenMai, @RequestBody KhuyenMaiEntity khuyenMai) {
         KhuyenMaiEntity updatedEntity = khuyenMaiService.updateKhuyenMai(maKhuyenMai, khuyenMai);
-        return ResponseEntity.ok(modelMapper.map(updatedEntity, KhuyenMaiDTO.class));
+        return ResponseEntity.ok(convertToKhuyenMaiDTO(updatedEntity));
     }
 
     @DeleteMapping("/{maKhuyenMai}")
@@ -43,7 +39,7 @@ public class KhuyenMaiController {
     @GetMapping("/{maKhuyenMai}")
     public ResponseEntity<KhuyenMaiDTO> getKhuyenMaiById(@PathVariable String maKhuyenMai) {
         Optional<KhuyenMaiEntity> khuyenMai = khuyenMaiService.getKhuyenMaiById(maKhuyenMai);
-        return khuyenMai.map(entity -> ResponseEntity.ok(modelMapper.map(entity, KhuyenMaiDTO.class)))
+        return khuyenMai.map(entity -> ResponseEntity.ok(convertToKhuyenMaiDTO(entity)))
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
@@ -51,7 +47,7 @@ public class KhuyenMaiController {
     public ResponseEntity<List<KhuyenMaiDTO>> getAllKhuyenMais() {
         List<KhuyenMaiEntity> entities = khuyenMaiService.getAllKhuyenMais();
         List<KhuyenMaiDTO> dtos = entities.stream()
-                .map(entity -> modelMapper.map(entity, KhuyenMaiDTO.class))
+                .map(this::convertToKhuyenMaiDTO)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(dtos);
     }
@@ -60,5 +56,24 @@ public class KhuyenMaiController {
     public ResponseEntity<Void> activateKhuyenMai(@PathVariable String maKhuyenMai) {
         khuyenMaiService.activateKhuyenMai(maKhuyenMai);
         return ResponseEntity.ok().build();
+    }
+
+    private KhuyenMaiDTO convertToKhuyenMaiDTO(KhuyenMaiEntity entity) {
+        if (entity == null) return null;
+        KhuyenMaiDTO dto = new KhuyenMaiDTO();
+        dto.setMaKhuyenMai(entity.getMaKhuyenMai());
+        dto.setMaGiamGia(entity.getMaGiamGia());
+        dto.setTenKhuyenMai(entity.getTenKhuyenMai());
+        dto.setPhanTramGiam(entity.getPhanTramGiam());
+        dto.setNgayBatDau(entity.getNgayBatDau());
+        dto.setNgayKetThuc(entity.getNgayKetThuc());
+        dto.setGioiHanSuDung(entity.getGioiHanSuDung());
+        dto.setLaHoatDong(entity.isLaHoatDong());
+        dto.setNgayTao(entity.getNgayTao());
+        dto.setNgayCapNhat(entity.getNgayCapNhat());
+        dto.setDaXoa(entity.isDaXoa());
+        dto.setNgayXoa(entity.getNgayXoa());
+
+        return dto;
     }
 }

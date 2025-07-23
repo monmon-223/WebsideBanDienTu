@@ -1,4 +1,3 @@
-
 <template>
   <div class="sidebar" :class="{ 'sidebar-collapsed': isCollapsed }">
     <!-- Logo -->
@@ -7,35 +6,56 @@
       <i class="fas fa-bars toggle-btn" @click="toggleSidebar"></i>
     </div>
 
+
+    
     <!-- Menu Items -->
     <ul class="menu-list">
-      <!-- Nhóm Quản Lý Đơn Hàng -->
-      <li class="menu-group" v-if="!isCollapsed">
-        <span class="menu-group-title">Đơn Hàng</span>
-      </li>
-      <li v-for="item in donHangItems" :key="item.path" class="menu-item" :class="{ 'active': $route.path === item.path }">
-        <router-link :to="item.path" class="menu-link">
-          <i :class="item.icon"></i>
-          <span class="menu-text" v-if="!isCollapsed">{{ item.name }}</span>
-        </router-link>
-      </li>
+
 
       <!-- Nhóm Quản Lý Báo Cáo -->
       <li class="menu-group" v-if="!isCollapsed">
         <span class="menu-group-title">Thống kê</span>
       </li>
-      <li v-for="item in BaocaoItems" :key="item.path" class="menu-item" :class="{ 'active': $route.path === item.path }">
+      <li v-for="item in BaocaoItems" :key="item.path" class="menu-item"
+        :class="{ 'active': $route.path === item.path }">
         <router-link :to="item.path" class="menu-link">
           <i :class="item.icon"></i>
           <span class="menu-text" v-if="!isCollapsed">{{ item.name }}</span>
         </router-link>
       </li>
 
+
+      <!-- Nhóm Quản Lý Đơn Hàng -->
+      <li class="menu-group" v-if="!isCollapsed">
+        <span class="menu-group-title">Đơn Hàng</span>
+      </li>
+      <li v-for="item in donHangItems" :key="item.path" class="menu-item"
+        :class="{ 'active': $route.path === item.path }">
+        <router-link :to="item.path" class="menu-link">
+          <i :class="item.icon"></i>
+          <span class="menu-text" v-if="!isCollapsed">{{ item.name }}</span>
+        </router-link>
+      </li>
+
+
+      <li class="menu-group" v-if="!isCollapsed">
+        <span class="menu-group-title">TÀI KHOẢN</span>
+      </li>
+      <li v-for="item in taiKhoanItems" :key="item.path" class="menu-item"
+        :class="{ 'active': $route.path === item.path }">
+        <router-link :to="item.path" class="menu-link">
+          <i :class="item.icon"></i>
+          <span class="menu-text" v-if="!isCollapsed">{{ item.name }}</span>
+        </router-link>
+      </li>
+
+
       <!-- Nhóm Quản Lý Sản Phẩm -->
       <li class="menu-group" v-if="!isCollapsed">
         <span class="menu-group-title">Sản Phẩm</span>
       </li>
-      <li v-for="item in sanPhamItems" :key="item.path" class="menu-item" :class="{ 'active': $route.path === item.path }">
+      <li v-for="item in sanPhamItems" :key="item.path" class="menu-item"
+        :class="{ 'active': $route.path === item.path }">
         <router-link :to="item.path" class="menu-link">
           <i :class="item.icon"></i>
           <span class="menu-text" v-if="!isCollapsed">{{ item.name }}</span>
@@ -46,7 +66,8 @@
       <li class="menu-group" v-if="!isCollapsed">
         <span class="menu-group-title">Danh Mục</span>
       </li>
-      <li v-for="item in danhMucItems" :key="item.path" class="menu-item" :class="{ 'active': $route.path === item.path }">
+      <li v-for="item in danhMucItems" :key="item.path" class="menu-item"
+        :class="{ 'active': $route.path === item.path }">
         <router-link :to="item.path" class="menu-link">
           <i :class="item.icon"></i>
           <span class="menu-text" v-if="!isCollapsed">{{ item.name }}</span>
@@ -57,7 +78,8 @@
       <li class="menu-group" v-if="!isCollapsed">
         <span class="menu-group-title">Thương Hiệu</span>
       </li>
-      <li v-for="item in thuongHieuItems" :key="item.path" class="menu-item" :class="{ 'active': $route.path === item.path }">
+      <li v-for="item in thuongHieuItems" :key="item.path" class="menu-item"
+        :class="{ 'active': $route.path === item.path }">
         <router-link :to="item.path" class="menu-link">
           <i :class="item.icon"></i>
           <span class="menu-text" v-if="!isCollapsed">{{ item.name }}</span>
@@ -68,12 +90,36 @@
       <li class="menu-group" v-if="!isCollapsed">
         <span class="menu-group-title">Giao Diện</span>
       </li>
-      <li v-for="item in giaoDienItems" :key="item.path" class="menu-item" :class="{ 'active': $route.path === item.path }">
+      <li v-for="item in giaoDienItems" :key="item.path" class="menu-item"
+        :class="{ 'active': $route.path === item.path }">
         <router-link :to="item.path" class="menu-link">
           <i :class="item.icon"></i>
           <span class="menu-text" v-if="!isCollapsed">{{ item.name }}</span>
         </router-link>
       </li>
+
+      <li class="menu-group" v-if="!isCollapsed">
+        <span class="menu-group-title">Đánh giá</span>
+      </li>
+      <li v-for="item in danhGiaItems" :key="item.path" class="menu-item"
+        :class="{ 'active': $route.path === item.path }">
+        <router-link :to="item.path" class="menu-link">
+          <i :class="item.icon"></i>
+          <span class="menu-text" v-if="!isCollapsed">{{ item.name }}</span>
+        </router-link>
+      </li>
+
+      <li class="menu-group" v-if="!isCollapsed">
+        <span class="menu-group-title">Khuyến mãi</span>
+      </li>
+      <li v-for="item in khuyenMaiItems" :key="item.path" class="menu-item"
+        :class="{ 'active': $route.path === item.path }">
+        <router-link :to="item.path" class="menu-link">
+          <i :class="item.icon"></i>
+          <span class="menu-text" v-if="!isCollapsed">{{ item.name }}</span>
+        </router-link>
+      </li>
+
     </ul>
 
     <!-- Đăng Xuất -->
@@ -96,7 +142,10 @@ export default {
       donHangItems: [
         { name: 'Quản Lý Đơn Hàng', icon: 'fas fa-shopping-cart', path: '/admin/don-hang' }
       ],
-        BaocaoItems: [
+      taiKhoanItems: [
+        { name: 'Quản Lý Tài Khoản', icon: 'fas fa-shopping-cart', path: '/admin/tai-khoan' }
+      ],
+      BaocaoItems: [
         { name: 'Bảng Điều Khiển', icon: 'fas fa-bar-chart', path: '/admin' }
       ],
       sanPhamItems: [
@@ -114,6 +163,12 @@ export default {
       ],
       giaoDienItems: [
         { name: 'Quản Lý Banner', icon: 'fas fa-ad', path: '/admin/banner' }
+      ],
+      danhGiaItems: [
+        { name: 'Quản Lý Đánh giá', icon: 'fas fa-ad', path: '/admin/danh-gia' }
+      ],
+      khuyenMaiItems: [
+        { name: 'Quản Lý Khuyến mãi', icon: 'fas fa-ad', path: '/admin/khuyen-mai' }
       ]
     };
   },
@@ -123,7 +178,7 @@ export default {
       localStorage.setItem('sidebarCollapsed', this.isCollapsed); // Lưu trạng thái
       this.$emit('toggle-sidebar', this.isCollapsed); // Phát sự kiện cho parent
     }
-    
+
   }
 };
 </script>
@@ -143,7 +198,8 @@ export default {
   display: flex;
   flex-direction: column;
   z-index: 1000;
-  overflow-x: hidden; /* Ngăn scroll ngang */
+  overflow-x: hidden;
+  /* Ngăn scroll ngang */
 }
 
 .sidebar-collapsed {
@@ -151,7 +207,8 @@ export default {
 }
 
 .sidebar-logo {
-  padding: 1rem; /* Giảm padding để gọn gàng hơn */
+  padding: 1rem;
+  /* Giảm padding để gọn gàng hơn */
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -182,7 +239,8 @@ export default {
   padding: 0;
   margin: 0;
   flex-grow: 1;
-  overflow-y: auto; /* Cho phép scroll nếu menu dài */
+  overflow-y: auto;
+  /* Cho phép scroll nếu menu dài */
 }
 
 .menu-group {
@@ -212,7 +270,8 @@ export default {
   transition: all 0.3s ease;
 }
 
-.menu-link:hover, .menu-item.active .menu-link {
+.menu-link:hover,
+.menu-item.active .menu-link {
   background: rgba(90, 103, 216, 0.2);
   color: #ffffff;
 }
@@ -221,13 +280,15 @@ export default {
   font-size: 1.2rem;
   width: 30px;
   text-align: center;
-  flex-shrink: 0; /* Ngăn icon bị thu nhỏ */
+  flex-shrink: 0;
+  /* Ngăn icon bị thu nhỏ */
 }
 
 .menu-text {
   margin-left: 1rem;
   font-weight: 500;
-  white-space: nowrap; /* Ngăn text bị cắt */
+  white-space: nowrap;
+  /* Ngăn text bị cắt */
 }
 
 .sidebar-footer {
@@ -259,7 +320,10 @@ export default {
     padding: 1rem 0.5rem;
   }
 
-  .logo-img, .menu-text, .sidebar-footer, .menu-group-title {
+  .logo-img,
+  .menu-text,
+  .sidebar-footer,
+  .menu-group-title {
     display: none;
   }
 

@@ -1,148 +1,146 @@
 <template>
 
-    <div class="container mx-auto px-4 py-6 mt-2">
+  <div class="container mx-auto px-4 py-6 mt-2">
 
-      <nav aria-label="breadcrumb" class="breadcrumb-nav" >
-        <ol class="breadcrumb">
-          <li class="breadcrumb-item">
-            <RouterLink to="/">
-              <i class="fas fa-home"></i>
-            </RouterLink>
-          </li>
-          <li class="breadcrumb-item active" aria-current="page">
-            {{ selectedCategory ? selectedCategory.tenDanhMuc : 'Danh mục' }}
-          </li>
-        </ol>
-      </nav>
+    <nav aria-label="breadcrumb" class="breadcrumb-nav">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+          <RouterLink to="/">
+            <i class="fas fa-home"></i>
+            Trang chủ
+          </RouterLink>
+        </li>
+        <li class="breadcrumb-item active" aria-current="page">
+          {{ selectedCategory ? selectedCategory.tenDanhMuc : 'Danh mục' }}
+        </li>
+      </ol>
+    </nav>
 
-      <!-- Banner -->
-      <section v-if="showBanner" class="ss-banner mb-4 container-fluid" style="position: relative;">
-        <button class="close-btn" @click="showBanner = false">
-          <i class="fa-solid fa-circle-xmark"></i>
-        </button>
+    <!-- Banner -->
+    <section v-if="showBanner" class="ss-banner mb-4 container-fluid" style="position: relative;">
+      <button class="close-btn" @click="showBanner = false">
+        <i class="fa-solid fa-circle-xmark"></i>
+      </button>
 
-        <div class="my-prev custom-btn mx-2"><i class="fas fa-chevron-left"></i></div>
-        <Swiper
-          :modules="[Navigation, Autoplay]"
-          :slides-per-view="2"
-          :space-between="12"
-          :loop="true"
-          :autoplay="{ delay: 3000, disableOnInteraction: false }"
-          :navigation="{ nextEl: '.my-next', prevEl: '.my-prev' }"
-          :breakpoints="{ 0: { slidesPerView: 1 }, 768: { slidesPerView: 2 } }"
-          class="banner-swiper"
-          @swiper="onSwiperReady"
-        >
-          <SwiperSlide v-for="(img, index) in bannerImages" :key="index">
-            <a :href="img.link || '#'" aria-label="banner" rel="nofollow">
-              <div class="mt-2 rounded-3 overflow-hidden" style="height: auto; max-height: 200px;">
-                <img :src="img.src" :alt="img.alt" class="w-100 h-100" style="object-fit: cover;" />
-              </div>
-            </a>
-          </SwiperSlide>
-        </Swiper>
-        <div class="my-next custom-btn mx-2"><i class="fas fa-chevron-right"></i></div>
-      </section>
+      <div class="my-prev custom-btn mx-2"><i class="fas fa-chevron-left"></i></div>
+      <Swiper :modules="[Navigation, Autoplay]" :slides-per-view="2" :space-between="12" :loop="true"
+        :autoplay="{ delay: 3000, disableOnInteraction: false }"
+        :navigation="{ nextEl: '.my-next', prevEl: '.my-prev' }"
+        :breakpoints="{ 0: { slidesPerView: 1 }, 768: { slidesPerView: 2 } }" class="banner-swiper"
+        @swiper="onSwiperReady">
+        <SwiperSlide v-for="(img, index) in bannerImages" :key="index">
+          <a :href="img.link || '#'" aria-label="banner" rel="nofollow">
+            <div class="mt-2 rounded-3 overflow-hidden" style="height: auto; max-height: 200px;">
+              <img :src="img.src" :alt="img.alt" class="w-100 h-100" style="object-fit: cover;" />
+            </div>
+          </a>
+        </SwiperSlide>
+      </Swiper>
+      <div class="my-next custom-btn mx-2"><i class="fas fa-chevron-right"></i></div>
+    </section>
 
-      <div class="row">
-        <!-- Sidebar bộ lọc -->
-        <div class="col-lg-3 mb-4">
-          <section class="filter-sidebar p-3 bg-light rounded shadow-sm">
-            <h5 class="fw-bold mb-3">Bộ lọc</h5>
+    <div class="row">
+      <!-- Sidebar bộ lọc -->
+      <div class="col-lg-3 mb-4">
+        <section class="filter-sidebar p-3 bg-light rounded shadow-sm">
+          <h5 class="fw-bold mb-3">Bộ lọc</h5>
 
-            <!-- Danh mục -->
-            <div class="mb-3">
-              <h6 class="fw-semibold d-flex justify-content-between align-items-center" @click="toggleSection('category')" style="cursor: pointer;">
-                Danh mục
-                <i :class="showCategory ? 'fas fa-chevron-up' : 'fas fa-chevron-down'"></i>
-              </h6>
-              <div v-show="showCategory" class="filter-content">
-                <ul class="list-unstyled ms-2">
-                  <li>
-                    <RouterLink to="/tat-ca" class="filter-link rounded-top-3 p-1">Tất cả sản phẩm</RouterLink>
-                  </li>
-                  <li v-for="(cat, index) in displayedCategories" :key="cat.maDanhMuc">
-                    <RouterLink :to="`/danh-muc?maDanhMuc=${cat.maDanhMuc}`" class="filter-link rounded-top-3 p-1">
-                      {{ cat.tenDanhMuc }}
-                    </RouterLink>
-                  </li>
-                </ul>
-                <div v-if="categories.length > maxCategories" class="text-start">
-                  <button @click="toggleShowAll" class="btn-toggle-category">
-                    {{ showAllCategories ? 'Thu gọn' : 'Xem thêm' }}
-                    <i :class="showAllCategories ? 'fas fa-chevron-up ms-1' : 'fas fa-chevron-down ms-1'"></i>
-                  </button>
-                </div>
+          <!-- Danh mục -->
+          <div class="mb-3">
+            <h6 class="fw-semibold d-flex justify-content-between align-items-center" @click="toggleSection('category')"
+              style="cursor: pointer;">
+              Danh mục
+              <i :class="showCategory ? 'fas fa-chevron-up' : 'fas fa-chevron-down'"></i>
+            </h6>
+            <div v-show="showCategory" class="filter-content">
+              <ul class="list-unstyled ms-2">
+                <li>
+                  <RouterLink to="/tat-ca" class="filter-link rounded-top-3 p-1">Tất cả sản phẩm</RouterLink>
+                </li>
+                <li v-for="(cat, index) in displayedCategories" :key="cat.maDanhMuc">
+                  <RouterLink :to="`/danh-muc?maDanhMuc=${cat.maDanhMuc}`" class="filter-link rounded-top-3 p-1">
+                    {{ cat.tenDanhMuc }}
+                  </RouterLink>
+                </li>
+              </ul>
+              <div v-if="categories.length > maxCategories" class="text-start">
+                <button @click="toggleShowAll" class="btn-toggle-category">
+                  {{ showAllCategories ? 'Thu gọn' : 'Xem thêm' }}
+                  <i :class="showAllCategories ? 'fas fa-chevron-up ms-1' : 'fas fa-chevron-down ms-1'"></i>
+                </button>
               </div>
             </div>
+          </div>
 
 
-            <!-- Khoảng giá -->
-            <div class="mb-3">
-              <h6 class="fw-semibold d-flex justify-content-between align-items-center" @click="toggleSection('price')" style="cursor: pointer;">
-                Khoảng giá
-                <i :class="showPrice ? 'fas fa-chevron-up' : 'fas fa-chevron-down'"></i>
-              </h6>
-              <div v-show="showPrice" class="filter-content">
-                <div class="range-price d-flex align-items-center">
-                  <span class="me-2">₫0</span>
-                  <input type="range" min="0" max="2000" v-model="priceRange" class="flex-fill">
-                  <span class="ms-2">₫{{ priceRange }}</span>
-                </div>
+          <!-- Khoảng giá -->
+          <div class="mb-3">
+            <h6 class="fw-semibold d-flex justify-content-between align-items-center" @click="toggleSection('price')"
+              style="cursor: pointer;">
+              Khoảng giá
+              <i :class="showPrice ? 'fas fa-chevron-up' : 'fas fa-chevron-down'"></i>
+            </h6>
+            <div v-show="showPrice" class="filter-content">
+              <div class="range-price d-flex align-items-center">
+                <span class="me-2">₫0</span>
+                <input type="range" min="0" max="50" step="1" v-model.number="priceRange" class="flex-fill" />
+                <span class="ms-2">₫{{ priceRange }} triệu</span>
               </div>
             </div>
+          </div>
 
 
-            <!-- Thương hiệu -->
-            <div>
-              <h6 class="fw-semibold d-flex justify-content-between align-items-center" @click="toggleSection('brand')" style="cursor: pointer;">
-                Thương hiệu
-                <i :class="showBrand ? 'fas fa-chevron-up' : 'fas fa-chevron-down'"></i>
-              </h6>
-              <div v-show="showBrand" class="filter-content">
-                <div class="form-check">
-                  <input class="form-check-input" type="checkbox" id="apple" v-model="selectedBrands" value="Apple">
-                  <label class="form-check-label" for="apple">Apple</label>
-                </div>
-                <div class="form-check">
-                  <input class="form-check-input" type="checkbox" id="samsung" v-model="selectedBrands" value="Samsung">
-                  <label class="form-check-label" for="samsung">Samsung</label>
-                </div>
-                <div class="form-check">
-                  <input class="form-check-input" type="checkbox" id="xiaomi" v-model="selectedBrands" value="Xiaomi">
-                  <label class="form-check-label" for="xiaomi">Xiaomi</label>
-                </div>
+          <!-- Thương hiệu -->
+          <div>
+            <h6 class="fw-semibold d-flex justify-content-between align-items-center" @click="toggleSection('brand')"
+              style="cursor: pointer;">
+              Thương hiệu
+              <i :class="showBrand ? 'fas fa-chevron-up' : 'fas fa-chevron-down'"></i>
+            </h6>
+            <div v-show="showBrand" class="filter-content">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="apple" v-model="selectedBrands" value="Apple">
+                <label class="form-check-label" for="apple">Apple</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="samsung" v-model="selectedBrands" value="Samsung">
+                <label class="form-check-label" for="samsung">Samsung</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="xiaomi" v-model="selectedBrands" value="Xiaomi">
+                <label class="form-check-label" for="xiaomi">Xiaomi</label>
               </div>
             </div>
+          </div>
 
-          </section>
-        </div>
+        </section>
+      </div>
 
-        <!-- Danh sách sản phẩm -->
-        <div class="col-lg-9">
-          <section class="sort-options d-flex gap-3 mb-3">
-            <a href="#" class="sort-link active">Nổi bật</a>
-            <a href="#" class="sort-link">Bán chạy</a>
-            <a href="#" class="sort-link">Giảm giá</a>
-            <a href="#" class="sort-link">Mới</a>
-            <a href="#" class="sort-link">Giá</a>
-          </section>
+      <!-- Danh sách sản phẩm -->
+      <div class="col-lg-9">
+        <section class="sort-options d-flex gap-3 mb-3">
+          <a href="#" class="sort-link active">Nổi bật</a>
+          <a href="#" class="sort-link">Bán chạy</a>
+          <a href="#" class="sort-link">Giảm giá</a>
+          <a href="#" class="sort-link">Mới</a>
+          <a href="#" class="sort-link">Giá</a>
+        </section>
 
-          <h3 v-if="selectedCategory" class="fw-bold mb-3 text-primary-emphasis">
-            {{ selectedCategory.tenDanhMuc }}
-          </h3>
+        <h3 v-if="selectedCategory" class="fw-bold mb-3 text-primary-emphasis">
+          {{ selectedCategory.tenDanhMuc }}
+        </h3>
 
-          <section>
-            <div v-if="products.length" class="row row-cols-2 row-cols-sm-2 row-cols-md-3 row-cols-lg-3 g-3 mb-4">
-              <div class="col" v-for="p in products" :key="p.maSanPham">
-                <SanPhamCard :product="p" />
-              </div>
+        <section>
+          <div v-if="filteredProducts.length" class="row row-cols-2 row-cols-sm-2 row-cols-md-3 row-cols-lg-3 g-3 mb-4">
+            <div class="col" v-for="p in filteredProducts" :key="p.maSanPham">
+              <SanPhamCard :product="p" />
             </div>
-            <p v-else class="text-muted mt-4 mb-4">Chọn danh mục để xem sản phẩm.</p>
-          </section>
-        </div>
+          </div>
+          <p v-else class="text-muted mt-4 mb-4">Không có sản phẩm nào phù hợp</p>
+        </section>
       </div>
     </div>
+  </div>
 
 </template>
 
@@ -245,6 +243,13 @@ watch(
     }
   }
 );
+const filteredProducts = computed(() => {
+  return products.value.filter(p => {
+    const price = p.giaKhuyenMai || p.gia;
+    return price <= priceRange.value * 1_000_000;
+  });
+});
+
 </script>
 
 
@@ -252,6 +257,7 @@ watch(
 .filter-content {
   transition: all 0.3s ease;
 }
+
 h6.fw-semibold {
   cursor: pointer;
   user-select: none;
@@ -295,7 +301,7 @@ h6.fw-semibold {
   padding: 6px 0;
   color: #333;
   text-decoration: none;
-  
+
   position: relative;
   overflow: hidden;
   transition: color 0.3s, background-color 0.3s;
@@ -326,6 +332,7 @@ h6.fw-semibold {
   border-radius: 4px;
   transition: all 0.2s;
 }
+
 .form-check-input:checked {
   background-color: #007bff;
   border-color: #007bff;
@@ -335,7 +342,8 @@ h6.fw-semibold {
   cursor: pointer;
   transition: color 0.2s;
 }
-.form-check-input:checked + .form-check-label {
+
+.form-check-input:checked+.form-check-label {
   color: #007bff;
 }
 
@@ -354,19 +362,24 @@ h6.fw-semibold {
   border-bottom: 1px solid #ddd;
   padding-bottom: 10px;
 }
+
 .sort-link {
   color: #333;
   text-decoration: none;
   font-weight: 500;
   transition: color 0.2s;
 }
-.sort-link:hover, .sort-link.active {
+
+.sort-link:hover,
+.sort-link.active {
   color: #007bff;
   border-bottom: 2px solid #007bff;
 }
+
 .text-primary-emphasis {
   color: #0d6efd;
 }
+
 .custom-btn {
   position: absolute;
   top: 50%;
@@ -385,12 +398,20 @@ h6.fw-semibold {
   cursor: pointer;
   transition: all 0.3s ease;
 }
+
 .custom-btn:hover {
   background: rgba(0, 123, 255, 0.9);
   color: #fff;
 }
-.my-prev { left: 10px; }
-.my-next { right: 10px; }
+
+.my-prev {
+  left: 10px;
+}
+
+.my-next {
+  right: 10px;
+}
+
 .close-btn {
   position: absolute;
   top: 10px;
@@ -400,12 +421,11 @@ h6.fw-semibold {
   border: none;
   cursor: pointer;
 }
+
 .close-btn i {
   font-size: 1.2rem;
   color: #201f1fb6;
   background-color: #fff;
   border-radius: 100%;
 }
-
-
 </style>

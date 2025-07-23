@@ -38,6 +38,9 @@ import DanhMucThongSo from '../pages/admin/DanhMucThongSo.vue';
 import ThongSoSanPham from '../pages/admin/ThongSoSanPham.vue';
 import QuanLyDonHang from '../pages/admin/QuanLyDonHang.vue';
 import QuanLyBanner from '../pages/admin/QuanLyBanner.vue';
+import KhuyenMai from '../pages/admin/KhuyenMai.vue';
+import DanhGia from '../pages/admin/DanhGia.vue';
+import QuanLyTaiKhoan from '../pages/admin/QuanLyTaiKhoan.vue';
 
 // 🔹 Staff pages
 import XuLyDonHang from '../pages/nhanvien/XuLyDonHang.vue';
@@ -87,6 +90,9 @@ const routes = [
   { path: '/admin/thong-so-san-pham', component: ThongSoSanPham, meta: { layout: 'Manager', requiresAuth: true, allowedRoles: ['QuanTri'] } },
   { path: '/admin/don-hang', component: QuanLyDonHang, meta: { layout: 'Manager', requiresAuth: true, allowedRoles: ['QuanTri'] } },
   { path: '/admin/banner', component: QuanLyBanner, meta: { layout: 'Manager', requiresAuth: true, allowedRoles: ['QuanTri'] } },
+  { path: '/admin/khuyen-mai', component: KhuyenMai, meta: { layout: 'Manager', requiresAuth: true } },
+  { path: '/admin/danh-gia', component: DanhGia, meta: { layout: 'Manager', requiresAuth: true } },
+  { path: '/admin/tai-khoan', component: QuanLyTaiKhoan, meta: { layout: 'Manager', requiresAuth: true, allowedRoles: ['QuanTri'] } },
 
   // 👷 Nhân viên
   { path: '/nhan-vien/xu-ly-don-hang', component: XuLyDonHang, meta: { layout: 'Manager', requiresAuth: true, allowedRoles: ['NhanVien'] } },
@@ -136,6 +142,12 @@ router.beforeEach((to, from, next) => {
     }
 
     if (to.meta.allowedRoles && !to.meta.allowedRoles.includes(role)) {
+      // Nếu là quản trị viên thì cho phép vào tất cả
+      if (role === 'QuanTri') {
+        return next(); // Cho phép truy cập
+      }
+
+      // Còn lại thì chặn truy cập
       Swal.fire({
         icon: 'error',
         title: 'Không có quyền',

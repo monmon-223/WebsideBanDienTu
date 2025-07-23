@@ -171,13 +171,13 @@
               <div class="form-check mb-2">
                 <input class="form-check-input" type="radio" value="ewallet" v-model="form.phuongThucThanhToan"
                   id="ewallet" />
-                <label class="form-check-label" for="ewallet">Ví điện tử (Momo, ZaloPay,...) ĐANG PHÁT TRIỂN</label>
+                <label class="form-check-label" for="ewallet">Ví điện tử (Momo, ZaloPay,...)</label>
               </div>
 
               <div class="form-check">
                 <input class="form-check-input" type="radio" value="card" v-model="form.phuongThucThanhToan"
                   id="card" />
-                <label class="form-check-label" for="card">Thẻ tín dụng/ghi nợ (Visa, MasterCard,...) ĐANG PHÁT TRIỂN</label>
+                <label class="form-check-label" for="card">Thẻ tín dụng/ghi nợ (Visa, MasterCard,...)</label>
               </div>
             </div>
           </div>
@@ -247,56 +247,58 @@
 </template>
 
 <script setup>
-// 📦 Import thư viện cần thiết
 import { ref, onMounted, watch, computed } from "vue";
 import { api } from "@/services/api";
-import vSelect from "vue3-select"; // 🔽 Dropdown chọn tỉnh/quận/phường
+import vSelect from "vue3-select";
 import "vue3-select/dist/vue3-select.css";
-import removeAccents from "remove-accents"; // ✅ Loại bỏ dấu khi tìm kiếm
-import Swal from "sweetalert2"; // 🧊 Alert đẹp
+import removeAccents from "remove-accents";
+import Swal from "sweetalert2";
 
-// 📋 Form đặt hàng
+// --- Form giao hàng ---
 const form = ref({
   fullName: "",
   phone: "",
   email: "",
   note: "",
   saveInfo: false,
-  phuongThucThanhToan: "cod", // ✅ Mặc định là thanh toán khi nhận hàng
-  shippingMethod: "standard", // "standard" hoặc "express"
+  phuongThucThanhToan: "cod",
+  shippingMethod: "standard",
   province: "",
   district: "",
   ward: "",
   diaChiGiaoHang: "",
   tongTien: null,
-  diaChiThuCong: "", // Khi người dùng nhập địa chỉ thủ công
+  diachiThuCong: ""
 });
 
-const provinces = ref([]); // Danh sách tỉnh
-const districts = ref([]); // Danh sách quận
-const wards = ref([]); // Danh sách phường
+const provinces = ref([]);
+const districts = ref([]);
+const wards = ref([]);
 
-const selectedItems = ref([]); // Sản phẩm được chọn từ giỏ hàng
-const subtotal = ref(0); // Tổng phụ
-const discountCode = ref(""); // Mã giảm giá người dùng nhập
-const discountAmount = ref(0); // Số tiền được giảm
-const submitAttempted = ref(false); // Đánh dấu đã cố submit
-
-const addressInputMethod = ref('structured'); // "structured" hoặc "manual"
+const selectedItems = ref([]);
+const subtotal = ref(0);
+const discountCode = ref("");
+const discountAmount = ref(0);
+const submitAttempted = ref(false);
 
 const API_BASE = import.meta.env.VITE_IMAGE_BASE_URL || "http://localhost:8080";
 
-// ✅ Sao chép địa chỉ đầy đủ
 const copyFullAddress = () => {
   const address = getFullAddress();
   navigator.clipboard.writeText(address).then(() => {
-    Swal.fire({ icon: "success", title: "Đã sao chép", text: "Địa chỉ đã được sao chép vào clipboard!", timer: 1500, showConfirmButton: false });
+    Swal.fire({
+      icon: "success",
+      title: "Đã sao chép",
+      text: "Địa chỉ đã được sao chép vào clipboard!",
+      timer: 1500,
+      showConfirmButton: false
+    });
   }).catch(() => {
     Swal.fire("Lỗi", "Không thể sao chép địa chỉ!", "error");
   });
 };
 
-// 🔗 Mở trang chuẩn hóa địa chỉ (AddressKit)
+
 const goToAddressKit = () => {
   Swal.fire({
     title: 'Bạn có chắc muốn mở trang chuẩn hóa địa chỉ?',
@@ -312,22 +314,29 @@ const goToAddressKit = () => {
   });
 };
 
-// 🔍 Custom search cho dropdown (tìm không dấu)
+const addressInputMethod = ref('structured'); // 'structured' hoặc 'manual'
+form.value.diaChiThuCong = ''; // Địa chỉ khi nhập thủ công
+
+// --- Custom search không dấu ---
 const customSearch = (options, search) => {
   if (!search) return options;
   const normalizedSearch = removeAccents(search).toLowerCase();
-  return options.filter(option => removeAccents(option.name).toLowerCase().includes(normalizedSearch));
+  return options.filter(option => {
+    const normalizedLabel = removeAccents(option.name).toLowerCase();
+    return normalizedLabel.includes(normalizedSearch);
+  });
 };
 
-// 🖼️ Xử lý ảnh sản phẩm
 const getImageSrc = (anhChinh) => {
-  if (!anhChinh) return "https://via.placeholder.com/300x200?text=No+Image";
-  return anhChinh.startsWith("http") ? anhChinh : `${API_BASE}/${anhChinh}`;
+  if (!anhChinh) {
+    return "https://cdnv2.tgdd.vn/mwg-static/common/News/1569924/9.jpg";
+  }
+  const isLink = anhChinh.startsWith("http") || anhChinh.startsWith("//");
+  return isLink ? anhChinh : `${API_BASE}/${anhChinh}`;
 };
 
-// 🚀 Khi component mount
+// --- Tải thông tin người dùng và sản phẩm đã chọn ---
 onMounted(async () => {
-  // 🧾 Lấy thông tin người dùng từ localStorage
   const user = JSON.parse(localStorage.getItem("user"));
   if (user) {
     form.value.fullName = user.username || "";
@@ -335,18 +344,36 @@ onMounted(async () => {
     form.value.phone = user.soDienThoai || "";
   }
 
-  // 🏙️ Lấy danh sách tỉnh
   const resProvinces = await api.get("/public/dia-chi");
   provinces.value = resProvinces;
 
-  // 📦 Lấy danh sách sản phẩm được chọn từ giỏ hàng
   const savedSelected = JSON.parse(localStorage.getItem("selectedItems") || "[]");
-  if (!savedSelected.length) return;
+
+  if (!savedSelected.length) {
+    await Swal.fire({
+      icon: "warning",
+      title: "Chưa chọn sản phẩm nào",
+      text: "Vui lòng chọn ít nhất một sản phẩm trước khi thanh toán!",
+      confirmButtonText: "Quay lại giỏ hàng"
+    });
+    window.location.href = "/gio-hang";
+    return;
+  }
 
   const res = await api.get(`/gio-hang`);
-  const selected = res.filter(item =>
-    savedSelected.includes(item.maChiTiet) && item.soLuongConLai > 0 && !item.spDaXoa
-  );
+  const selected = res.filter(item => savedSelected.includes(item.maChiTiet) && item.soLuongConLai > 0 && !item.spDaXoa);
+
+  if (!selected.length) {
+    await Swal.fire({
+      icon: "warning",
+      title: "Sản phẩm không còn trong giỏ hàng",
+      text: "Có thể sản phẩm đã hết hàng hoặc bị xóa!",
+      confirmButtonText: "Quay lại giỏ hàng"
+    });
+    window.location.href = "/gio-hang";
+    return;
+  }
+
   selectedItems.value = selected;
 
   subtotal.value = selected.reduce(
@@ -355,7 +382,8 @@ onMounted(async () => {
   );
 });
 
-// 📍 Watch khi chọn tỉnh → load quận
+
+// --- Watch tỉnh ---
 watch(() => form.value.province, async (newVal) => {
   if (newVal) {
     const data = await api.get(`/public/dia-chi/${newVal}`);
@@ -366,7 +394,7 @@ watch(() => form.value.province, async (newVal) => {
   }
 });
 
-// 📍 Watch khi chọn quận → load phường
+// --- Watch quận ---
 watch(() => form.value.district, async (newVal) => {
   if (newVal) {
     const data = await api.get(`/public/dia-chi/district/${newVal}`);
@@ -375,29 +403,42 @@ watch(() => form.value.district, async (newVal) => {
   }
 });
 
-// 💰 Tổng tiền sau khi cộng phí và trừ giảm giá
+// --- Tổng tiền ---
 const total = computed(() => {
   const shippingFee = form.value.shippingMethod === "express" ? 50000 : 0;
   return subtotal.value + shippingFee - discountAmount.value;
 });
 
-// 🎁 Áp dụng mã giảm giá
-const applyDiscount = () => {
-  if (discountCode.value === "GIAM50") {
-    discountAmount.value = 50000;
-    Swal.fire("Thành công!", "Áp dụng mã giảm giá thành công!", "success");
-  } else {
+// --- Áp mã giảm giá ---
+const applyDiscount = async () => {
+  if (!discountCode.value || discountCode.value.trim() === "") {
+    Swal.fire("Lỗi", "Vui lòng nhập mã giảm giá!", "warning");
+    return;
+  }
+
+  try {
+    const res = await api.get(`/don-hang/kiem-tra-ma-giam/${discountCode.value.trim()}`);
+    const { phanTramGiam, moTa } = res;
+
+    const giam = (subtotal.value * phanTramGiam) / 100;
+    discountAmount.value = Math.round(giam);
+
+    Swal.fire("Thành công!", `Đã áp dụng mã giảm ${phanTramGiam}%: ${moTa}`, "success");
+  } catch (err) {
     discountAmount.value = 0;
-    Swal.fire("Lỗi", "Mã giảm giá không hợp lệ!", "error");
+
+    const message = err?.data?.message || "Mã giảm giá không hợp lệ!";
+    Swal.fire("Lỗi", message, "error");
   }
 };
 
-// 🏠 Lấy địa chỉ giao hàng đầy đủ
+
+
+// --- Lấy địa chỉ đầy đủ ---
 const getFullAddress = () => {
   if (addressInputMethod.value === 'manual') {
     return form.value.diaChiThuCong;
   }
-
   const provinceObj = provinces.value.find(p => p.code === form.value.province);
   const districtObj = districts.value.find(d => d.code === form.value.district);
   const wardObj = wards.value.find(w => w.code === form.value.ward);
@@ -408,9 +449,10 @@ const getFullAddress = () => {
     districtObj?.name || '',
     provinceObj?.name || ''
   ].filter(Boolean).join(', ');
+
 };
 
-// 📦 Submit đơn hàng (COD hoặc online)
+// --- Đặt hàng ---
 const submitOrder = async () => {
   submitAttempted.value = true;
 
@@ -420,16 +462,15 @@ const submitOrder = async () => {
   }
 
   try {
-    // 📦 Kiểm tra tồn kho từng sản phẩm
     const checkData = selectedItems.value.map(item => ({
       maSanPham: item.maSanPham,
       soLuong: item.soLuong
     }));
+
     await api.post("/don-hang/kiemtratonkho", checkData);
 
     const fullAddress = `${form.value.phone}, ${getFullAddress()}${form.value.note ? `, Ghi chú: ${form.value.note}` : ""}`;
 
-    // 📤 Payload gửi lên server
     const requestPayload = {
       userInfo: {
         ...form.value,
@@ -437,8 +478,11 @@ const submitOrder = async () => {
       },
       items: checkData,
       tongTien: total.value,
-      phuongThucThanhToan: form.value.phuongThucThanhToan
+      phuongThucThanhToan: form.value.phuongThucThanhToan,
+      maGiamGia: discountCode.value // ✅ phải có!
     };
+
+
 
     if (form.value.phuongThucThanhToan === "cod") {
       await api.post("/don-hang/tao-don-hang-cod", requestPayload);
@@ -447,9 +491,10 @@ const submitOrder = async () => {
       window.location.href = "/khach-hang/don-hang";
     } else {
       const res = await api.post("/don-hang/tao-don-hang-payment", requestPayload);
+
       if (res && res.paymentUrl) {
         localStorage.removeItem("selectedItems");
-        window.location.href = res.paymentUrl; // 🔁 Redirect sang PayOS
+        window.location.href = res.paymentUrl; // 🌟 Redirect sang PayOS
       } else {
         Swal.fire("Lỗi", "Không tạo được link thanh toán!", "error");
       }
@@ -458,12 +503,18 @@ const submitOrder = async () => {
     Swal.fire("Lỗi", error?.data?.message || "Sản phẩm đã hết hoặc không đủ số lượng!", "error");
   }
 };
+// --- Lấy ảnh sản phẩm ---
 
-// 🔙 Quay lại trang trước
+
+// --- Quay lại ---
 const goBack = () => {
   window.history.back();
 };
+
 </script>
+
+
+
 
 <style scoped>
 .card-title {

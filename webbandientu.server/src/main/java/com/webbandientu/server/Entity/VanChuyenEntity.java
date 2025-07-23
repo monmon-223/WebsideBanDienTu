@@ -79,4 +79,118 @@ public class VanChuyenEntity {
     public void preUpdate() {
         ngayCapNhat = LocalDateTime.now();
     }
+
+	public String getMaVanChuyen() {
+		return maVanChuyen;
+	}
+
+	public void setMaVanChuyen(String maVanChuyen) {
+		this.maVanChuyen = maVanChuyen;
+	}
+
+	public DonHangEntity getDonHang() {
+		return donHang;
+	}
+
+	public void setDonHang(DonHangEntity donHang) {
+		this.donHang = donHang;
+	}
+
+	public String getDonViVanChuyen() {
+		return donViVanChuyen;
+	}
+
+	public void setDonViVanChuyen(String donViVanChuyen) {
+		this.donViVanChuyen = donViVanChuyen;
+	}
+
+	public BigDecimal getChiPhiVanChuyen() {
+		return chiPhiVanChuyen;
+	}
+
+	public void setChiPhiVanChuyen(BigDecimal chiPhiVanChuyen) {
+		this.chiPhiVanChuyen = chiPhiVanChuyen;
+	}
+
+	public LocalDateTime getThoiGianGiaoDuKien() {
+		return thoiGianGiaoDuKien;
+	}
+
+	public void setThoiGianGiaoDuKien(LocalDateTime thoiGianGiaoDuKien) {
+		this.thoiGianGiaoDuKien = thoiGianGiaoDuKien;
+	}
+
+	public String getTrangThaiGiaoHang() {
+		return trangThaiGiaoHang;
+	}
+
+	public void setTrangThaiGiaoHang(String trangThaiGiaoHang) {
+		this.trangThaiGiaoHang = trangThaiGiaoHang;
+	}
+
+	public String getDiaChiNhanHang() {
+		return diaChiNhanHang;
+	}
+
+	public void setDiaChiNhanHang(String diaChiNhanHang) {
+		this.diaChiNhanHang = diaChiNhanHang;
+	}
+
+	public LocalDateTime getNgayTao() {
+		return ngayTao;
+	}
+
+	public void setNgayTao(LocalDateTime ngayTao) {
+		this.ngayTao = ngayTao;
+	}
+
+	public TaiKhoanEntity getNguoiTao() {
+		return nguoiTao;
+	}
+
+	public void setNguoiTao(TaiKhoanEntity nguoiTao) {
+		this.nguoiTao = nguoiTao;
+	}
+
+	public LocalDateTime getNgayCapNhat() {
+		return ngayCapNhat;
+	}
+
+	public void setNgayCapNhat(LocalDateTime ngayCapNhat) {
+		this.ngayCapNhat = ngayCapNhat;
+	}
+
+	public TaiKhoanEntity getNguoiCapNhat() {
+		return nguoiCapNhat;
+	}
+
+	public void setNguoiCapNhat(TaiKhoanEntity nguoiCapNhat) {
+		this.nguoiCapNhat = nguoiCapNhat;
+	}
+
+	public boolean isDaXoa() {
+		return daXoa;
+	}
+
+	public void setDaXoa(boolean daXoa) {
+		this.daXoa = daXoa;
+	}
+
+	public LocalDateTime getNgayXoa() {
+		return ngayXoa;
+	}
+
+	public void setNgayXoa(LocalDateTime ngayXoa) {
+		this.ngayXoa = ngayXoa;
+	}
+
+	public TaiKhoanEntity getNguoiXoa() {
+		return nguoiXoa;
+	}
+
+	public void setNguoiXoa(TaiKhoanEntity nguoiXoa) {
+		this.nguoiXoa = nguoiXoa;
+	}
+    
+    
 }

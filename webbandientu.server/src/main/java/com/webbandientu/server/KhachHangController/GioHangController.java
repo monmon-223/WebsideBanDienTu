@@ -6,6 +6,8 @@ import com.webbandientu.server.Request.GioHangRequest;
 import com.webbandientu.server.Service.GioHangService;
 import com.webbandientu.server.Entity.ChiTietGioHangEntity;
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -16,8 +18,8 @@ import java.util.stream.Collectors;
 @RequestMapping("/api/gio-hang")
 @RequiredArgsConstructor
 public class GioHangController {
-
-    private final GioHangService gioHangService;
+	@Autowired
+    private GioHangService gioHangService;
 
     @GetMapping
     public ApiResponse<List<ChiTietGioHangDTO>> getCartDetails() {

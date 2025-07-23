@@ -72,11 +72,11 @@
               style="cursor: pointer;"
             >
               <div
-                class="rounded-circle d-flex justify-content-center align-items-center border"
+                class="rounded-circle d-flex justify-content-center align-items-center border-1"
                 style="width: 40px; height: 40px; overflow: hidden;"
               >
                 <img 
-                  :src="getImageSrc(user.anhDaiDien)" 
+                  :src="getImageSrc(user.anhDaiDien || 'uploads/img/avatar/avata-mac-dinh.png')"
                   alt="" 
                   class="rounded-circle"
                   style="width: 95%; height: 95%; object-fit: cover; margin: auto;"
@@ -239,7 +239,7 @@ const loadCategories = async () => {
 // Kiểm tra xem chuỗi ảnh có bắt đầu bằng "http", "https" hoặc "//" không
 const getImageSrc = (anhChinh) => {
   if (!anhChinh) {
-    return "https://via.placeholder.com/300x200?text=No+Image";
+    return "https://cdnv2.tgdd.vn/mwg-static/common/News/1569924/9.jpg";
   }
   const isLink = anhChinh.startsWith("http") || anhChinh.startsWith("//");
   if (isLink) {

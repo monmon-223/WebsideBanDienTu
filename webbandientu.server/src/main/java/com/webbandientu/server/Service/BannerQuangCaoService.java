@@ -21,4 +21,7 @@ public interface BannerQuangCaoService {
 
     BannerQuangCaoEntity convertToEntity(BannerQuangCaoRequestDTO dto);
     BannerQuangCaoResponseDTO convertToResponseDTO(BannerQuangCaoEntity entity);
+    
+    List<BannerQuangCaoResponseDTO> getBannersForClient(LocalDateTime now);
+
 }

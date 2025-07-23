@@ -4,7 +4,7 @@
       <!-- Cột trái: Avatar & info -->
       <div class="col-md-3 text-center">
         <div class="card shadow border-0 p-3 ">
-          <img :src="fullImageUrl(originalInfo.anhDaiDien)"
+          <img :src="fullImageUrl(originalInfo.anhDaiDien || 'uploads/img/avatar/avata-mac-dinh.png')"
             class="rounded-circle m-auto mb-4 mt-2 border border-primary shadow" width="130" height="130"
             style="object-fit: cover; border-width: 3px !important; box-shadow: 0 0 0 4px rgba(13,110,253,0.5);" />
           <h5>{{ originalInfo.hoTen }}</h5>
@@ -93,6 +93,8 @@
               <p class="text-muted">
                 Đây là hồ sơ chi tiết của bạn. Hãy cập nhật thông tin đầy đủ để sử dụng các tính năng tốt nhất.
               </p>
+               <p class="text-muted">
+                Tài khoản đăng nhập bằng Google lần đầu xin hãy dùng chức năng quên mật khẩu để set mật khẩu cho tài khoản của bạn.              </p>
             </div>
 
             <!-- Bảo mật -->
@@ -235,18 +237,14 @@
 </template>
 
 <script setup>
-// 📦 Import thư viện cần thiết
 import { ref, onMounted } from 'vue';
-import { useToast } from 'vue-toastification'; // 🔔 Thông báo
-import { api } from '../../services/api'; // 📡 Gọi API backend
+import { useToast } from 'vue-toastification';
+import { api } from '../../services/api';
 
-const toast = useToast(); // 🔔 Instance toast
+const toast = useToast();
 const API_BASE = import.meta.env.VITE_IMAGE_BASE_URL || 'http://localhost:8080';
-
-// 🗂️ Tab đang chọn: 'profile' hoặc 'password'
 const activeTab = ref('profile');
 
-// 🧾 Thông tin gốc của người dùng (dùng để so sánh hoặc lưu lại)
 const originalInfo = ref({
   hoTen: '',
   dienThoai: '',
@@ -258,27 +256,21 @@ const originalInfo = ref({
   role: ''
 });
 
-// ✏️ Thông tin form đang sửa
 const form = ref({});
+const avatarFile = ref(null);
+const avatarPreview = ref('');
 
-// 📷 Ảnh avatar tạm thời
-const avatarFile = ref(null); // File ảnh
-const avatarPreview = ref(''); // Preview ảnh để hiển thị trước
-
-// 🔐 Form đổi mật khẩu
 const password = ref({
   oldPassword: '',
   newPassword: '',
   confirmPassword: ''
 });
 
-// 📷 Xử lý ảnh đầy đủ từ path tương đối
 function fullImageUrl(path) {
   if (!path) return '';
   return `${API_BASE}/${path}`;
 }
 
-// 📥 Tải thông tin người dùng từ backend
 async function loadUserInfo() {
   try {
     const data = await api.get('/user/info');
@@ -292,11 +284,10 @@ async function loadUserInfo() {
       maTaiKhoan: data.maTaiKhoan || '',
       role: data.role || 'KhachHang'
     };
-
-    form.value = { ...originalInfo.value }; // copy sang form
+    form.value = { ...originalInfo.value };
     avatarPreview.value = fullImageUrl(data.anhDaiDien || '');
 
-    // 🌟 Lưu user vào localStorage để dùng ở nơi khác
+    // 🌟 Lưu vào localStorage
     localStorage.setItem("user", JSON.stringify({
       username: originalInfo.value.hoTen,
       email: originalInfo.value.email,
@@ -311,29 +302,54 @@ async function loadUserInfo() {
   }
 }
 
-// 📷 Xử lý chọn ảnh đại diện
 function handleAvatar(e) {
   const file = e.target.files[0];
   if (!file) return;
   avatarFile.value = file;
-  avatarPreview.value = URL.createObjectURL(file); // preview ảnh
+  avatarPreview.value = URL.createObjectURL(file);
 }
 
-// ✅ Lưu thông tin người dùng
 async function saveInfo() {
   try {
-    // 📤 Nếu có ảnh mới thì upload trước
+    // ✅ Kiểm tra họ tên
+    if (!form.value.hoTen || form.value.hoTen.trim().length < 2) {
+      toast.error('Họ tên phải có ít nhất 2 ký tự.');
+      return;
+    }
+
+    // ✅ Kiểm tra số điện thoại
+    const phonePattern = /^0\d{9}$/;
+    if (!form.value.dienThoai || !phonePattern.test(form.value.dienThoai)) {
+      toast.error('Số điện thoại không hợp lệ. Ví dụ: 0123456789');
+      return;
+    }
+
+    // ✅ Kiểm tra ngày sinh
+    if (!form.value.ngaySinh) {
+      toast.error('Vui lòng chọn ngày sinh');
+      return;
+    }
+
+    // ✅ Kiểm tra giới tính
+    const allowedGender = ['Nam', 'Nu', 'Khac'];
+    if (!allowedGender.includes(form.value.gioiTinh)) {
+      toast.error('Giới tính không hợp lệ');
+      return;
+    }
+
+    // ✅ Upload avatar nếu có
     if (avatarFile.value) {
       const res = await api.uploadFile('/user/upload-avatar', avatarFile.value);
       form.value.anhDaiDien = res.path;
     }
 
-    await api.put('/user/update', form.value); // Gửi cập nhật thông tin
+    // ✅ Gửi yêu cầu cập nhật
+    await api.put('/user/update', form.value);
 
     toast.success('Cập nhật thành công');
-    Object.assign(originalInfo.value, form.value); // Ghi đè lại gốc
+    Object.assign(originalInfo.value, form.value);
 
-    // 🌟 Cập nhật lại localStorage
+    // ✅ Cập nhật localStorage
     localStorage.setItem("user", JSON.stringify({
       username: originalInfo.value.hoTen,
       email: originalInfo.value.email,
@@ -344,42 +360,39 @@ async function saveInfo() {
       anhDaiDien: originalInfo.value.anhDaiDien
     }));
 
-    // Đóng modal và reset preview
+    // ✅ Reset avatar & đóng modal
     avatarPreview.value = form.value.anhDaiDien ? fullImageUrl(form.value.anhDaiDien) : '';
     form.value.anhDaiDien = '';
     avatarFile.value = null;
 
     const modal = bootstrap.Modal.getInstance(document.getElementById('editInfoModal'));
     modal.hide();
-    window.location.reload(); // Cập nhật giao diện sau khi lưu
+    window.location.reload();
+
   } catch (error) {
     toast.error('Lỗi khi cập nhật');
   }
 }
 
-// 🔐 Đổi mật khẩu
+
 function changePassword() {
   const oldPass = password.value.oldPassword.trim();
   const newPass = password.value.newPassword.trim();
   const confirmPass = password.value.confirmPassword.trim();
-
   if (!oldPass || !newPass || !confirmPass) {
     toast.error("Vui lòng nhập đầy đủ");
     return;
   }
-
   if (newPass !== confirmPass) {
     toast.error("Mật khẩu xác nhận không khớp");
     return;
   }
-
   api.post('/user/change-password', { oldPassword: oldPass, newPassword: newPass })
     .then(() => {
       toast.success("Đổi mật khẩu thành công");
       password.value.oldPassword = '';
       password.value.newPassword = '';
       password.value.confirmPassword = '';
-
       const modal = bootstrap.Modal.getInstance(document.getElementById('passwordModal'));
       modal.hide();
     })
@@ -388,20 +401,17 @@ function changePassword() {
     });
 }
 
-// 📂 Mở modal chỉnh sửa thông tin
 function openEditModal() {
   avatarPreview.value = form.value.anhDaiDien ? fullImageUrl(form.value.anhDaiDien) : '';
   const modal = new bootstrap.Modal(document.getElementById('editInfoModal'));
   modal.show();
 }
 
-// 📂 Mở modal đổi mật khẩu
 function openPasswordModal() {
   const modal = new bootstrap.Modal(document.getElementById('passwordModal'));
   modal.show();
 }
 
-// 👤 Hiển thị giới tính dạng đẹp
 function formatGioiTinh(value) {
   if (value === 'Nu') return 'Nữ';
   if (value === 'Nam') return 'Nam';
@@ -409,9 +419,9 @@ function formatGioiTinh(value) {
   return value || '';
 }
 
-// 🚀 Khi component mount lần đầu
 onMounted(loadUserInfo);
 </script>
+
 
 
 <style scoped>

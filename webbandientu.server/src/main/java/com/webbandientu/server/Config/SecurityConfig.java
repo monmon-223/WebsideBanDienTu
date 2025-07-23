@@ -6,6 +6,8 @@ import com.webbandientu.server.Security.CustomAuthenticationEntryPoint;
 import com.webbandientu.server.Security.JwtAuthenticationFilter;
 import com.webbandientu.server.Security.JwtTokenUtil;
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -23,10 +25,14 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 @RequiredArgsConstructor
 public class SecurityConfig {
 
-    private final JwtTokenUtil jwtTokenUtil;
-    private final TaiKhoanRepository taiKhoanRepository;
-    private final CustomAuthenticationEntryPoint authenticationEntryPoint;
-    private final CustomAccessDeniedHandler accessDeniedHandler;
+	@Autowired
+    private JwtTokenUtil jwtTokenUtil;
+	@Autowired
+    private TaiKhoanRepository taiKhoanRepository;
+	@Autowired
+	private CustomAuthenticationEntryPoint authenticationEntryPoint;
+	@Autowired
+	private CustomAccessDeniedHandler accessDeniedHandler;
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
@@ -36,14 +42,15 @@ public class SecurityConfig {
         .csrf().disable()
         .sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)
         .and()
-        .authorizeHttpRequests(auth -> auth
-            .requestMatchers("/api/auth/**").permitAll()
-            .requestMatchers("/api/public/**").permitAll()
-            .requestMatchers("/uploads/**").permitAll()
-            .requestMatchers("/api/don-hang/callback-thanh-toan").permitAll()
-            .requestMatchers("/api/admin/**").hasRole("QuanTri")
-            .anyRequest().authenticated()
-        )
+//        .authorizeHttpRequests(auth -> auth
+//            .requestMatchers("/api/auth/**").permitAll()
+//            .requestMatchers("/api/public/**").permitAll()
+//            .requestMatchers("/uploads/**").permitAll()
+//            .requestMatchers("/api/don-hang/callback-thanh-toan").permitAll()
+//            .requestMatchers("/api/admin/**").hasRole("QuanTri")
+//            .requestMatchers("/api/admin/**").hasRole("NhanVien")
+//            .anyRequest().authenticated()
+//        )
         .exceptionHandling(exception -> exception
             .authenticationEntryPoint(authenticationEntryPoint)
             .accessDeniedHandler(accessDeniedHandler)
