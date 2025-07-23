@@ -2,20 +2,25 @@ package com.webbandientu.server.Controller;
 
 import com.webbandientu.server.DTO.DonHangChiTietKhachHangDTO;
 import com.webbandientu.server.DTO.DonHangResponseDTO;
+import com.webbandientu.server.DTO.KhuyenMaiDTO;
 import com.webbandientu.server.DTO.KiemTraTonKhoDTO;
 import com.webbandientu.server.DTO.TaoDonHangRequestDTO;
 import com.webbandientu.server.Entity.DonHangEntity;
 import com.webbandientu.server.Entity.TaiKhoanEntity;
 import com.webbandientu.server.Entity.GioHangEntity;
+import com.webbandientu.server.Entity.KhuyenMaiEntity;
 import com.webbandientu.server.Entity.ChiTietGioHangEntity;
 import com.webbandientu.server.Repository.TaiKhoanRepository;
+import com.webbandientu.server.Request.ApiResponse;
 import com.webbandientu.server.Repository.GioHangRepository;
 import com.webbandientu.server.Repository.ChiTietGioHangRepository;
 import com.webbandientu.server.Service.DonHangService;
+import com.webbandientu.server.Service.KhuyenMaiService;
 import com.webbandientu.server.Service.PayOSService;
 
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
@@ -42,6 +47,9 @@ public class DonHangKhachHangController {
 
     @Autowired
     private ChiTietGioHangRepository chiTietGioHangRepository;
+    
+    @Autowired
+    private KhuyenMaiService khuyenMaiService;
 
     @Autowired
     private PayOSService payOSService;
@@ -130,14 +138,27 @@ public class DonHangKhachHangController {
 
             donHang.setOrderCode(orderCode);
             donHangService.updateDonHang(donHang.getMaDonHang(), donHang);
+            
+            Long tongTienSauGiamLong = donHang.getTongTienSauGiam();
+            Long tongTienTruocGiamLong = donHang.getTongTienTruocGiam();
+
+            BigDecimal tongTienSauGiam = tongTienSauGiamLong != null ? BigDecimal.valueOf(tongTienSauGiamLong) : null;
+            BigDecimal tongTienTruocGiam = tongTienTruocGiamLong != null ? BigDecimal.valueOf(tongTienTruocGiamLong) : BigDecimal.ZERO;
+
+            BigDecimal amountToPay = (tongTienSauGiam != null && tongTienSauGiam.compareTo(BigDecimal.ZERO) > 0)
+                    ? tongTienSauGiam
+                    : tongTienTruocGiam;
+
+            long tongTien = amountToPay.longValue();
 
             String paymentUrl = payOSService.createPaymentUrl(
                     orderCode,
-                    donHang.getTongTien(),
+                    tongTien,
                     description,
                     returnUrl,
                     cancelUrl
             );
+
 
             Map<String, String> result = new HashMap<>();
             result.put("paymentUrl", paymentUrl);
@@ -202,6 +223,29 @@ public class DonHangKhachHangController {
             return ResponseEntity.badRequest().body("Lỗi xử lý callback: " + e.getMessage());
         }
     }
+    
+    
+    @GetMapping("/khuyen-mai/apply")
+    public ResponseEntity<?> applyKhuyenMai(@RequestParam("maGiamGia") String maGiamGia) {
+        Optional<KhuyenMaiEntity> optional = khuyenMaiService.findByMaGiamGia(maGiamGia);
+        if (optional.isEmpty()) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ApiResponse<>(400, "Mã giảm giá không tồn tại.", null));
+        }
+
+        KhuyenMaiEntity khuyenMai = optional.get();
+        if (!khuyenMai.isValid()) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ApiResponse<>(400, "Mã giảm giá không còn hiệu lực.", null));
+        }
+
+        KhuyenMaiDTO dto = convertToKhuyenMaiDTO(khuyenMai);
+        return ResponseEntity
+                .ok(new ApiResponse<>(200, "Áp dụng mã giảm giá thành công.", dto));
+    }
+
 
 
     // Các API CRUD admin (giữ nguyên)
@@ -281,4 +325,20 @@ public class DonHangKhachHangController {
         DonHangEntity updated = donHangService.updateDonHang(maDonHang, donHang);
         return ResponseEntity.ok("Đã cập nhật trạng thái đơn hàng");
     }
+    
+    
+    private KhuyenMaiDTO convertToKhuyenMaiDTO(KhuyenMaiEntity entity) {
+        if (entity == null) return null;
+
+        KhuyenMaiDTO dto = new KhuyenMaiDTO();
+        dto.setMaKhuyenMai(entity.getMaKhuyenMai());
+        dto.setTenKhuyenMai(entity.getTenKhuyenMai());
+        dto.setPhanTramGiam(entity.getPhanTramGiam());
+        dto.setSoTienGiam(entity.getSoTienGiam());
+        dto.setNgayBatDau(entity.getNgayBatDau());
+        dto.setNgayKetThuc(entity.getNgayKetThuc());
+        dto.setMaGiamGia(entity.getMaGiamGia());
+        return dto;
+    }
+
 }

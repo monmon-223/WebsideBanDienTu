@@ -3,7 +3,7 @@
     <div class="row flex-column flex-md-row">
       <!-- Danh mục sản phẩm -->
       <div class="col-12 col-md-3 mb-3 mb-md-0">
-        <div class="category-menu-banner">
+        <div class="category-menu-banner" v-dragscroll.horizontal>
           <RouterLink
             v-for="cat in categories"
             :key="cat.maDanhMuc"
@@ -15,7 +15,6 @@
               class="d-flex align-items-center justify-content-center"
               style="width: 20px; height: 20px;"
             ></span>
-
             <span>{{ cat.tenDanhMuc }}</span>
           </RouterLink>
         </div>

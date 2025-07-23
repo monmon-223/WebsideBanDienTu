@@ -36,7 +36,7 @@ public interface DonHangService {
 
     // ✅ Tạo URL thanh toán Ngân hàng
     String taoUrlThanhToanBank(DonHangEntity donHang);
-    String taoUrlThanhToan(DonHangEntity donHang);
+//    String taoUrlThanhToan(DonHangEntity donHang);
     // ✅ (Tuỳ chọn) Xử lý callback thanh toán nếu dùng webhook
     void xuLyCallbackThanhToan(String maDonHang);
     

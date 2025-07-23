@@ -7,7 +7,10 @@ import java.util.List;
 public class TaoDonHangRequestDTO {
     private UserInfoDTO userInfo;
     private List<KiemTraTonKhoDTO> items;
-    private int tongTien;
+    private Long tongTienTruocGiam;
+    private Long soTienGiam;
+    private Long tongTienSauGiam;
+
     private String phuongThucThanhToan; // "cod", "bank", "ewallet", "card"
 	public UserInfoDTO getUserInfo() {
 		return userInfo;
@@ -21,12 +24,7 @@ public class TaoDonHangRequestDTO {
 	public void setItems(List<KiemTraTonKhoDTO> items) {
 		this.items = items;
 	}
-	public int getTongTien() {
-		return tongTien;
-	}
-	public void setTongTien(int tongTien) {
-		this.tongTien = tongTien;
-	}
+
 	public String getPhuongThucThanhToan() {
 		return phuongThucThanhToan;
 	}

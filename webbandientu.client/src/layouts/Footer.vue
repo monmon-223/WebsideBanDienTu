@@ -1,5 +1,5 @@
 <template>
-  <footer class="footer mt-5 pt-5 pb-3">
+  <footer class="footer  pt-5 pb-3">
     <div class="container">
       <div class="row">
 
@@ -54,7 +54,7 @@
       <hr class="text-muted">
 
       <div class="d-flex flex-column flex-md-row justify-content-between align-items-center text-muted">
-        <p class="mb-2 mb-md-0">© 2023 ShopCart. Tất cả các quyền được bảo lưu.</p>
+        <p class="mb-2 mb-md-0">© 2025 TechStore. Tất cả các quyền được bảo lưu.</p>
         <div>
           <a href="#" class="footer-link me-3">Chính sách bảo mật</a>
           <a href="#" class="footer-link me-3">Điều khoản sử dụng</a>
@@ -70,7 +70,8 @@
 
 <style scoped>
 .footer {
-  background-color: #ffffff;
+  margin-top: 10px;
+  background-color: #569afa11;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
 }
 

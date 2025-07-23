@@ -165,10 +165,10 @@ export default {
         { name: 'Quản Lý Banner', icon: 'fas fa-ad', path: '/admin/banner' }
       ],
       danhGiaItems: [
-        { name: 'Quản Lý Đánh giá', icon: 'fas fa-ad', path: '/admin/danh-gia' }
+        { name: 'Quản Lý Đánh giá', icon: 'fa-regular fa-comment-dots', path: '/admin/danh-gia' }
       ],
       khuyenMaiItems: [
-        { name: 'Quản Lý Khuyến mãi', icon: 'fas fa-ad', path: '/admin/khuyen-mai' }
+        { name: 'Quản Lý Khuyến mãi', icon: 'fa-solid fa-percent', path: '/admin/khuyen-mai' }
       ]
     };
   },

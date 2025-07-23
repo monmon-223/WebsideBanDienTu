@@ -62,8 +62,15 @@ public class DonHangEntity {
     @JoinColumn(name = "nguoiDuyet")
     private TaiKhoanEntity nguoiDuyet;
 
-    @Column(name = "tongTien")
-    private Long tongTien;  // ✅ dùng Long thay vì Integer
+    @Column(name = "tongTienTruocGiam")
+    private Long tongTienTruocGiam;
+
+    @Column(name = "soTienGiam")
+    private Long soTienGiam;
+
+    @Column(name = "tongTienSauGiam")
+    private Long tongTienSauGiam;
+
 
     @Column(name = "phuongThucThanhToan", length = 50)
     private String phuongThucThanhToan; // "Vietcombank", "Momo"
@@ -201,13 +208,7 @@ public class DonHangEntity {
 		this.nguoiDuyet = nguoiDuyet;
 	}
 
-	public Long getTongTien() {
-		return tongTien;
-	}
 
-	public void setTongTien(Long tongTien) {
-		this.tongTien = tongTien;
-	}
 
 	public String getPhuongThucThanhToan() {
 		return phuongThucThanhToan;

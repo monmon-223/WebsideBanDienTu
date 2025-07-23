@@ -3,7 +3,7 @@ import Swal from 'sweetalert2';
 
 
 // 🔹 Public pages
-import TrangChu from '../pages/public/TrangChu.vue';
+import TrangChu from '../pages/public/trangChu/TrangChu.vue';
 import ChiTietSanPham from '../pages/public/ChiTietSanPham.vue';
 import LienHe from '../pages/public/LienHe.vue';
 import DanhMuc from '../pages/public/DanhMuc.vue';

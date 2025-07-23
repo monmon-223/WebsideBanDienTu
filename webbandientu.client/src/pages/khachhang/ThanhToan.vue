@@ -146,7 +146,7 @@
               <div class="form-check">
                 <input class="form-check-input" type="radio" value="express" v-model="form.shippingMethod"
                   id="express" />
-                <label class="form-check-label" for="express">Giao hàng nhanh (1 ngày) - +50.000₫</label>
+                <label class="form-check-label" for="express">Giao hàng nhanh (1 ngày) - 50.000₫</label>
               </div>
             </div>
           </div>
@@ -214,11 +214,24 @@
               <span v-if="form.shippingMethod === 'express'">50.000₫</span>
               <span v-else>Miễn phí</span>
             </div>
+            <div v-if="discountAmount > 0" class="d-flex justify-content-between mb-2 text-success">
+              <span>Giảm giá</span>
+              <span>-{{ discountAmount.toLocaleString() }}₫</span>
+            </div>
+
 
             <div class="mt-3 mb-3">
               <input type="text" class="form-control mb-2" placeholder="Mã giảm giá" v-model="discountCode" />
               <button type="button" class="btn btn-outline-primary w-100" @click="applyDiscount">Áp dụng</button>
+
+              <div v-if="discountAmount > 0" class="text-success mt-2 fw-medium text-center">
+                Ưu đãi được kích hoạt – Bạn được giảm 
+                <span v-if="isPercentDiscount">{{ appliedDiscount?.phanTramGiam }}%</span>
+                <span v-else>{{ discountAmount.toLocaleString() }}₫</span>!
+              </div>
+
             </div>
+
 
             <hr />
 
@@ -275,6 +288,7 @@ const subtotal = ref(0);
 const discountCode = ref("");
 const discountAmount = ref(0);
 const submitAttempted = ref(false);
+const appliedDiscount = ref(null);
 
 const API_BASE = import.meta.env.VITE_IMAGE_BASE_URL || "http://localhost:8080";
 
@@ -405,15 +419,66 @@ const total = computed(() => {
 });
 
 // --- Áp mã giảm giá ---
-const applyDiscount = () => {
-  if (discountCode.value === "GIAM50") {
-    discountAmount.value = 50000;
-    Swal.fire("Thành công!", "Áp dụng mã giảm giá thành công!", "success");
-  } else {
+const isPercentDiscount = ref(false);
+
+const applyDiscount = async () => {
+  if (!discountCode.value.trim()) {
+    Swal.fire("Lỗi", "Vui lòng nhập mã giảm giá!", "warning");
+    return;
+  }
+
+  try {
+    const res = await api.get("/don-hang/khuyen-mai/apply", {
+      params: { maGiamGia: discountCode.value.trim() }
+    });
+
+    const response = res?.data ?? res; // dùng .data nếu có, fallback sang res
+
+    const km = response;
+    appliedDiscount.value = km;
+
+    let discount = 0;
+
+    if (km.phanTramGiam && km.phanTramGiam > 0) {
+      discount = Math.round(subtotal.value * km.phanTramGiam / 100);
+      isPercentDiscount.value = true;
+    } else if (km.soTienGiam && km.soTienGiam > 0) {
+      discount = km.soTienGiam;
+      isPercentDiscount.value = false;
+    }
+
+
+    if (discount <= 0) {
+      discountAmount.value = 0;
+      Swal.fire("Lưu ý", "Mã giảm giá không có giá trị.", "info");
+      return;
+    }
+
+    discountAmount.value = discount;
+
+    Swal.fire(
+      "Thành công",
+      `Đã áp dụng mã "${km.maGiamGia}" giảm ${
+        km.phanTramGiam && km.phanTramGiam > 0
+          ? km.phanTramGiam + "%"
+          : km.soTienGiam.toLocaleString() + "₫"
+      }`,
+      "success"
+    );
+
+  } catch (error) {
     discountAmount.value = 0;
-    Swal.fire("Lỗi", "Mã giảm giá không hợp lệ!", "error");
+
+    const msg =
+      error?.response?.data?.message ||
+      error?.message ||
+      "Không thể áp dụng mã giảm giá!";
+
+    Swal.fire("Lỗi", msg, "error");
   }
 };
+
+
 
 // --- Lấy địa chỉ đầy đủ ---
 const getFullAddress = () => {
@@ -458,7 +523,9 @@ const submitOrder = async () => {
         diaChiGiaoHang: fullAddress
       },
       items: checkData,
-      tongTien: total.value,
+      tongTienTruocGiam: subtotal.value,      // Trước khi áp mã giảm giá
+      soTienGiam: discountAmount.value,       // Tiền giảm
+      tongTienSauGiam: total.value,      
       phuongThucThanhToan: form.value.phuongThucThanhToan
     };
 

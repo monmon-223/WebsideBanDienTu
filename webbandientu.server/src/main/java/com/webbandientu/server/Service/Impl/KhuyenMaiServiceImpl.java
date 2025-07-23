@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -47,6 +48,22 @@ public class KhuyenMaiServiceImpl implements KhuyenMaiService {
         existing.setNgayCapNhat(LocalDateTime.now());
         return khuyenMaiRepository.save(existing);
     }
+    
+    @Override
+    public void validateDiscountType(KhuyenMaiEntity khuyenMai) {
+        boolean hasPercent = khuyenMai.getPhanTramGiam() != null && khuyenMai.getPhanTramGiam().compareTo(BigDecimal.ZERO) > 0;
+        boolean hasFixedAmount = khuyenMai.getSoTienGiam() != null && khuyenMai.getSoTienGiam() > 0;
+
+        if (hasPercent && hasFixedAmount) {
+            throw new IllegalArgumentException("Chỉ được chọn giảm theo phần trăm hoặc số tiền, không đồng thời cả hai.");
+        }
+
+        if (!hasPercent && !hasFixedAmount) {
+            throw new IllegalArgumentException("Phải chọn ít nhất một loại giảm giá: phần trăm hoặc số tiền.");
+        }
+    }
+
+
 
     @Override
     public void deleteKhuyenMai(String maKhuyenMai) {
@@ -85,6 +102,13 @@ public class KhuyenMaiServiceImpl implements KhuyenMaiService {
             khuyenMaiRepository.save(existing);
         }
     }
+    
+    @Override
+    public Optional<KhuyenMaiEntity> findByMaGiamGia(String maGiamGia) {
+        return khuyenMaiRepository.findByMaGiamGia(maGiamGia);
+    }
+
+    
 
     private TaiKhoanEntity getCurrentUser() {
         Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
@@ -93,4 +117,8 @@ public class KhuyenMaiServiceImpl implements KhuyenMaiService {
         }
         return null;
     }
+    
+    
+    
+    
 }

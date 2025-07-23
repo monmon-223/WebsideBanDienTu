@@ -5,6 +5,14 @@
       <!-- Banner -->
       <Banner />
 
+      <SanPhamKhuyenMai/>
+
+      <SanPhamBanChay/>
+
+      <DanhMuc_Sections/>
+
+      <SanPhamMoi/>
+
       <!-- Sản phẩm nổi bật -->
       <section class="mb-12">
         <h2 class="section-title">🔥 Sản phẩm nổi bật</h2>
@@ -12,11 +20,27 @@
 
         <div v-if="productsHot.length" class="row row-cols-2 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-3">
           <div class="col mb-3" v-for="p in productsHot" :key="p.maSanPham">
-            <SanPhamCard :product="p" />
+            <SanPhamCard
+              :sanPham="p"
+              mauChuDao="#007bff"
+              nhanNoiBat="NỔI BẬT"
+              :hienThiTraGop="true"
+              :hienThiGiamGia="true"
+              :hienThiThemVaoGio="true"
+              :hienThiYeuThich="true"
+              :hienThiDaBan="false"
+            />
           </div>
         </div>
+
       </section>
+
     </div>
+
+
+    <Loi_Ich_Section />
+
+    <!-- <test /> -->
 
 </template>
 
@@ -24,10 +48,16 @@
 
 <script setup>
 import { ref, onMounted } from "vue";
-import Layout from '../../layouts/Layout.vue';
+import Layout from '../../../layouts//Layout.vue';
 import Banner from "./Banner.vue";
-import { api } from "../../services/api";
+import { api } from "../../../services/api";
 import SanPhamCard from "@/components/SanPhamCard.vue";
+import test from "./test.vue";
+import Loi_Ich_Section from "./Loi_Ich_Section.vue";
+import DanhMuc_Sections from "./DanhMuc_Section.vue";
+import SanPhamBanChay from "./SanPhamBanChay.vue";
+import SanPhamMoi from "./SanPhamMoi.vue";
+import SanPhamKhuyenMai from "./SanPhamKhuyenMai.vue";
 
 const productsHot = ref([]);
 const productsByCategory = ref({});
@@ -40,7 +70,7 @@ const formatPrice = (price) => {
 onMounted(async () => {
   try {
     // Lấy sản phẩm nổi bật
-    const resHot = await api.get("/public/san-pham/moi-nhat?limit=8");
+    const resHot = await api.get("/public/san-pham/moi-nhat?limit=100");
     productsHot.value = resHot || [];
 
     // Lấy danh mục

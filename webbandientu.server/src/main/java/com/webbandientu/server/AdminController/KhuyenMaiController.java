@@ -17,6 +17,21 @@ public class KhuyenMaiController {
 
     @Autowired
     private KhuyenMaiService khuyenMaiService;
+    
+    @GetMapping("/kiem-tra/{maGiamGia}")
+    public ResponseEntity<KhuyenMaiDTO> kiemTraMa(@PathVariable String maGiamGia) {
+        Optional<KhuyenMaiEntity> opt = khuyenMaiService.getAllKhuyenMais()
+            .stream()
+            .filter(k -> k.getMaGiamGia().equalsIgnoreCase(maGiamGia) && !k.isDaXoa() && k.isLaHoatDong())
+            .findFirst();
+
+        if (opt.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok(convertToKhuyenMaiDTO(opt.get()));
+    }
+
 
     @PostMapping
     public ResponseEntity<KhuyenMaiDTO> createKhuyenMai(@RequestBody KhuyenMaiEntity khuyenMai) {
@@ -65,6 +80,7 @@ public class KhuyenMaiController {
         dto.setMaGiamGia(entity.getMaGiamGia());
         dto.setTenKhuyenMai(entity.getTenKhuyenMai());
         dto.setPhanTramGiam(entity.getPhanTramGiam());
+        dto.setSoTienGiam(entity.getSoTienGiam()); // ✅ thêm dòng này
         dto.setNgayBatDau(entity.getNgayBatDau());
         dto.setNgayKetThuc(entity.getNgayKetThuc());
         dto.setGioiHanSuDung(entity.getGioiHanSuDung());

@@ -18,7 +18,7 @@
     <nav :class="['navbar navbar-expand-lg   py-2 d-none d-md-flex', { sticky: isSticky }]">
       <div class="container d-flex align-items-center">
         <!-- Logo -->
-        <RouterLink to="/" class="navbar-brand fw-bold text-primary fs-4">Tech Store</RouterLink>
+        <RouterLink to="/" class="navbar-brand fw-bold text-primary fs-4">TechStore</RouterLink>
 
         <div class="dropdown">
           <button
@@ -136,7 +136,7 @@
       <!-- Logo hoặc icon -->
       <RouterLink to="/" class="d-flex align-items-center text-white fw-bold">
         
-        <span>Tech Store</span>
+        <span>TechStore</span>
       </RouterLink>
 
       <div v-if="user" class="d-flex align-items-center">

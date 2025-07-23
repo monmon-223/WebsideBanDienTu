@@ -92,6 +92,17 @@ public class SanPhamEntity {
     
     @Transient
     private String anhChinh;
+    @Transient
+    private Long daBan;
+
+    
+    public Long getDaBan() {
+        return daBan;
+    }
+
+    public void setDaBan(Long daBan) {
+        this.daBan = daBan;
+    }
 
 	public String getMaSanPham() {
 		return maSanPham;

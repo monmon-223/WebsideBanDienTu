@@ -58,7 +58,7 @@ import { useAuth } from '@/context/useAuth';
 import { useRoute, useRouter } from 'vue-router';
 import { api } from '@/services/api';
 import { computed } from 'vue';
-import { defineProps } from 'vue';
+// import { defineProps } from 'vue';
 
 const props = defineProps({
   isSidebarCollapsed: Boolean

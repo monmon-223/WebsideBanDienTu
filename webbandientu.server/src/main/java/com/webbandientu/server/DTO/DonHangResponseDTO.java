@@ -22,7 +22,9 @@ public class DonHangResponseDTO {
     private String nguoiDuyet; // ID hoặc username
 
     // ✅ Thêm cho phần thanh toán
-    private long tongTien;
+    private Long tongTienTruocGiam;
+    private Long soTienGiam;
+    private Long tongTienSauGiam;
     private String phuongThucThanhToan;
     private String noiDungChuyenKhoan;
 	public String getMaDonHang() {
@@ -109,12 +111,7 @@ public class DonHangResponseDTO {
 	public void setNguoiDuyet(String nguoiDuyet) {
 		this.nguoiDuyet = nguoiDuyet;
 	}
-	public long getTongTien() {
-		return tongTien;
-	}
-	public void setTongTien(long tongTien) {
-		this.tongTien = tongTien;
-	}
+
 	public String getPhuongThucThanhToan() {
 		return phuongThucThanhToan;
 	}

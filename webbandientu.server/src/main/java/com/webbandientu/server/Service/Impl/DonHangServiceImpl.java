@@ -72,14 +72,11 @@ public class DonHangServiceImpl implements DonHangService {
             throw new RuntimeException("Không có sản phẩm nào được chọn");
         }
 
-        BigDecimal tongTien = chiTietChon.stream()
-                .map(ct -> {
-                    BigDecimal gia = ct.getSanPham().getGiaKhuyenMai() != null
-                            ? ct.getSanPham().getGiaKhuyenMai()
-                            : ct.getSanPham().getGia();
-                    return gia.multiply(BigDecimal.valueOf(ct.getSoLuong()));
-                })
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        Long truocGiam = request.getTongTienTruocGiam() != null ? request.getTongTienTruocGiam() : 0L;
+        Long sauGiam = request.getTongTienSauGiam() != null ? request.getTongTienSauGiam() : 0L;
+        Long giam = request.getSoTienGiam() != null ? request.getSoTienGiam() : (truocGiam - sauGiam);
+
+
 
         DonHangEntity donHang = new DonHangEntity();
         donHang.setTaiKhoan(currentUser);
@@ -93,7 +90,12 @@ public class DonHangServiceImpl implements DonHangService {
         donHang.setDiaChiGiaoHang(request.getUserInfo().getDiaChiGiaoHang());
         donHang.setPhuongThucGiaoHang("NhanTaiNha");
         donHang.setPhuongThucThanhToan(request.getPhuongThucThanhToan());
-        donHang.setTongTien(tongTien.longValue());
+        donHang.setTongTienTruocGiam(truocGiam);
+        donHang.setSoTienGiam(giam);
+        donHang.setTongTienSauGiam(sauGiam);
+
+
+
 
 
         DonHangEntity savedDonHang = donHangRepository.save(donHang);
@@ -224,18 +226,18 @@ public class DonHangServiceImpl implements DonHangService {
     }
 
     
-    @Override
-    public String taoUrlThanhToan(DonHangEntity donHang) {
-        String baseUrl;
-        if ("momo".equalsIgnoreCase(donHang.getPhuongThucThanhToan())) {
-            baseUrl = "https://momo.vn/pay";
-        } else if ("bank".equalsIgnoreCase(donHang.getPhuongThucThanhToan())) {
-            baseUrl = "https://bank.vn/pay";
-        } else {
-            baseUrl = "https://default-payment.vn/pay";
-        }
-        return baseUrl + "?orderId=" + donHang.getMaDonHang() + "&amount=" + donHang.getTongTien();
-    }
+//    @Override
+//    public String taoUrlThanhToan(DonHangEntity donHang) {
+//        String baseUrl;
+//        if ("momo".equalsIgnoreCase(donHang.getPhuongThucThanhToan())) {
+//            baseUrl = "https://momo.vn/pay";
+//        } else if ("bank".equalsIgnoreCase(donHang.getPhuongThucThanhToan())) {
+//            baseUrl = "https://bank.vn/pay";
+//        } else {
+//            baseUrl = "https://default-payment.vn/pay";
+//        }
+//        return baseUrl + "?orderId=" + donHang.getMaDonHang() + "&amount=" + donHang.getTongTien();
+//    }
 
     
     @Override
@@ -316,7 +318,9 @@ public class DonHangServiceImpl implements DonHangService {
         dto.setDiaChiGiaoHang(donHang.getDiaChiGiaoHang());
         dto.setPhuongThucGiaoHang(donHang.getPhuongThucGiaoHang());
         dto.setPhuongThucThanhToan(donHang.getPhuongThucThanhToan());
-        dto.setTongTien(donHang.getTongTien());
+        dto.setTongTienTruocGiam(donHang.getTongTienTruocGiam());
+        dto.setSoTienGiam(donHang.getSoTienGiam());
+        dto.setTongTienSauGiam(donHang.getTongTienSauGiam());
         dto.setNoiDungChuyenKhoan(donHang.getNoiDungChuyenKhoan());
 
         List<DonHangChiTietKhachHangDTO.SanPhamTrongDonDTO> spList = chiTiets.stream().map(ct -> {
@@ -360,7 +364,9 @@ public class DonHangServiceImpl implements DonHangService {
         dto.setNgayXoa(entity.getNgayXoa());
         dto.setNguoiXoa(entity.getNguoiXoa() != null ? entity.getNguoiXoa().getMaTaiKhoan() : null);
         dto.setNguoiDuyet(entity.getNguoiDuyet() != null ? entity.getNguoiDuyet().getMaTaiKhoan() : null);
-        dto.setTongTien(entity.getTongTien());
+        dto.setTongTienTruocGiam(entity.getTongTienTruocGiam());
+        dto.setSoTienGiam(entity.getSoTienGiam());
+        dto.setTongTienSauGiam(entity.getTongTienSauGiam());
         dto.setPhuongThucThanhToan(entity.getPhuongThucThanhToan());
         dto.setNoiDungChuyenKhoan(entity.getNoiDungChuyenKhoan());
         return dto;

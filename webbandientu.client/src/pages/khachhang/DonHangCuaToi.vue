@@ -117,7 +117,7 @@
               </div>
 
               <div class="text-end d-flex flex-column justify-content-between">
-                <p class="fw-bold fs-5 text-dark mt-auto">{{ formatCurrency(order.tongTien) }}</p>
+                <p class="fw-bold fs-5 text-dark mt-auto">{{ formatCurrency(order.tongTienSauGiam) }}</p>
               </div>
             </div>
 
@@ -192,10 +192,21 @@
         </div>
 
         <!-- Tổng cộng -->
-        <div class="mt-4 border-top pt-3 d-flex justify-content-between align-items-center">
-          <span class="fw-semibold">Tổng cộng</span>
-          <span class="fw-bold text-primary fs-5">{{ formatCurrency(selectedOrder.tongTien) }}</span>
+        <div class="mt-4 border-top pt-3">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span>Tổng tiền trước giảm</span>
+            <span class="fw-semibold">{{ formatCurrency(selectedOrder.tongTienTruocGiam) }}</span>
+          </div>
+          <div class="d-flex justify-content-between align-items-center mb-2 text-danger">
+            <span>Giảm giá</span>
+            <span>-{{ formatCurrency(selectedOrder.soTienGiam) }}</span>
+          </div>
+          <div class="d-flex justify-content-between align-items-center border-top pt-2">
+            <span class="fw-semibold">Tổng cộng</span>
+            <span class="fw-bold text-primary fs-5">{{ formatCurrency(selectedOrder.tongTienSauGiam) }}</span>
+          </div>
         </div>
+
 
         <!-- Nút -->
         <button class="btn btn-primary w-100 mt-3">Theo dõi đơn hàng</button>

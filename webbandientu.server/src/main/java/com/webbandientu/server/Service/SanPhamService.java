@@ -19,4 +19,9 @@ public interface SanPhamService {
     void activateSanPham(String maSanPham);
     SanPhamChiTietDTO getChiTietSanPham(String maSanPham);
     List<SanPhamEntity> searchByKeyword(String keyword, String maDanhMuc, String maThuongHieu, Double minPrice, Double maxPrice, String sort);
+    
+    List<SanPhamEntity> getTopBanChay(int limit);
+    List<SanPhamEntity> getSanPhamsCoKhuyenMai(int limit);
+
+
 }
