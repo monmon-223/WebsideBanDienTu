@@ -63,7 +63,7 @@
             data-bs-target="#mainCarousel"
             data-bs-slide="prev"
           >
-            <span class="carousel-control-prev-icon" ></span>
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
           </button>
           <button
             class="carousel-control-next"
@@ -71,7 +71,7 @@
             data-bs-target="#mainCarousel"
             data-bs-slide="next"
           >
-            <span class="carousel-control-next-icon" ></span>
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
           </button>
         </div>
       </div>

@@ -503,8 +503,8 @@ export default {
         ngayBatDau: '',
         ngayKetThuc: '',
         laHoatDong: true,
-        sanPhamId: '',
-        tenSanPham: '',
+        sanPhamId: null,
+        tenSanPham: null,
         image: null,
         previewImage: ''
       },
@@ -571,9 +571,7 @@ export default {
       console.error('Lỗi tải ảnh:', event.target.src);
       event.target.src = '/images/error.png';
     },
-    onImageLoad(event) {
-      console.log('Ảnh đã tải thành công:', event.target.src);
-    },
+
     calculateActiveStatus(ngayBatDau, ngayKetThuc) {
       if (!ngayBatDau || !ngayKetThuc) return false;
       const now = new Date();
@@ -698,7 +696,7 @@ export default {
     },
     async saveBanner() {
       this.submitted = true;
-      if (!this.bannerForm.tenBanner || !this.bannerForm.thuTu || !this.bannerForm.ngayBatDau || !this.bannerForm.ngayKetThuc || !this.bannerForm.sanPhamId) {
+      if (!this.bannerForm.tenBanner || !this.bannerForm.thuTu || !this.bannerForm.ngayBatDau || !this.bannerForm.ngayKetThuc ) {
         return;
       }
       this.isProcessing = true;
