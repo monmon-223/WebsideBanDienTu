@@ -1,9 +1,12 @@
 package com.webbandientu.server.Repository;
 
 import com.webbandientu.server.DTO.DoanhThuTheoThangDTO;
+
+import com.webbandientu.server.DTO.TrangThaiDonHangTheoThangDTO;
 import com.webbandientu.server.Entity.DonHangEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -30,6 +33,7 @@ public interface DonHangRepository extends JpaRepository<DonHangEntity, String> 
            "GROUP BY YEAR(d.ngayTao), MONTH(d.ngayTao) " +
            "ORDER BY nam DESC, thang DESC")
     List<DoanhThuTheoThangDTO> thongKeDoanhThuTheoThang();
+    
 
     // ✅ Tổng doanh thu của 1 tháng cụ thể
     @Query("SELECT SUM(d.tongTienSauGiam) FROM DonHangEntity d " +
@@ -47,4 +51,22 @@ public interface DonHangRepository extends JpaRepository<DonHangEntity, String> 
            "WHERE d.daXoa = false AND d.trangThai = 'DaGiao' " +
            "AND d.ngayTao BETWEEN :start AND :end")
     Long tinhDoanhThuTrongKhoang(LocalDateTime start, LocalDateTime end);
+    
+    
+    @Query("SELECT COUNT(d) FROM DonHangEntity d WHERE d.daXoa = false")
+    Long demTongDonHang();
+
+    @Query("SELECT new com.webbandientu.server.DTO.TrangThaiDonHangTheoThangDTO(d.trangThai, COUNT(d)) " +
+    	       "FROM DonHangEntity d " +
+    	       "WHERE d.daXoa = false AND FUNCTION('YEAR', d.ngayTao) = :nam AND FUNCTION('MONTH', d.ngayTao) = :thang " +
+    	       "GROUP BY d.trangThai")
+    	List<TrangThaiDonHangTheoThangDTO> thongKeTrangThaiTheoThang(@Param("nam") int nam, @Param("thang") int thang);
+
+
+
+    @Query("SELECT COUNT(d) FROM DonHangEntity d " +
+    	       "WHERE d.daXoa = false AND d.trangThai = 'DaGiao' " +
+    	       "AND YEAR(d.ngayTao) = :nam AND MONTH(d.ngayTao) = :thang")
+    	Long demDonHangThang(int nam, int thang);
+
 }

@@ -95,7 +95,7 @@ const routes = [
   { path: '/admin/danh-gia', component: DanhGia, meta: { layout: 'Manager', requiresAuth: true } },
   { path: '/admin/tai-khoan', component: QuanLyTaiKhoan, meta: { layout: 'Manager', requiresAuth: true, allowedRoles: ['QuanTri'] } },
   { path: '/admin/thong-ke', component: ThongKe, meta: { layout: 'Manager', requiresAuth: true, allowedRoles: ['QuanTri'] } },
-  
+
   // 👷 Nhân viên
   { path: '/nhan-vien/xu-ly-don-hang', component: XuLyDonHang, meta: { layout: 'Manager', requiresAuth: true, allowedRoles: ['NhanVien'] } },
   { path: '/nhan-vien/ho-tro', component: HoTroKhachHang, meta: { layout: 'Manager', requiresAuth: true, allowedRoles: ['NhanVien'] } },
@@ -146,7 +146,15 @@ router.beforeEach((to, from, next) => {
     if (to.meta.allowedRoles && !to.meta.allowedRoles.includes(role)) {
       // Nếu là quản trị viên thì cho phép vào tất cả
       if (role === 'QuanTri') {
-        return next(); // Cho phép truy cập
+        return next(); // ✅ Admin toàn quyền
+      }
+
+      // ⚠️ Nếu là nhân viên, chỉ cho truy cập đúng 2 route
+      if (
+        role === 'NhanVien' &&
+        (to.path === '/admin/don-hang' || to.path === '/admin/danh-gia' || to.path === '/admin')
+      ) {
+        return next(); // ✅ Nhân viên được truy cập đúng 2 trang này
       }
 
       // Còn lại thì chặn truy cập

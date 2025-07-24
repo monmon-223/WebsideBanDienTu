@@ -85,7 +85,14 @@
                     <tr v-for="tk in filteredNhanVienList" :key="tk.maTaiKhoan" class="table-row">
                       <td class="fw-bold text-primary">{{ tk.maTaiKhoan }}</td>
                       <td>{{ tk.email || 'Chưa nhập' }}</td>
-                      <td>{{ tk.vaiTro === 'QuanTri' ? 'Nhân Viên' : 'Khách Hàng' }}</td>
+                      <td>
+                        {{
+                          tk.vaiTro === 'QuanTri' ? 'Quản Trị' :
+                          tk.vaiTro === 'NhanVien' ? 'Nhân Viên' :
+                          'Khách Hàng'
+                        }}
+                      </td>
+
                       <td>
                         <span :class="tk.daXoa ? 'badge bg-danger' : 'badge bg-success'">
                           <i :class="tk.daXoa ? 'fas fa-times' : 'fas fa-check'" class="me-1"></i>
@@ -158,7 +165,14 @@
                     <tr v-for="tk in filteredKhachHangList" :key="tk.maTaiKhoan" class="table-row">
                       <td class="fw-bold text-primary">{{ tk.maTaiKhoan }}</td>
                       <td>{{ tk.email || 'Chưa nhập' }}</td>
-                      <td>{{ tk.vaiTro === 'QuanTri' ? 'Nhân Viên' : 'Khách Hàng' }}</td>
+                      <td>
+                          {{
+                            tk.vaiTro === 'QuanTri' ? 'Quản Trị' :
+                            tk.vaiTro === 'NhanVien' ? 'Nhân Viên' :
+                            'Khách Hàng'
+                          }}
+                        </td>
+
                       <td>
                         <span :class="tk.daXoa ? 'badge bg-danger' : 'badge bg-success'">
                           <i :class="tk.daXoa ? 'fas fa-times' : 'fas fa-check'" class="me-1"></i>
@@ -218,8 +232,10 @@
                     <label class="form-label">Vai Trò</label>
                     <select v-model="createTaiKhoanForm.vaiTro" class="form-select" required>
                       <option value="KhachHang">Khách Hàng</option>
-                      <option value="QuanTri">Nhân Viên</option>
+                      <option value="NhanVien">Nhân Viên</option> <!-- ✅ THÊM DÒNG NÀY -->
+                      <option value="QuanTri">Quản Trị</option>
                     </select>
+
                   </div>
                   <div class="form-group">
                     <label class="form-label">Trạng Thái</label>
@@ -267,8 +283,10 @@
                     <label class="form-label">Vai Trò</label>
                     <select v-model="editTaiKhoanForm.vaiTro" class="form-select" required>
                       <option value="KhachHang">Khách Hàng</option>
-                      <option value="QuanTri">Nhân Viên</option>
+                      <option value="NhanVien">Nhân Viên</option> <!-- ✅ THÊM DÒNG NÀY -->
+                      <option value="QuanTri">Quản Trị</option>
                     </select>
+
                   </div>
                 </div>
                 <div class="d-flex justify-content-end gap-2 mt-3">
@@ -405,7 +423,10 @@ export default {
           otpExpiration: tk.otpExpiration || tk.otp_expiration || null,
           otpVerified: tk.otpVerified || tk.otp_verified || false,
         }));
-        this.filteredNhanVienList = this.taiKhoanList.filter(tk => tk.vaiTro === 'QuanTri');
+        this.filteredNhanVienList = this.taiKhoanList.filter(tk =>
+          tk.vaiTro === 'QuanTri' || tk.vaiTro === 'NhanVien'
+        );
+
         this.filteredKhachHangList = this.taiKhoanList.filter(tk => tk.vaiTro === 'KhachHang');
       } catch (error) {
         console.error('Lỗi khi tải danh sách tài khoản:', error);
@@ -414,8 +435,9 @@ export default {
     },
     filterNhanVien() {
       this.filteredNhanVienList = this.taiKhoanList
-        .filter(tk => tk.vaiTro === 'QuanTri')
+        .filter(tk => tk.vaiTro === 'QuanTri' || tk.vaiTro === 'NhanVien')
         .filter(tk => tk.email.toLowerCase().includes(this.filterNhanVienText.toLowerCase()));
+
     },
     filterKhachHang() {
       this.filteredKhachHangList = this.taiKhoanList
