@@ -119,24 +119,28 @@ public class AuthController {
             GoogleIdToken idToken = verifier.verify(idTokenString);
             if (idToken != null) {
                 GoogleIdToken.Payload payload = idToken.getPayload();
+                System.out.println("✅ Google email: " + payload.getEmail());
+                System.out.println("✅ Tên người dùng: " + payload.get("name"));
+                
+                
                 String email = payload.getEmail();
                 String name = (String) payload.get("name");
                 String picture = (String) payload.get("picture");
 
                 // ✅ Nếu tài khoản chưa tồn tại thì tạo mới
                 TaiKhoanEntity tk = taiKhoanService.getByEmail(email).orElse(null);
-                if (tk == null) {
-                    String rawPassword = PasswordConfig.generateSecurePassword(); // tạo mật khẩu ngẫu nhiên
-                    String encodedPassword = passwordEncoder.encode(rawPassword);
 
-                    // Tạo tài khoản
+                if (tk == null) {
+                    // ⚠️ Phải tạo mới đối tượng trước khi gán
+                    tk = new TaiKhoanEntity();
                     tk.setEmail(email);
+                    String rawPassword = PasswordConfig.generateSecurePassword();
+                    String encodedPassword = passwordEncoder.encode(rawPassword);
                     tk.setMatKhau(encodedPassword);
                     tk.setVaiTro("KhachHang");
 
                     taiKhoanService.save(tk);
 
-                    // Tạo thông tin người dùng
                     ThongTinNguoiDungEntity info = new ThongTinNguoiDungEntity();
                     info.setTaiKhoan(tk);
                     info.setHoTen(name);

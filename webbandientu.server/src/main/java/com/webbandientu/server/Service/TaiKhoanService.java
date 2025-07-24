@@ -23,4 +23,9 @@ public interface TaiKhoanService {
     TaiKhoanEntity updateTaiKhoan(String maTaiKhoan, TaiKhoanEntity taiKhoan);
     TaiKhoanDTO convertToDTO(TaiKhoanEntity entity);
     ThongTinNguoiDungDTO convertToDTO(ThongTinNguoiDungEntity entity);
+    
+    ThongTinNguoiDungEntity convertToEntity(ThongTinNguoiDungDTO dto, ThongTinNguoiDungEntity entity) ;
+    TaiKhoanEntity getCurrentUser();
+
+
 }

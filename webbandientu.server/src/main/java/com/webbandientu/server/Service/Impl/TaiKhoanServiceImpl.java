@@ -205,6 +205,9 @@ public class TaiKhoanServiceImpl implements TaiKhoanService {
         return taiKhoanRepository.save(existing);
     }
 
+    
+
+
     @Override
     public TaiKhoanDTO convertToDTO(TaiKhoanEntity entity) {
         TaiKhoanDTO dto = new TaiKhoanDTO();
@@ -241,7 +244,25 @@ public class TaiKhoanServiceImpl implements TaiKhoanService {
         return dto;
     }
 
-    private TaiKhoanEntity getCurrentUser() {
+    @Override
+    public ThongTinNguoiDungEntity convertToEntity(ThongTinNguoiDungDTO dto, ThongTinNguoiDungEntity entity) {
+        if (dto.getHoTen() != null) entity.setHoTen(dto.getHoTen());
+        if (dto.getGioiTinh() != null) entity.setGioiTinh(dto.getGioiTinh());
+        if (dto.getDienThoai() != null) entity.setDienThoai(dto.getDienThoai());
+
+        if (dto.getNgaySinh() != null && !dto.getNgaySinh().isEmpty()) {
+            try {
+                entity.setNgaySinh(java.time.LocalDate.parse(dto.getNgaySinh())); // yyyy-MM-dd
+            } catch (Exception e) {
+                throw new RuntimeException("Định dạng ngày sinh không hợp lệ (yyyy-MM-dd)");
+            }
+        }
+
+        return entity;
+    }
+    
+    @Override
+    public TaiKhoanEntity getCurrentUser() {
         Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         if (principal instanceof TaiKhoanEntity) {
             return (TaiKhoanEntity) principal;

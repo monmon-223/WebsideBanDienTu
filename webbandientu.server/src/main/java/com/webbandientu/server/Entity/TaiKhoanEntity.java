@@ -5,6 +5,8 @@ import lombok.*;
 
 import java.time.LocalDateTime;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 @Entity
 @Table(name = "TaiKhoan")
 @Data
@@ -40,6 +42,7 @@ public class TaiKhoanEntity {
 
     @Column(name = "ngayCapNhat")
     private LocalDateTime ngayCapNhat;
+    
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "nguoiCapNhat", referencedColumnName = "maTaiKhoan")

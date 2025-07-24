@@ -72,6 +72,7 @@
             <artifactId>spring-cloud-config-server</artifactId>
         </dependency>
 
+
         <!-- Devtools (tự động restart khi code thay đổi) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -104,6 +105,7 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-oauth2-client</artifactId>
         </dependency>
+
 
         <!-- JWT - JSON Web Token: để tạo & xác minh token -->
         <dependency>
