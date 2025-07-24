@@ -89,6 +89,7 @@
                   <td class="fw-bold text-primary">{{ donHang.maDonHang }}</td>
                   <td class="fw-medium" v-html="formatDateTime(donHang.ngayTao)"></td>
                   <td class="text-muted">{{ donHang.tenNguoiTao || 'Chưa có tên' }}</td>
+
                   <td class="position-relative">
                     <div class="dropdown-status">
                       <span
@@ -96,9 +97,10 @@
                         @click="donHang.showStatusDropdown = !donHang.showStatusDropdown"
                         style="cursor:pointer;"
                       >
-                        {{ donHang.trangThai }}
+                        {{ getTrangThaiLabel(donHang.trangThai) }}
                         <i class="fas fa-chevron-down ms-2"></i>
                       </span>
+
                       <ul
                         v-if="donHang.showStatusDropdown"
                         class="dropdown-menu-status shadow"
@@ -514,14 +516,15 @@ export default {
         maChiTiet: ''
       },
       trangThaiOptions: [
-        { label: 'Chờ xử lý', value: 'Chờ xử lý' },
-        { label: 'Chờ thanh toán', value: 'Chờ thanh toán' },
-        { label: 'Đang vận chuyển', value: 'Đang vận chuyển' },
-        { label: 'Đã giao', value: 'Đã giao' },
-        { label: 'Hủy đơn', value: 'Đã hủy' } // Hiển thị "Hủy đơn", backend nhận "Đã hủy"
+        { label: 'Chờ xử lý', value: 'ChoXuLy' },
+        { label: 'Chờ thanh toán', value: 'ChoThanhToan' },
+        { label: 'Đang vận chuyển', value: 'DangVanChuyen' },
+        { label: 'Đã giao', value: 'DaGiao' },
+        { label: 'Huỷ đơn', value: 'DaHuy' } // Hiển thị "Huỷ đơn", backend nhận "Đã hủy"
       ],
 
-      trangThaiVanChuyenOptions: ['Chờ giao', 'Đang giao', 'Đã giao', 'Hủy'],
+
+      trangThaiVanChuyenOptions: ['Chờ giao', 'Đang giao', 'DaGiao', 'Hủy'],
       priceRanges: [
         { value: '0-99000', label: '0 - 99,000 VND' },
         { value: '100000-199000', label: '100,000 - 199,000 VND' },
@@ -670,20 +673,32 @@ export default {
     },
     getStatusClass(status) {
       switch (status) {
-        case 'Chờ xử lý': return 'badge bg-warning';
-        case 'Chờ thanh toán': return 'badge bg-info';
-        case 'Đang vận chuyển': return 'badge bg-primary';
-        case 'Đã giao': return 'badge bg-success';
-        case 'Đã hủy': return 'badge bg-danger';
-        case 'Đã Thanh Toán - Đang vận chuyển': return 'badge bg-primary';
+        case 'ChoXuLy': return 'badge bg-warning';
+        case 'ChoThanhToan': return 'badge bg-info';
+        case 'DangVanChuyen': return 'badge bg-primary';
+        case 'DaGiao': return 'badge bg-success';
+        case 'DaHuy': return 'badge bg-danger';
+        case 'Đã Thanh Toán - DangVanChuyen': return 'badge bg-primary';
         default: return '';
       }
     },
+
+    getTrangThaiLabel(statusCode) {
+  const map = {
+    ChoXuLy: 'Chờ xử lý',
+    ChoThanhToan: 'Chờ thanh toán',
+    DangVanChuyen: 'Đang vận chuyển',
+    DaGiao: 'Đã giao',
+    DaHuy: 'Huỷ đơn'
+  };
+  return map[statusCode] || statusCode;
+},
+
     getVanChuyenStatusClass(status) {
       switch (status) {
         case 'Chờ giao': return 'badge bg-warning';
         case 'Đang giao': return 'badge bg-primary';
-        case 'Đã giao': return 'badge bg-success';
+        case 'DaGiao': return 'badge bg-success';
         case 'Hủy': return 'badge bg-danger';
         default: return '';
       }

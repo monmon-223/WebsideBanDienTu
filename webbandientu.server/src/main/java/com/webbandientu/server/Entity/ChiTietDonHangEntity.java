@@ -24,6 +24,7 @@ public class ChiTietDonHangEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "maDonHang", nullable = false)
     private DonHangEntity donHang;
+    
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "maSanPham", nullable = false)

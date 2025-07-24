@@ -22,8 +22,9 @@ public class KhuyenMaiEntity {
     @Column(length = 100, nullable = false)
     private String tenKhuyenMai;
     
-    @Column(length = 255, nullable = false)
+    @Column(name = "maGiamGia", columnDefinition = "NVARCHAR(255)", nullable = false)
     private String maGiamGia;
+
 
 
     @Column(nullable = true,precision = 5, scale = 2)

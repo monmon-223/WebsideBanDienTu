@@ -449,7 +449,7 @@
           </div>
 
           <!-- Form đánh giá (chỉ hiển thị nếu không trong chế độ sửa) -->
-          <div class="mt-4" v-if="!isEditing">
+          <div class="mt-4" v-if="!isEditing && kiemTraDanhGia.coTheDanhGia">
             <h5 class="text-primary">Gửi đánh giá của bạn</h5>
             <form @submit.prevent="submitDanhGia">
               <div class="mb-3">
@@ -486,7 +486,15 @@
 
               </div>
             </form>
+            
           </div>
+          <div v-else-if="!kiemTraDanhGia.coTheDanhGia" class="alert alert-info mt-4">
+            <i class="fas fa-info-circle me-2"></i>
+            Bạn cần mua sản phẩm để có thể đánh giá, hoặc bạn đã đánh giá trước đó.
+          </div>
+
+
+
 
         </div>
 
@@ -613,6 +621,29 @@ const loadDanhGia = async () => {
     danhGiaList.value = []; // fallback nếu lỗi
   }
 };
+const kiemTraDanhGia = ref({
+  daMua: false,
+  daDanhGia: false,
+  coTheDanhGia: false
+});
+
+const checkKiemTraDanhGia = async () => {
+  try {
+    const res = await api.get(`/public/danh-gia/kiem-tra`, {
+      params: {
+        maSanPham,
+        maTaiKhoan
+      }
+    });
+    if (res) {
+      kiemTraDanhGia.value = res;
+
+    }
+  } catch (err) {
+    console.error("Lỗi kiểm tra đánh giá:", err);
+  }
+};
+
 
 
 // 👉 Tính phần trăm mỗi số sao
@@ -638,7 +669,7 @@ const submitDanhGia = async () => {
   try {
     if (isEditing.value) {
       // Sửa đánh giá
-      await api.put(`/public/danh-gia/sua/${danhGiaForm.value.maDanhGia}`, danhGiaForm.value);
+      await api.put(`/danh-gia/sua/${danhGiaForm.value.maDanhGia}`, danhGiaForm.value);
       Swal.fire({
         icon: 'success',
         title: '🎉 Cảm ơn bạn đã đánh giá!',
@@ -654,7 +685,7 @@ const submitDanhGia = async () => {
       });
     } else {
       // Thêm mới đánh giá
-      await api.post('/public/danh-gia/them', danhGiaForm.value);
+      await api.post('/danh-gia/them', danhGiaForm.value);
       Swal.fire({
         icon: 'success',
         title: '🎉 Cảm ơn bạn đã đánh giá!',
@@ -670,7 +701,9 @@ const submitDanhGia = async () => {
       });
     }
     resetForm()
-    loadDanhGia()
+    await loadDanhGia()
+    await checkKiemTraDanhGia() // ← thêm dòng này
+
   } catch (error) {
     console.error('Lỗi khi gửi/cập nhật đánh giá:', error)
     Swal.fire({
@@ -706,7 +739,7 @@ const resetForm = () => {
 const deleteDanhGia = async (maDanhGia) => {
   if (!confirm("Bạn có chắc muốn xóa đánh giá này?")) return
   try {
-    await api.delete(`/public/danh-gia/xoa/${maDanhGia}`);
+    await api.delete(`/danh-gia/xoa/${maDanhGia}`);
     Swal.fire({
       icon: 'success',
       title: '🗑️ Đã xoá đánh giá',
@@ -715,7 +748,9 @@ const deleteDanhGia = async (maDanhGia) => {
       showConfirmButton: false
     });
 
-    loadDanhGia()
+    resetForm()
+    await loadDanhGia()
+    await checkKiemTraDanhGia() // ← thêm dòng này
   } catch (error) {
     console.error('Lỗi khi xóa đánh giá:', error)
     Swal.fire({
@@ -807,6 +842,7 @@ function decreaseQty() {
 
 onMounted(async () => {
   loadDanhGia();
+  checkKiemTraDanhGia();
 
   try {
     const data = await getSanPhamChiTiet(maSanPham);

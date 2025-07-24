@@ -1,34 +1,45 @@
 package com.webbandientu.server.Controller;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
 import com.webbandientu.server.DTO.DonHangChiTietKhachHangDTO;
 import com.webbandientu.server.DTO.DonHangResponseDTO;
 import com.webbandientu.server.DTO.KhuyenMaiDTO;
 import com.webbandientu.server.DTO.KiemTraTonKhoDTO;
 import com.webbandientu.server.DTO.TaoDonHangRequestDTO;
+import com.webbandientu.server.Entity.ChiTietGioHangEntity;
 import com.webbandientu.server.Entity.DonHangEntity;
-import com.webbandientu.server.Entity.TaiKhoanEntity;
 import com.webbandientu.server.Entity.GioHangEntity;
 import com.webbandientu.server.Entity.KhuyenMaiEntity;
-import com.webbandientu.server.Entity.ChiTietGioHangEntity;
+import com.webbandientu.server.Entity.TaiKhoanEntity;
+import com.webbandientu.server.Repository.ChiTietGioHangRepository;
+import com.webbandientu.server.Repository.GioHangRepository;
 import com.webbandientu.server.Repository.TaiKhoanRepository;
 import com.webbandientu.server.Request.ApiResponse;
-import com.webbandientu.server.Repository.GioHangRepository;
-import com.webbandientu.server.Repository.ChiTietGioHangRepository;
 import com.webbandientu.server.Service.DonHangService;
 import com.webbandientu.server.Service.KhuyenMaiService;
 import com.webbandientu.server.Service.PayOSService;
 
 import jakarta.servlet.http.HttpServletRequest;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.web.bind.annotation.*;
-
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
-import java.util.*;
-
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -201,12 +212,12 @@ public class DonHangKhachHangController {
                     DonHangEntity donHang = optDonHang.get();
                     //      log.info("💡 Trạng thái hiện tại: {}", donHang.getTrangThai());
 
-                    if ("Chờ thanh toán".equalsIgnoreCase(donHang.getTrangThai())) {
-                        donHang.setTrangThai("Đã Thanh Toán - Đang vận chuyển");
+                    if ("ChoThanhToan".equalsIgnoreCase(donHang.getTrangThai())) {
+                        donHang.setTrangThai("Đã Thanh Toán - DangVanChuyen");
                         donHang.setNgayCapNhat(LocalDateTime.now());
                         donHangService.updateDonHang(donHang.getMaDonHang(), donHang);
 
-                        //     log.info("✅ Đã cập nhật trạng thái: Đã Thanh Toán - Đang vận chuyển");
+                        //     log.info("✅ Đã cập nhật trạng thái: Đã Thanh Toán - DangVanChuyen");
                     } else {
                     	//     log.warn("⚠️ Trạng thái hiện tại không hợp lệ để cập nhật: {}", donHang.getTrangThai());
                     }

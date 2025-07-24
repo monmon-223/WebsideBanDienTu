@@ -1,16 +1,9 @@
 package com.webbandientu.server.Service.Impl;
 
-import com.webbandientu.server.DTO.DonHangChiTietKhachHangDTO;
-import com.webbandientu.server.DTO.DonHangResponseDTO;
-import com.webbandientu.server.DTO.KiemTraTonKhoDTO;
-import com.webbandientu.server.DTO.TaoDonHangRequestDTO;
-import com.webbandientu.server.Entity.*;
-import com.webbandientu.server.Repository.*;
-import com.webbandientu.server.Security.JwtTokenUtil;
-import com.webbandientu.server.Service.DonHangService;
-import com.webbandientu.server.Service.MediaSanPhamService;
-
-import jakarta.servlet.http.HttpServletRequest;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -18,10 +11,28 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Optional;
+import com.webbandientu.server.DTO.DonHangChiTietKhachHangDTO;
+import com.webbandientu.server.DTO.DonHangResponseDTO;
+import com.webbandientu.server.DTO.KiemTraTonKhoDTO;
+import com.webbandientu.server.DTO.TaoDonHangRequestDTO;
+import com.webbandientu.server.Entity.ChiTietDonHangEntity;
+import com.webbandientu.server.Entity.ChiTietGioHangEntity;
+import com.webbandientu.server.Entity.DonHangEntity;
+import com.webbandientu.server.Entity.GioHangEntity;
+import com.webbandientu.server.Entity.MediaSanPhamEntity;
+import com.webbandientu.server.Entity.SanPhamEntity;
+import com.webbandientu.server.Entity.TaiKhoanEntity;
+import com.webbandientu.server.Repository.ChiTietDonHangRepository;
+import com.webbandientu.server.Repository.ChiTietGioHangRepository;
+import com.webbandientu.server.Repository.DonHangRepository;
+import com.webbandientu.server.Repository.GioHangRepository;
+import com.webbandientu.server.Repository.SanPhamRepository;
+import com.webbandientu.server.Repository.TaiKhoanRepository;
+import com.webbandientu.server.Security.JwtTokenUtil;
+import com.webbandientu.server.Service.DonHangService;
+import com.webbandientu.server.Service.MediaSanPhamService;
+
+import jakarta.servlet.http.HttpServletRequest;
 
 @Service
 public class DonHangServiceImpl implements DonHangService {
@@ -84,8 +95,8 @@ public class DonHangServiceImpl implements DonHangService {
         donHang.setNgayTao(LocalDateTime.now());
         donHang.setTrangThai(
             request.getPhuongThucThanhToan().equalsIgnoreCase("cod") 
-                ? "Chờ xử lý" 
-                : "Chờ thanh toán"
+                ? "ChoXuLy" 
+                : "ChoThanhToan"
         );
         donHang.setDiaChiGiaoHang(request.getUserInfo().getDiaChiGiaoHang());
         donHang.setPhuongThucGiaoHang("NhanTaiNha");
@@ -245,11 +256,11 @@ public class DonHangServiceImpl implements DonHangService {
         DonHangEntity donHang = donHangRepository.findById(maDonHang)
             .orElseThrow(() -> new RuntimeException("Không tìm thấy đơn hàng"));
 
-        if (!"Chờ thanh toán".equalsIgnoreCase(donHang.getTrangThai())) {
+        if (!"ChoThanhToan".equalsIgnoreCase(donHang.getTrangThai())) {
             throw new RuntimeException("Trạng thái không hợp lệ để xác nhận thanh toán");
         }
 
-        donHang.setTrangThai("Đang vận chuyển"); // hoặc "Đang vận chuyển"
+        donHang.setTrangThai("DangVanChuyen"); // hoặc "DangVanChuyen"
         donHang.setNgayCapNhat(LocalDateTime.now());
         donHangRepository.save(donHang);
     }

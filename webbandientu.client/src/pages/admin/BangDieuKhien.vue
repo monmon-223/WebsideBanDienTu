@@ -39,10 +39,10 @@
               <td class="fw-semibold text-primary">{{ order.maDonHang }}</td>
               <td class="text-muted">{{ order.tenNguoiMua || 'Khách hàng' }}</td>
               <td>{{ formatDate(order.ngayTao) }}</td>
-              <td>{{ formatCurrency(order.tongTien) }}</td>
+              <td>{{ formatCurrency(order.tongTienSauGiam) }}</td>
               <td>
                 <span :class="statusClass(order.trangThai)" class="badge rounded-pill px-3 py-2 fw-semibold small-text">
-                  {{ order.trangThai }}
+                  {{ getTrangThaiLabel(order.trangThai) }}
                 </span>
               </td>
               <td><a href="#" class="text-primary fw-semibold" @click.prevent="viewOrderDetails(order.maDonHang)">Xem</a></td>
@@ -67,8 +67,8 @@
           <div class="modal-body">
             <p><strong>Khách hàng:</strong> {{ selectedOrder.tenNguoiMua || 'Khách hàng' }}</p>
             <p><strong>Ngày đặt:</strong> {{ formatDate(selectedOrder.ngayTao) }}</p>
-            <p><strong>Tổng tiền:</strong> {{ formatCurrency(selectedOrder.tongTien) }}</p>
-            <p><strong>Trạng thái:</strong> {{ selectedOrder.trangThai }}</p>
+            <p><strong>Tổng tiền:</strong> {{ formatCurrency(selectedOrder.tongTienSauGiam) }}</p>
+            <p><strong>Trạng thái:</strong> {{ getTrangThaiLabel(selectedOrder.trangThai) }}</p>
             <h6>Chi tiết sản phẩm:</h6>
             <ul v-if="orderDetails.length">
               <li v-for="detail in orderDetails" :key="detail.maChiTiet" class="list-group-item d-flex align-items-center">
@@ -120,10 +120,10 @@
                     <td class="fw-semibold text-primary">{{ order.maDonHang }}</td>
                     <td class="text-muted">{{ order.tenNguoiMua || 'Khách hàng' }}</td>
                     <td>{{ formatDate(order.ngayTao) }}</td>
-                    <td>{{ formatCurrency(order.tongTien) }}</td>
+                    <td>{{ formatCurrency(order.tongTienSauGiam) }}</td>
                     <td>
                       <span :class="statusClass(order.trangThai)" class="badge rounded-pill px-3 py-2 fw-semibold small-text">
-                        {{ order.trangThai }}
+                        {{ getTrangThaiLabel(order.trangThai) }}
                       </span>
                     </td>
                     <td><a href="#" class="text-primary fw-semibold" @click.prevent="viewOrderDetails(order.maDonHang)">Xem</a></td>
@@ -218,11 +218,16 @@ const formatDate = (dateString) => {
 }
 
 const statusClass = (status) => {
-  if (status === 'Đã giao') return 'bg-success text-white'
-  if (status === 'Đang xử lý') return 'bg-warning text-dark'
-  if (status === 'Đang giao') return 'bg-info text-white'
-  return 'bg-secondary text-white'
+  switch (status) {
+    case 'DaGiao': return 'bg-success text-white'
+    case 'DangXuLy': return 'bg-warning text-dark'
+    case 'DangGiao':
+    case 'DangVanChuyen': return 'bg-info text-white'
+    case 'DaHuy': return 'bg-danger text-white'
+    default: return 'bg-secondary text-white'
+  }
 }
+
 
 const viewOrderDetails = async (maDonHang) => {
   try {
@@ -253,6 +258,20 @@ const fetchProductDetails = async (maSanPham) => {
   }
 }
 
+const getTrangThaiLabel = (status) => {
+  const map = {
+    ChoXuLy: 'Chờ xử lý',
+    ChoThanhToan: 'Chờ thanh toán',
+    DangVanChuyen: 'Đang vận chuyển',
+    DaGiao: 'Đã giao',
+    DaHuy: 'Huỷ đơn',
+    DangXuLy: 'Đang xử lý',
+    DangGiao: 'Đang giao'
+  }
+  return map[status] || status
+}
+
+
 const fetchProductImage = async (maSanPham) => {
   try {
     const response = await axios.get(`${API_BASE_URL}/media-san-pham/chinh/${maSanPham}`)
@@ -272,7 +291,7 @@ const showAllOrders = async () => {
       params: { fromDate: pastMonth.toISOString().split('T')[0], toDate: new Date().toISOString().split('T')[0] }
     })
     pastMonthOrders.value = response.data
-    monthlyRevenue.value = pastMonthOrders.value.reduce((sum, order) => sum + (order.tongTien || 0), 0)
+    monthlyRevenue.value = pastMonthOrders.value.reduce((sum, order) => sum + (order.tongTienSauGiam|| 0), 0)
     showAllOrdersModal.value = true
   } catch (error) {
     console.error('Error fetching past month orders:', error)
@@ -294,7 +313,7 @@ const fetchOrderDetails = async (maDonHang) => {
 const calculateSoldQuantities = async (orders) => {
   const soldQuantities = {}
   for (const order of orders) {
-    if (order.trangThai === 'Đã giao') {
+    if (order.trangThai === 'DaGiao') {
       const details = await fetchOrderDetails(order.maDonHang)
       details.forEach(detail => {
         soldQuantities[detail.maSanPham] = (soldQuantities[detail.maSanPham] || 0) + (detail.soLuong || 0)
@@ -321,7 +340,7 @@ const fetchDashboardData = async () => {
     const imagePromises = products.map(product => fetchMainImage(product.maSanPham))
     await Promise.all(imagePromises)
 
-    // Calculate sold quantities from order details for "Đã giao"
+    // Calculate sold quantities from order details for "DaGiao"
     const soldQuantities = await calculateSoldQuantities(orders)
 
     // Update products with sold quantities
@@ -339,7 +358,17 @@ const fetchDashboardData = async () => {
     statsCards.value = [
       { title: 'Tổng sản phẩm', value: products.length, icon: 'fas fa-box text-primary', iconContainer: 'rounded-circle bg-primary bg-opacity-10 d-flex align-items-center justify-content-center mx-auto mb-2' },
       { title: 'Đơn hàng mới', value: orders.length, icon: 'fas fa-shopping-cart text-success', iconContainer: 'rounded-circle bg-success bg-opacity-10 d-flex align-items-center justify-content-center mx-auto mb-2' },
-      { title: 'Doanh thu', value: formatCurrency(orders.reduce((sum, order) => sum + (order.tongTien || 0), 0)), icon: 'fas fa-dollar-sign text-warning', iconContainer: 'rounded-circle bg-warning bg-opacity-10 d-flex align-items-center justify-content-center mx-auto mb-2' },
+      {
+        title: 'Doanh thu',
+        value: formatCurrency(
+          orders
+            .filter(order => order.trangThai === 'DaGiao') // chỉ lấy đơn đã giao
+            .reduce((sum, order) => sum + (order.tongTienSauGiam || 0), 0)
+        ),
+        icon: 'fas fa-dollar-sign text-warning',
+        iconContainer: 'rounded-circle bg-warning bg-opacity-10 d-flex align-items-center justify-content-center mx-auto mb-2'
+      },
+
       { title: 'Khách hàng mới', value: new Set(orders.map(order => order.nguoiTaoId)).size, icon: 'fas fa-users text-info', iconContainer: 'rounded-circle bg-info bg-opacity-10 d-flex align-items-center justify-content-center mx-auto mb-2' }
     ]
 
@@ -348,12 +377,12 @@ const fetchDashboardData = async () => {
       .sort((a, b) => new Date(b.ngayTao) - new Date(a.ngayTao))
       .slice(0, 3)
       .map(order => ({
-        title: `Đơn hàng ${order.maDonHang} - ${order.trangThai}`,
+        title: `Đơn hàng ${order.maDonHang} - ${getTrangThaiLabel(order.trangThai)}`,
         time: formatDate(order.ngayTao),
-        icon: order.trangThai === 'Đã giao' ? 'fas fa-check' :
+        icon: order.trangThai === 'DaGiao' ? 'fas fa-check' :
               order.trangThai === 'Đang giao' ? 'fas fa-truck' :
               'fas fa-hourglass',
-        color: order.trangThai === 'Đã giao' ? '#d1fae5' :
+        color: order.trangThai === 'DaGiao' ? '#d1fae5' :
                order.trangThai === 'Đang giao' ? '#e0f2fe' : '#fef3c7'
       }))
   } catch (error) {
