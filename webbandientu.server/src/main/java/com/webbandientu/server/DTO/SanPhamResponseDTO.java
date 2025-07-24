@@ -22,6 +22,7 @@ public class SanPhamResponseDTO {
     private LocalDateTime ngayXoa;
     private List<ThongSoSanPhamResponseDTO> thongSoKyThuat;
     private List<ThongTinSanPhamDTO> thongTinSP;
+    private Long daBan;
 
 	public String getMaSanPham() {
 		return maSanPham;

@@ -11,6 +11,7 @@ public class KhuyenMaiDTO {
     private String tenKhuyenMai;
     private String maGiamGia;
     private BigDecimal phanTramGiam;
+    private Long soTienGiam;
     private LocalDateTime ngayBatDau;
     private LocalDateTime ngayKetThuc;
     private Integer gioiHanSuDung;

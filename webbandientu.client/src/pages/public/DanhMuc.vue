@@ -133,7 +133,15 @@
         <section>
           <div v-if="filteredProducts.length" class="row row-cols-2 row-cols-sm-2 row-cols-md-3 row-cols-lg-3 g-3 mb-4">
             <div class="col" v-for="p in filteredProducts" :key="p.maSanPham">
-              <SanPhamCard :product="p" />
+              <SanPhamCard
+                :sanPham="p"
+                mauChuDao="#dc3545"
+                :hienThiTraGop="true"
+                :hienThiGiamGia="true"
+                :hienThiThemVaoGio="true"
+                :hienThiYeuThich="true"
+                :hienThiDaBan="true"
+              />
             </div>
           </div>
           <p v-else class="text-muted mt-4 mb-4">Không có sản phẩm nào phù hợp</p>

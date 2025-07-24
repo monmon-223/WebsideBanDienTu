@@ -146,7 +146,7 @@
               <div class="form-check">
                 <input class="form-check-input" type="radio" value="express" v-model="form.shippingMethod"
                   id="express" />
-                <label class="form-check-label" for="express">Giao hàng nhanh (1 ngày) - +50.000₫</label>
+                <label class="form-check-label" for="express">Giao hàng nhanh (1 ngày) - 50.000₫</label>
               </div>
             </div>
           </div>
@@ -157,26 +157,22 @@
               <h5 class="card-title fw-bold">Phương thức thanh toán</h5>
 
               <div class="form-check mb-2">
-                <input class="form-check-input" type="radio" value="cod" v-model="form.phuongThucThanhToan" checked
-                  id="cod" />
+                <input class="form-check-input" type="radio" value="cod" v-model="form.phuongThucThanhToan" checked id="cod" />
                 <label class="form-check-label" for="cod">Thanh toán khi nhận hàng (COD)</label>
               </div>
 
               <div class="form-check mb-2">
-                <input class="form-check-input" type="radio" value="bank" v-model="form.phuongThucThanhToan"
-                  id="bank" />
+                <input class="form-check-input" type="radio" value="bank" v-model="form.phuongThucThanhToan" id="bank" />
                 <label class="form-check-label" for="bank">Chuyển khoản ngân hàng</label>
               </div>
 
               <div class="form-check mb-2">
-                <input class="form-check-input" type="radio" value="ewallet" v-model="form.phuongThucThanhToan"
-                  id="ewallet" />
+                <input class="form-check-input" type="radio" value="ewallet" v-model="form.phuongThucThanhToan" id="ewallet" />
                 <label class="form-check-label" for="ewallet">Ví điện tử (Momo, ZaloPay,...)</label>
               </div>
 
               <div class="form-check">
-                <input class="form-check-input" type="radio" value="card" v-model="form.phuongThucThanhToan"
-                  id="card" />
+                <input class="form-check-input" type="radio" value="card" v-model="form.phuongThucThanhToan" id="card" />
                 <label class="form-check-label" for="card">Thẻ tín dụng/ghi nợ (Visa, MasterCard,...)</label>
               </div>
             </div>
@@ -196,8 +192,7 @@
             <h5 class="card-title fw-bold">Tóm tắt đơn hàng</h5>
             <!-- Sản phẩm -->
             <div v-for="item in selectedItems" :key="item.maChiTiet" class="d-flex align-items-center mb-3">
-              <img :src=getImageSrc(item.anhChinh) class="me-2 rounded"
-                style="width: 60px; height: 60px; object-fit: cover;" />
+              <img :src=getImageSrc(item.anhChinh) class="me-2 rounded" style="width: 60px; height: 60px; object-fit: cover;" />
               <div class="flex-grow-1">
                 <p class="mb-0 fw-medium">{{ item.tenSanPham }}</p>
                 <small class="text-muted">Số lượng: {{ item.soLuong }}</small>
@@ -219,11 +214,24 @@
               <span v-if="form.shippingMethod === 'express'">50.000₫</span>
               <span v-else>Miễn phí</span>
             </div>
+            <div v-if="discountAmount > 0" class="d-flex justify-content-between mb-2 text-success">
+              <span>Giảm giá</span>
+              <span>-{{ discountAmount.toLocaleString() }}₫</span>
+            </div>
+
 
             <div class="mt-3 mb-3">
               <input type="text" class="form-control mb-2" placeholder="Mã giảm giá" v-model="discountCode" />
               <button type="button" class="btn btn-outline-primary w-100" @click="applyDiscount">Áp dụng</button>
+
+              <div v-if="discountAmount > 0" class="text-success mt-2 fw-medium text-center">
+                Ưu đãi được kích hoạt – Bạn được giảm 
+                <span v-if="isPercentDiscount">{{ appliedDiscount?.phanTramGiam }}%</span>
+                <span v-else>{{ discountAmount.toLocaleString() }}₫</span>!
+              </div>
+
             </div>
+
 
             <hr />
 
@@ -280,6 +288,7 @@ const subtotal = ref(0);
 const discountCode = ref("");
 const discountAmount = ref(0);
 const submitAttempted = ref(false);
+const appliedDiscount = ref(null);
 
 const API_BASE = import.meta.env.VITE_IMAGE_BASE_URL || "http://localhost:8080";
 
@@ -410,25 +419,62 @@ const total = computed(() => {
 });
 
 // --- Áp mã giảm giá ---
+const isPercentDiscount = ref(false);
+
 const applyDiscount = async () => {
-  if (!discountCode.value || discountCode.value.trim() === "") {
+  if (!discountCode.value.trim()) {
     Swal.fire("Lỗi", "Vui lòng nhập mã giảm giá!", "warning");
     return;
   }
 
   try {
-    const res = await api.get(`/don-hang/kiem-tra-ma-giam/${discountCode.value.trim()}`);
-    const { phanTramGiam, moTa } = res;
+    const res = await api.get("/don-hang/khuyen-mai/apply", {
+      params: { maGiamGia: discountCode.value.trim() }
+    });
 
-    const giam = (subtotal.value * phanTramGiam) / 100;
-    discountAmount.value = Math.round(giam);
+    const response = res?.data ?? res; // dùng .data nếu có, fallback sang res
 
-    Swal.fire("Thành công!", `Đã áp dụng mã giảm ${phanTramGiam}%: ${moTa}`, "success");
-  } catch (err) {
+    const km = response;
+    appliedDiscount.value = km;
+
+    let discount = 0;
+
+    if (km.phanTramGiam && km.phanTramGiam > 0) {
+      discount = Math.round(subtotal.value * km.phanTramGiam / 100);
+      isPercentDiscount.value = true;
+    } else if (km.soTienGiam && km.soTienGiam > 0) {
+      discount = km.soTienGiam;
+      isPercentDiscount.value = false;
+    }
+
+
+    if (discount <= 0) {
+      discountAmount.value = 0;
+      Swal.fire("Lưu ý", "Mã giảm giá không có giá trị.", "info");
+      return;
+    }
+
+    discountAmount.value = discount;
+
+    Swal.fire(
+      "Thành công",
+      `Đã áp dụng mã "${km.maGiamGia}" giảm ${
+        km.phanTramGiam && km.phanTramGiam > 0
+          ? km.phanTramGiam + "%"
+          : km.soTienGiam.toLocaleString() + "₫"
+      }`,
+      "success"
+    );
+
+  } catch (error) {
     discountAmount.value = 0;
 
-    const message = err?.data?.message || "Mã giảm giá không hợp lệ!";
-    Swal.fire("Lỗi", message, "error");
+    const msg =
+      error?.response?.data?.message ||
+      error?.message ||
+      "Không thể áp dụng mã giảm giá!";
+
+    Swal.fire("Lỗi", msg, "error");
   }
 };
 
@@ -477,12 +523,11 @@ const submitOrder = async () => {
         diaChiGiaoHang: fullAddress
       },
       items: checkData,
-      tongTien: total.value,
-      phuongThucThanhToan: form.value.phuongThucThanhToan,
-      maGiamGia: discountCode.value // ✅ phải có!
+      tongTienTruocGiam: subtotal.value,      // Trước khi áp mã giảm giá
+      soTienGiam: discountAmount.value,       // Tiền giảm
+      tongTienSauGiam: total.value,      
+      phuongThucThanhToan: form.value.phuongThucThanhToan
     };
-
-
 
     if (form.value.phuongThucThanhToan === "cod") {
       await api.post("/don-hang/tao-don-hang-cod", requestPayload);
@@ -521,17 +566,17 @@ const goBack = () => {
   border-bottom: 1px solid #eee;
   padding-bottom: 10px;
 }
-
 /* Nếu bạn dùng scoped, thêm ::v-deep */
 .v-select:hover {
-  background-color: #f1f1f162;
-  /* Màu nền khi hover */
-  color: #333;
-  /* Màu chữ khi hover */
+  background-color: #f1f1f162; /* Màu nền khi hover */
+  color: #333;              /* Màu chữ khi hover */
   cursor: pointer;
 }
-
 .v-select {
   cursor: pointer;
 }
+
+
+
+
 </style>

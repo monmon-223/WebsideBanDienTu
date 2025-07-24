@@ -10,6 +10,9 @@ import Toast from "vue-toastification";
 import "vue-toastification/dist/index.css";
 import axios from 'axios';
 import GoogleSignInPlugin from 'vue3-google-signin'
+import Dragscroll from 'vue3-dragscroll';
+
+
 
 
 // ✅ Thiết lập mặc định token cho mọi request
@@ -32,6 +35,7 @@ const toastOptions = {
 
 // ✅ Tạo app trước
 const app = createApp(App);
+app.use(Dragscroll);
 
 // ✅ Cung cấp router để Toast và các component không thuộc route dùng được
 app.provide('router', router); // 👈 Thêm dòng này

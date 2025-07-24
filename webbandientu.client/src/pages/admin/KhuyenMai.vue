@@ -28,9 +28,28 @@
                 <label class="form-label">Mã Giảm Giá</label>
                 <input v-model="formData.maGiamGia" type="text" class="form-control" required />
               </div>
-              <div class="mb-3">
-                <label class="form-label">Phần Trăm Giảm (%)</label>
-                <input v-model.number="formData.phanTramGiam" type="number" step="0.01" min="0" max="100" class="form-control" required />
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="form-label">Giảm theo phần trăm (%)</label>
+                  <input
+                    v-model.number="formData.phanTramGiam"
+                    type="number"
+                    class="form-control"
+                    :disabled="formData.soTienGiam > 0"
+                    min="0"
+                    max="100"
+                  />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Giảm theo số tiền (VND)</label>
+                  <input
+                    v-model.number="formData.soTienGiam"
+                    type="number"
+                    class="form-control"
+                    :disabled="formData.phanTramGiam > 0"
+                    min="0"
+                  />
+                </div>
               </div>
               <div class="mb-3">
                 <label class="form-label">Ngày Bắt Đầu</label>
@@ -64,6 +83,7 @@
               <th>Tên Khuyến Mãi</th>
               <th>Mã Giảm Giá</th>
               <th>Phần Trăm Giảm (%)</th>
+              <th>Số Tiền Giảm (VNĐ)</th>
               <th>Ngày Bắt Đầu</th>
               <th>Ngày Kết Thúc</th>
               <th>Giới Hạn Sử Dụng</th>
@@ -75,7 +95,8 @@
               <td>{{ item.maKhuyenMai }}</td>
               <td>{{ item.tenKhuyenMai }}</td>
               <td>{{ item.maGiamGia }}</td>
-              <td>{{ item.phanTramGiam }}</td>
+              <td>{{ item.phanTramGiam ? item.phanTramGiam.toLocaleString() + ' %' : '—' }}</td>
+              <td>{{ item.soTienGiam ? item.soTienGiam.toLocaleString() + ' ₫' : '—' }}</td>
               <td>{{ formatDate(item.ngayBatDau) }}</td>
               <td>{{ formatDate(item.ngayKetThuc) }}</td>
               <td>{{ item.gioiHanSuDung || 'N/A' }}</td>
@@ -126,6 +147,7 @@
               <li class="list-group-item"><strong>Mã Khuyến Mãi:</strong> {{ deleteItem.maKhuyenMai }}</li>
               <li class="list-group-item"><strong>Tên Khuyến Mãi:</strong> {{ deleteItem.tenKhuyenMai }}</li>
               <li class="list-group-item"><strong>Mã Giảm Giá:</strong> {{ deleteItem.maGiamGia }}</li>
+              <li class="list-group-item"><strong>Số Tiền Giảm:</strong> {{ deleteItem.soTienGiam ? deleteItem.soTienGiam.toLocaleString() + ' ₫' : '—' }}</li>
               <li class="list-group-item"><strong>Phần Trăm Giảm:</strong> {{ deleteItem.phanTramGiam }}%</li>
               <li class="list-group-item"><strong>Ngày Bắt Đầu:</strong> {{ formatDate(deleteItem.ngayBatDau) }}</li>
               <li class="list-group-item"><strong>Ngày Kết Thúc:</strong> {{ formatDate(deleteItem.ngayKetThuc) }}</li>
@@ -154,6 +176,7 @@ export default {
         tenKhuyenMai: '',
         maGiamGia: '',
         phanTramGiam: null,
+        soTienGiam: null, 
         ngayBatDau: '',
         ngayKetThuc: '',
         gioiHanSuDung: null
@@ -196,6 +219,7 @@ export default {
         tenKhuyenMai: this.formData.tenKhuyenMai,
         maGiamGia: this.formData.maGiamGia,
         phanTramGiam: this.formData.phanTramGiam,
+        soTienGiam: this.formData.soTienGiam,
         ngayBatDau: this.formData.ngayBatDau ? new Date(this.formData.ngayBatDau + 'T00:00:00') : null,
         ngayKetThuc: this.formData.ngayKetThuc ? new Date(this.formData.ngayKetThuc + 'T23:59:59') : null,
         gioiHanSuDung: this.formData.gioiHanSuDung
@@ -221,7 +245,8 @@ export default {
       this.formData = {
         tenKhuyenMai: item.tenKhuyenMai,
         maGiamGia: item.maGiamGia,
-        phanTramGiam: item.phanTramGiam,
+        phanTramGiam: item.phanTramGiam || null,
+        soTienGiam: item.soTienGiam || null,
         ngayBatDau: this.formatDate(item.ngayBatDau),
         ngayKetThuc: this.formatDate(item.ngayKetThuc),
         gioiHanSuDung: item.gioiHanSuDung || null

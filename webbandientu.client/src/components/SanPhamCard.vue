@@ -1,65 +1,90 @@
 <template>
-  <RouterLink :to="`/san-pham/${product.maSanPham}`" class="text-decoration-none">
+  <RouterLink :to="`/san-pham/${sanPham.maSanPham}`" class="text-decoration-none">
     <div class="card h-100 border-0 rounded-4 position-relative hover-effect product-card">
-      <!-- Badge giảm giá & trả góp -->
+      <!-- Góc giảm giá & trả góp -->
       <div class="d-flex justify-content-between">
         <div class="px-0">
           <div
-            v-if="product.giaKhuyenMai && product.gia > product.giaKhuyenMai"
+            v-if="hienThiGiamGia && sanPham.giaKhuyenMai && sanPham.gia > sanPham.giaKhuyenMai"
             class="product__price--percent"
           >
-            Giảm {{ Math.round((1 - product.giaKhuyenMai / product.gia) * 100) }}%
+            Giảm {{ Math.round((1 - sanPham.giaKhuyenMai / sanPham.gia) * 100) }}%
           </div>
         </div>
         <div class="px-1 pt-0">
-          <div class="installment-badge">Trả góp 0%</div>
+          <div v-if="hienThiTraGop" class="installment-badge">Trả góp 0%</div>
         </div>
-        
+      </div>
 
+
+      <!-- Nổi bật / Bán chạy -->
+      <div
+        v-if="nhanNoiBat"
+        class="ribbon-sale hover-shake position-absolute rounded-4 text-white text-center fw-bold px-3 py-1"
+        :style="{ backgroundColor: mauChuDao }"
+        style="width: 100px;" 
+      >
+        {{ nhanNoiBat }}
       </div>
-      <div class="ribbon-sale position-absolute text-white text-center fw-bold px-3 py-1">
-          BÁN CHẠY
-      </div>
+
+      
+
 
       <!-- Ảnh -->
       <img
-        :src="getImageSrc(product.anhChinh)"
+        :src="layAnh(sanPham.anhChinh)"
         class="card-img-top rounded-top-4 product-img-small"
-        :alt="product.tenSanPham"
+        :alt="sanPham.tenSanPham"
       />
 
       <div class="card-body d-flex flex-column">
-        <h5 class="card-title text-dark fw-semibold tensp" style="min-height: 48px;" >
-          {{ product.tenSanPham }}
+        <h5 class="card-title text-dark fw-semibold tensp" style="min-height: 48px;">
+          {{ sanPham.tenSanPham }}
         </h5>
         <p class="card-text text-danger fw-bold mb-3">
           <span class="gia-khuyen-mai">
-            {{ formatPrice(product.giaKhuyenMai || product.gia) }}₫
+            {{ dinhDangGia(sanPham.giaKhuyenMai || sanPham.gia) }}₫
           </span>
           <span
-            v-if="product.giaKhuyenMai && product.gia > product.giaKhuyenMai"
+            v-if="sanPham.giaKhuyenMai && sanPham.gia > sanPham.giaKhuyenMai"
             class="text-muted text-decoration-line-through ms-2"
           >
-            {{ formatPrice(product.gia) }}₫
+            {{ dinhDangGia(sanPham.gia) }}₫
           </span>
         </p>
+        
+        <p
+          v-if="hienThiDaBan && sanPham.daBan > 0"
+          class="text-muted small mb-1 d-flex align-items-center gap-1"
+        >
+          <i class="fas fa-fire text-danger"></i> Đã bán: {{ sanPham.daBan.toLocaleString('vi-VN') }}
+        </p>
+
+
+
         <div class="info-box bg-light p-1 rounded mb-2 small text-muted">
           Không phí chuyển đổi khi trả góp 0% qua thẻ tín dụng kỳ hạn 3–6 tháng
         </div>
+
         <div class="d-flex justify-content-between align-items-center mt-auto">
           <button
+            v-if="hienThiThemVaoGio"
             class="btn add-to-cart-btn d-flex align-items-center justify-content-center gap-1 rounded-3"
-            @click.stop.prevent="handleAddToCart"
+            @click.stop.prevent="xuLyThemVaoGio"
+            :style="{ backgroundColor: mauChuDao, borderColor: mauChuDao }"
           >
             <i class="fas fa-cart-plus"></i> <span>Thêm vào giỏ</span>
           </button>
 
-          <span class="text-secondary small heart-container d-flex align-items-center gap-1">
+          <span
+            v-if="hienThiYeuThich"
+            class="text-secondary small heart-container d-flex align-items-center gap-1"
+          >
             Yêu thích
             <i
-              :class="['heart-icon', isHover ? 'fa-solid' : 'fa-regular', 'fa-heart']"
-              @mouseenter="isHover = true"
-              @mouseleave="isHover = false"
+              :class="['heart-icon', laHover ? 'fa-solid' : 'fa-regular', 'fa-heart']"
+              @mouseenter="laHover = true"
+              @mouseleave="laHover = false"
             ></i>
           </span>
         </div>
@@ -74,84 +99,86 @@ import { api } from "@/services/api";
 import { useToast } from "vue-toastification";
 import AddedToCartToast from "./AddedToCartToast.vue";
 import { useRouter } from "vue-router";
+
 const router = useRouter();
+const thongBao = useToast();
+const laHover = ref(false);
+const taiLaiSoLuongGio = inject("loadCartCount");
 
-const loadCartCount = inject("loadCartCount");
-
-const toast = useToast();
-const isHover = ref(false);
-const API_BASE = import.meta.env.VITE_IMAGE_BASE_URL || 'http://localhost:8080';
+const API_ANH = import.meta.env.VITE_IMAGE_BASE_URL || "http://localhost:8080";
 
 const props = defineProps({
-  product: {
-    type: Object,
-    required: true,
-  },
+  sanPham: { type: Object, required: true },
+
+  // Tuỳ chỉnh
+  mauChuDao: { type: String, default: "#007bff" },
+  nhanNoiBat: { type: String, default: "" },
+
+  // Các tính năng hiển thị
+  hienThiTraGop: { type: Boolean, default: true },
+  hienThiGiamGia: { type: Boolean, default: true },
+  hienThiThemVaoGio: { type: Boolean, default: true },
+  hienThiYeuThich: { type: Boolean, default: true },
+  hienThiDaBan: { type: Boolean, default: true },
 });
 
-const formatPrice = (price) => {
-  return new Intl.NumberFormat("vi-VN").format(price);
+const dinhDangGia = (gia) => {
+  return new Intl.NumberFormat("vi-VN").format(gia);
 };
 
-const handleAddToCart = async () => {
+const xuLyThemVaoGio = async () => {
   try {
     const token = localStorage.getItem("token");
     if (!token) {
-      toast.error("Vui lòng đăng nhập để thêm vào giỏ hàng!");
+      thongBao.error("Vui lòng đăng nhập để thêm vào giỏ hàng!");
       return;
     }
 
-    await api.post("/gio-hang/add", {
-      maSanPham: props.product.maSanPham,
-      soLuong: 1,
-    }, {
-      headers: {
-        Authorization: `Bearer ${token}`
+    await api.post(
+      "/gio-hang/add",
+      {
+        maSanPham: props.sanPham.maSanPham,
+        soLuong: 1,
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
       }
-    });
-    await loadCartCount();
+    );
 
-    // ✅ Lấy lại giỏ hàng mới
+    await taiLaiSoLuongGio();
+
     const res = await api.get(`/gio-hang`);
-    const addedItem = res.find(item => item.maSanPham === props.product.maSanPham);
+    const daThem = res.find((item) => item.maSanPham === props.sanPham.maSanPham);
 
-    if (addedItem) {
-      // Lấy danh sách đã chọn cũ
-      let selected = JSON.parse(localStorage.getItem("selectedItems")) || [];
-
-      // Nếu chưa có thì thêm
-      if (!selected.includes(addedItem.maChiTiet)) {
-        selected.push(addedItem.maChiTiet);
-        localStorage.setItem("selectedItems", JSON.stringify(selected));
+    if (daThem) {
+      let danhSachChon = JSON.parse(localStorage.getItem("selectedItems")) || [];
+      if (!danhSachChon.includes(daThem.maChiTiet)) {
+        danhSachChon.push(daThem.maChiTiet);
+        localStorage.setItem("selectedItems", JSON.stringify(danhSachChon));
       }
     }
 
-    toast.success({
+    thongBao.success({
       component: AddedToCartToast,
-      props: {
-        router: router,
-      },
+      props: { router },
     });
-
-  } catch (error) {
-    toast.error("Thêm giỏ hàng thất bại!");
-    console.error("Lỗi thêm giỏ hàng:", error);
+  } catch (err) {
+    thongBao.error("Thêm vào giỏ hàng thất bại!");
+    console.error("Lỗi thêm vào giỏ:", err);
   }
 };
 
-
-// Kiểm tra xem chuỗi ảnh có bắt đầu bằng "http", "https" hoặc "//" không
-const getImageSrc = (anhChinh) => {
+const layAnh = (anhChinh) => {
   if (!anhChinh) {
     return "https://cdnv2.tgdd.vn/mwg-static/common/News/1569924/9.jpg";
   }
-  const isLink = anhChinh.startsWith("http") || anhChinh.startsWith("//");
-  if (isLink) {
-    return anhChinh;
-  }
-  return `${API_BASE}/${anhChinh}`;
+  const laLink = anhChinh.startsWith("http") || anhChinh.startsWith("//");
+  return laLink ? anhChinh : `${API_ANH}/${anhChinh}`;
 };
 </script>
+
 <style scoped>
 
 .tensp:hover {
@@ -310,7 +337,7 @@ const getImageSrc = (anhChinh) => {
 }
 
 .ribbon-sale {
-  top: 0.5rem;
+  top: 0.6rem;
   right: -1rem;
   background-color: #dc3545; /* tương đương bg-red-500 */
   font-size: 0.75rem; /* text-xs */

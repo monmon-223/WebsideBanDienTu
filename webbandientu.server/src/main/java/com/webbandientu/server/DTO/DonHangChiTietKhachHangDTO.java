@@ -15,7 +15,9 @@ public class DonHangChiTietKhachHangDTO {
     private String diaChiGiaoHang;
     private String phuongThucGiaoHang;
     private String phuongThucThanhToan;
-    private Long tongTien;
+    private Long tongTienTruocGiam;
+    private Long soTienGiam;
+    private Long tongTienSauGiam;
     private String noiDungChuyenKhoan;
 
     // ---- Danh sách chi tiết sản phẩm trong đơn ----
@@ -110,13 +112,7 @@ public class DonHangChiTietKhachHangDTO {
 		this.phuongThucThanhToan = phuongThucThanhToan;
 	}
 
-	public Long getTongTien() {
-		return tongTien;
-	}
 
-	public void setTongTien(Long tongTien) {
-		this.tongTien = tongTien;
-	}
 
 	public String getNoiDungChuyenKhoan() {
 		return noiDungChuyenKhoan;

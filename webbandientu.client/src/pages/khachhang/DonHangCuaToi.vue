@@ -109,7 +109,7 @@
                     'status-badge',
                     getStatusClass(order.trangThai)
                   ]" style="font-size: 0.85rem;">
-                    {{ order.trangThai }}
+                    {{ getTrangThaiLabel(order.trangThai) }}
                   </span>
                 </h5>
                 <p class="text-muted mb-1">Đặt ngày {{ formatDate(order.ngayTao) }}</p>
@@ -117,7 +117,7 @@
               </div>
 
               <div class="text-end d-flex flex-column justify-content-between">
-                <p class="fw-bold fs-5 text-dark mt-auto">{{ formatCurrency(order.tongTien) }}</p>
+                <p class="fw-bold fs-5 text-dark mt-auto">{{ formatCurrency(order.tongTienSauGiam) }}</p>
               </div>
             </div>
 
@@ -150,7 +150,7 @@
         <div class="d-flex justify-content-between align-items-center mb-3">
           <h4 class="fw-bold">Order #{{ selectedOrder.maDonHang }}</h4>
           <span :class="['badge px-3 py-2 rounded-pill', getStatusClass(selectedOrder.trangThai)]">
-            {{ selectedOrder.trangThai }}
+            {{ getTrangThaiLabel(selectedOrder.trangThai) }}
           </span>
         </div>
 
@@ -192,15 +192,26 @@
         </div>
 
         <!-- Tổng cộng -->
-        <div class="mt-4 border-top pt-3 d-flex justify-content-between align-items-center">
-          <span class="fw-semibold">Tổng cộng</span>
-          <span class="fw-bold text-primary fs-5">{{ formatCurrency(selectedOrder.tongTien) }}</span>
+        <div class="mt-4 border-top pt-3">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span>Tổng tiền trước giảm</span>
+            <span class="fw-semibold">{{ formatCurrency(selectedOrder.tongTienTruocGiam) }}</span>
+          </div>
+          <div class="d-flex justify-content-between align-items-center mb-2 text-danger">
+            <span>Giảm giá</span>
+            <span>-{{ formatCurrency(selectedOrder.soTienGiam) }}</span>
+          </div>
+          <div class="d-flex justify-content-between align-items-center border-top pt-2">
+            <span class="fw-semibold">Tổng cộng</span>
+            <span class="fw-bold text-primary fs-5">{{ formatCurrency(selectedOrder.tongTienSauGiam) }}</span>
+          </div>
         </div>
+
 
         <!-- Nút -->
         <button class="btn btn-primary w-100 mt-3">Theo dõi đơn hàng</button>
 
-        <button v-if="selectedOrder.trangThai === 'Chờ xử lý' || selectedOrder.trangThai === 'Chờ thanh toán'"
+        <button v-if="selectedOrder.trangThai === 'ChoXuLy' || selectedOrder.trangThai === 'ChoThanhToan'"
           class="btn btn-outline-danger w-100 mt-2" @click="huyDonHang(selectedOrder)">
           Hủy đơn hàng
         </button>
@@ -240,16 +251,31 @@ export default {
       this.selectedOrder = order;
     },
 
+    getTrangThaiLabel(status) {
+      const map = {
+        ChoXuLy: 'Chờ xử lý',
+        ChoThanhToan: 'Chờ thanh toán',
+        DangVanChuyen: 'Đang vận chuyển',
+        DaGiao: 'Đã giao',
+        DaHuy: 'Đã hủy',
+        'Đã Thanh Toán - Đang vận chuyển': 'Đã Thanh Toán - Đang vận chuyển' // nếu cần giữ nguyên
+      };
+      return map[status] || status;
+    },
+
 
     getStatusClass(status) {
-      if (status === "Đã giao") return "bg-success text-white";
-      if (status === "Đã hủy") return "bg-danger text-white";
-      if (status === "Chờ xử lý") return "bg-warning text-dark";
-      if (status === "Chờ thanh toán") return "bg-info text-white";
-      if (status === "Đang vận chuyển") return "bg-primary text-white";
-      if (status === "Đã Thanh Toán - Đang vận chuyển") return "bg-primary text-white";
-      return "bg-secondary text-white";
+      switch (status) {
+        case 'DaGiao': return 'bg-success text-white';
+        case 'DaHuy': return 'bg-danger text-white';
+        case 'ChoXuLy': return 'bg-warning text-dark';
+        case 'ChoThanhToan': return 'bg-info text-white';
+        case 'DangVanChuyen': return 'bg-primary text-white';
+        case 'Đã Thanh Toán - Đang vận chuyển': return 'bg-primary text-white';
+        default: return 'bg-secondary text-white';
+      }
     },
+
     formatCurrency(value) {
       if (!value) return "0₫";
       return new Intl.NumberFormat("vi-VN", {
@@ -301,6 +327,7 @@ export default {
         console.error("Lỗi lấy đơn hàng:", error);
       }
     },
+
     filterByStatus(status) {
       this.currentStatus = status;
       this.fetchOrders();
@@ -319,7 +346,7 @@ export default {
         try {
           // Chỉ gửi trường cần thiết
           await api.put(`/don-hang/${donHang.maDonHang}/trang-thai`, {
-            trangThai: "Đã hủy"
+            trangThai: "DaHuy"
           });
 
           this.selectedOrder = null;

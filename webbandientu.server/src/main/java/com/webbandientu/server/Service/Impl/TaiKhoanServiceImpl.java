@@ -125,7 +125,7 @@ public class TaiKhoanServiceImpl implements TaiKhoanService {
                         newInfo.setTaiKhoan(taiKhoan);
                         newInfo.setHoTen(taiKhoan.getEmail());
                         newInfo.setDienThoai("");
-                        newInfo.setGioiTinh("Khac");
+                        newInfo.setGioiTinh("");
                         return newInfo;
                     });
 

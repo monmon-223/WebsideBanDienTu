@@ -107,7 +107,17 @@
 
     <div v-else class="row g-3">
       <div v-for="sp in results" :key="sp.maSanPham" class="col-6 col-md-4 col-lg-3">
-        <SanPhamCard :product="sp" />
+        
+        <SanPhamCard
+            :sanPham="sp"
+            nhanNoiBat="MỚI"
+            mauChuDao="#198754"
+            :hienThiGiamGia="true"
+            :hienThiTraGop="true"
+            :hienThiThemVaoGio="true"
+            :hienThiYeuThich="true"
+            :hienThiDaBan="true"
+          />
       </div>
     </div>
   </div>

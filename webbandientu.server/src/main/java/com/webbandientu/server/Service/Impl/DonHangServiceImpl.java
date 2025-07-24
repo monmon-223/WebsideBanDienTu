@@ -1,16 +1,9 @@
 package com.webbandientu.server.Service.Impl;
 
-import com.webbandientu.server.DTO.DonHangChiTietKhachHangDTO;
-import com.webbandientu.server.DTO.DonHangResponseDTO;
-import com.webbandientu.server.DTO.KiemTraTonKhoDTO;
-import com.webbandientu.server.DTO.TaoDonHangRequestDTO;
-import com.webbandientu.server.Entity.*;
-import com.webbandientu.server.Repository.*;
-import com.webbandientu.server.Security.JwtTokenUtil;
-import com.webbandientu.server.Service.DonHangService;
-import com.webbandientu.server.Service.MediaSanPhamService;
-
-import jakarta.servlet.http.HttpServletRequest;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -18,10 +11,28 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Optional;
+import com.webbandientu.server.DTO.DonHangChiTietKhachHangDTO;
+import com.webbandientu.server.DTO.DonHangResponseDTO;
+import com.webbandientu.server.DTO.KiemTraTonKhoDTO;
+import com.webbandientu.server.DTO.TaoDonHangRequestDTO;
+import com.webbandientu.server.Entity.ChiTietDonHangEntity;
+import com.webbandientu.server.Entity.ChiTietGioHangEntity;
+import com.webbandientu.server.Entity.DonHangEntity;
+import com.webbandientu.server.Entity.GioHangEntity;
+import com.webbandientu.server.Entity.MediaSanPhamEntity;
+import com.webbandientu.server.Entity.SanPhamEntity;
+import com.webbandientu.server.Entity.TaiKhoanEntity;
+import com.webbandientu.server.Repository.ChiTietDonHangRepository;
+import com.webbandientu.server.Repository.ChiTietGioHangRepository;
+import com.webbandientu.server.Repository.DonHangRepository;
+import com.webbandientu.server.Repository.GioHangRepository;
+import com.webbandientu.server.Repository.SanPhamRepository;
+import com.webbandientu.server.Repository.TaiKhoanRepository;
+import com.webbandientu.server.Security.JwtTokenUtil;
+import com.webbandientu.server.Service.DonHangService;
+import com.webbandientu.server.Service.MediaSanPhamService;
+
+import jakarta.servlet.http.HttpServletRequest;
 
 @Service
 public class DonHangServiceImpl implements DonHangService {
@@ -43,9 +54,6 @@ public class DonHangServiceImpl implements DonHangService {
     
     @Autowired
     private ChiTietDonHangRepository chiTietDonHangRepository;
-    
-    @Autowired
-    private KhuyenMaiRepository khuyenMaiRepository;
 
     @Override
     public DonHangEntity createDonHang(DonHangEntity donHang) {
@@ -75,14 +83,11 @@ public class DonHangServiceImpl implements DonHangService {
             throw new RuntimeException("Không có sản phẩm nào được chọn");
         }
 
-        BigDecimal tongTien = chiTietChon.stream()
-                .map(ct -> {
-                    BigDecimal gia = ct.getSanPham().getGiaKhuyenMai() != null
-                            ? ct.getSanPham().getGiaKhuyenMai()
-                            : ct.getSanPham().getGia();
-                    return gia.multiply(BigDecimal.valueOf(ct.getSoLuong()));
-                })
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        Long truocGiam = request.getTongTienTruocGiam() != null ? request.getTongTienTruocGiam() : 0L;
+        Long sauGiam = request.getTongTienSauGiam() != null ? request.getTongTienSauGiam() : 0L;
+        Long giam = request.getSoTienGiam() != null ? request.getSoTienGiam() : (truocGiam - sauGiam);
+
+
 
         DonHangEntity donHang = new DonHangEntity();
         donHang.setTaiKhoan(currentUser);
@@ -90,38 +95,19 @@ public class DonHangServiceImpl implements DonHangService {
         donHang.setNgayTao(LocalDateTime.now());
         donHang.setTrangThai(
             request.getPhuongThucThanhToan().equalsIgnoreCase("cod") 
-                ? "Chờ xử lý" 
-                : "Chờ thanh toán"
+                ? "ChoXuLy" 
+                : "ChoThanhToan"
         );
         donHang.setDiaChiGiaoHang(request.getUserInfo().getDiaChiGiaoHang());
         donHang.setPhuongThucGiaoHang("NhanTaiNha");
         donHang.setPhuongThucThanhToan(request.getPhuongThucThanhToan());
+        donHang.setTongTienTruocGiam(truocGiam);
+        donHang.setSoTienGiam(giam);
+        donHang.setTongTienSauGiam(sauGiam);
 
-        // Xử lý mã giảm giá
-        String maGiamGia = request.getMaGiamGia();
-        if (maGiamGia != null && !maGiamGia.trim().isEmpty()) {
-            Optional<KhuyenMaiEntity> optional = khuyenMaiRepository.findByMaGiamGiaAndLaHoatDongTrueAndDaXoaFalse(maGiamGia);
-            if (optional.isPresent()) {
-                KhuyenMaiEntity km = optional.get();
-                LocalDateTime now = LocalDateTime.now();
 
-                boolean validTime = !now.isBefore(km.getNgayBatDau()) && !now.isAfter(km.getNgayKetThuc());
-                boolean hasLimit = km.getGioiHanSuDung() == null || km.getGioiHanSuDung() > 0;
 
-                if (validTime && hasLimit) {
-                    BigDecimal giam = tongTien.multiply(km.getPhanTramGiam().divide(BigDecimal.valueOf(100)));
-                    tongTien = tongTien.subtract(giam);
-                    donHang.setKhuyenMai(km);
 
-                    if (km.getGioiHanSuDung() != null) {
-                        km.setGioiHanSuDung(km.getGioiHanSuDung() - 1);
-                        khuyenMaiRepository.save(km);
-                    }
-                }
-            }
-        }
-
-        donHang.setTongTien(tongTien.longValue());
 
         DonHangEntity savedDonHang = donHangRepository.save(donHang);
         savedDonHang.setNoiDungChuyenKhoan("thanhtoan_" + currentUser.getMaTaiKhoan() + "_" + savedDonHang.getMaDonHang());
@@ -149,12 +135,17 @@ public class DonHangServiceImpl implements DonHangService {
             chiTietDonHang.setNguoiTao(currentUser);
             chiTietDonHang.setNgayTao(LocalDateTime.now());
 
+
             chiTietDonHangRepository.save(chiTietDonHang);
         }
 
         chiTietGioHangRepository.deleteAll(chiTietChon);
+
         return savedDonHang;
     }
+
+
+
 
     @Override
     @Transactional
@@ -246,18 +237,18 @@ public class DonHangServiceImpl implements DonHangService {
     }
 
     
-    @Override
-    public String taoUrlThanhToan(DonHangEntity donHang) {
-        String baseUrl;
-        if ("momo".equalsIgnoreCase(donHang.getPhuongThucThanhToan())) {
-            baseUrl = "https://momo.vn/pay";
-        } else if ("bank".equalsIgnoreCase(donHang.getPhuongThucThanhToan())) {
-            baseUrl = "https://bank.vn/pay";
-        } else {
-            baseUrl = "https://default-payment.vn/pay";
-        }
-        return baseUrl + "?orderId=" + donHang.getMaDonHang() + "&amount=" + donHang.getTongTien();
-    }
+//    @Override
+//    public String taoUrlThanhToan(DonHangEntity donHang) {
+//        String baseUrl;
+//        if ("momo".equalsIgnoreCase(donHang.getPhuongThucThanhToan())) {
+//            baseUrl = "https://momo.vn/pay";
+//        } else if ("bank".equalsIgnoreCase(donHang.getPhuongThucThanhToan())) {
+//            baseUrl = "https://bank.vn/pay";
+//        } else {
+//            baseUrl = "https://default-payment.vn/pay";
+//        }
+//        return baseUrl + "?orderId=" + donHang.getMaDonHang() + "&amount=" + donHang.getTongTien();
+//    }
 
     
     @Override
@@ -265,11 +256,11 @@ public class DonHangServiceImpl implements DonHangService {
         DonHangEntity donHang = donHangRepository.findById(maDonHang)
             .orElseThrow(() -> new RuntimeException("Không tìm thấy đơn hàng"));
 
-        if (!"Chờ thanh toán".equalsIgnoreCase(donHang.getTrangThai())) {
+        if (!"ChoThanhToan".equalsIgnoreCase(donHang.getTrangThai())) {
             throw new RuntimeException("Trạng thái không hợp lệ để xác nhận thanh toán");
         }
 
-        donHang.setTrangThai("Đang vận chuyển"); // hoặc "Đang vận chuyển"
+        donHang.setTrangThai("DangVanChuyen"); // hoặc "DangVanChuyen"
         donHang.setNgayCapNhat(LocalDateTime.now());
         donHangRepository.save(donHang);
     }
@@ -338,7 +329,9 @@ public class DonHangServiceImpl implements DonHangService {
         dto.setDiaChiGiaoHang(donHang.getDiaChiGiaoHang());
         dto.setPhuongThucGiaoHang(donHang.getPhuongThucGiaoHang());
         dto.setPhuongThucThanhToan(donHang.getPhuongThucThanhToan());
-        dto.setTongTien(donHang.getTongTien());
+        dto.setTongTienTruocGiam(donHang.getTongTienTruocGiam());
+        dto.setSoTienGiam(donHang.getSoTienGiam());
+        dto.setTongTienSauGiam(donHang.getTongTienSauGiam());
         dto.setNoiDungChuyenKhoan(donHang.getNoiDungChuyenKhoan());
 
         List<DonHangChiTietKhachHangDTO.SanPhamTrongDonDTO> spList = chiTiets.stream().map(ct -> {
@@ -382,7 +375,9 @@ public class DonHangServiceImpl implements DonHangService {
         dto.setNgayXoa(entity.getNgayXoa());
         dto.setNguoiXoa(entity.getNguoiXoa() != null ? entity.getNguoiXoa().getMaTaiKhoan() : null);
         dto.setNguoiDuyet(entity.getNguoiDuyet() != null ? entity.getNguoiDuyet().getMaTaiKhoan() : null);
-        dto.setTongTien(entity.getTongTien());
+        dto.setTongTienTruocGiam(entity.getTongTienTruocGiam());
+        dto.setSoTienGiam(entity.getSoTienGiam());
+        dto.setTongTienSauGiam(entity.getTongTienSauGiam());
         dto.setPhuongThucThanhToan(entity.getPhuongThucThanhToan());
         dto.setNoiDungChuyenKhoan(entity.getNoiDungChuyenKhoan());
         return dto;

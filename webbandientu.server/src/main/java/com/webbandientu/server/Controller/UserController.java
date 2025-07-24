@@ -63,34 +63,11 @@ public class UserController {
 
         info.setHoTen(updatedInfo.getHoTen());
         info.setDienThoai(updatedInfo.getDienThoai());
-
-        // ✅ Chuẩn hóa giới tính
-        String rawGender = updatedInfo.getGioiTinh();
-        if (rawGender != null) {
-            switch (rawGender.trim().toLowerCase()) {
-                case "nam":
-                    info.setGioiTinh("Nam");
-                    break;
-                case "nu":
-                case "nữ":
-                    info.setGioiTinh("Nu");
-                    break;
-                case "khac":
-                case "khác":
-                    info.setGioiTinh("Khac");
-                    break;
-                default:
-                    info.setGioiTinh("Khac");
-            }
-        }
-
+        info.setGioiTinh(updatedInfo.getGioiTinh());
         info.setNgaySinh(updatedInfo.getNgaySinh());
         info.setTaiKhoan(tk);
 
-        // ✅ Trả về DTO thay vì Entity để tránh lỗi Jackson/Hibernate proxy
-        ThongTinNguoiDungEntity saved = taiKhoanService.saveThongTin(info);
-        ThongTinNguoiDungDTO dto = taiKhoanService.convertToDTO(saved);
-        return ResponseEntity.ok(dto);
+        return ResponseEntity.ok(taiKhoanService.saveThongTin(info));
     }
 
     // ✅ Đổi mật khẩu

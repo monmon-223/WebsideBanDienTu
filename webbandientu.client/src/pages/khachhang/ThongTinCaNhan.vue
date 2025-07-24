@@ -4,9 +4,13 @@
       <!-- Cột trái: Avatar & info -->
       <div class="col-md-3 text-center">
         <div class="card shadow border-0 p-3 ">
-          <img :src="fullImageUrl(originalInfo.anhDaiDien || 'uploads/img/avatar/avata-mac-dinh.png')"
-            class="rounded-circle m-auto mb-4 mt-2 border border-primary shadow" width="130" height="130"
-            style="object-fit: cover; border-width: 3px !important; box-shadow: 0 0 0 4px rgba(13,110,253,0.5);" />
+          <img 
+            :src="fullImageUrl(originalInfo.anhDaiDien || 'uploads/img/avatar/avata-mac-dinh.png')" 
+            class="rounded-circle m-auto mb-4 mt-2 border border-primary shadow" 
+            width="130" 
+            height="130" 
+            style="object-fit: cover; border-width: 3px !important; box-shadow: 0 0 0 4px rgba(13,110,253,0.5);" 
+          />
           <h5>{{ originalInfo.hoTen }}</h5>
           <p class="text-muted mb-1">{{ originalInfo.email }}</p>
           <p class="text-muted mb-1">{{ originalInfo.dienThoai }}</p>
@@ -24,32 +28,44 @@
           <div class="border-bottom mb-3">
             <ul class="nav" id="profileTabs" role="tablist">
               <li class="nav-item" role="presentation">
-                <button class="nav-link d-flex align-items-center fw-semibold px-4 py-2 text-sm border-0" :class="[
-                  activeTab === 'profile'
-                    ? 'border-bottom border-2 border-primary text-primary'
-                    : 'border-0 text-muted',
-                  'tab-hover'
-                ]" @click="activeTab = 'profile'">
+                <button 
+                  class="nav-link d-flex align-items-center fw-semibold px-4 py-2 text-sm border-0"
+                  :class="[
+                    activeTab === 'profile'
+                      ? 'border-bottom border-2 border-primary text-primary'
+                      : 'border-0 text-muted',
+                    'tab-hover'
+                  ]"
+                  @click="activeTab = 'profile'"
+                >
                   <i class="fas fa-user-circle me-1 p-2"></i> Hồ sơ
                 </button>
               </li>
               <li class="nav-item" role="presentation">
-                <button class="nav-link d-flex align-items-center px-4 fw-semibold py-2 text-sm border-0" :class="[
-                  activeTab === 'security'
-                    ? 'border-bottom border-2 border-primary text-primary'
-                    : 'border-0 text-muted',
-                  'tab-hover'
-                ]" @click="activeTab = 'security'">
+                <button 
+                  class="nav-link d-flex align-items-center px-4 fw-semibold py-2 text-sm border-0"
+                  :class="[
+                    activeTab === 'security'
+                      ? 'border-bottom border-2 border-primary text-primary'
+                      : 'border-0 text-muted',
+                    'tab-hover'
+                  ]"
+                  @click="activeTab = 'security'"
+                >
                   <i class="fas fa-lock me-1 p-2"></i> Bảo mật
                 </button>
               </li>
               <li class="nav-item" role="presentation">
-                <button class="nav-link d-flex align-items-center px-4 py-2 fw-semibold text-sm border-0" :class="[
-                  activeTab === 'settings'
-                    ? 'border-bottom border-2 border-primary text-primary'
-                    : 'border-0 text-muted',
-                  'tab-hover'
-                ]" @click="activeTab = 'settings'">
+                <button 
+                  class="nav-link d-flex align-items-center px-4 py-2 fw-semibold text-sm border-0"
+                  :class="[
+                    activeTab === 'settings'
+                      ? 'border-bottom border-2 border-primary text-primary'
+                      : 'border-0 text-muted',
+                    'tab-hover'
+                  ]"
+                  @click="activeTab = 'settings'"
+                >
                   <i class="fas fa-cog me-1 p-2"></i> Cài đặt
                 </button>
               </li>
@@ -93,8 +109,6 @@
               <p class="text-muted">
                 Đây là hồ sơ chi tiết của bạn. Hãy cập nhật thông tin đầy đủ để sử dụng các tính năng tốt nhất.
               </p>
-               <p class="text-muted">
-                Tài khoản đăng nhập bằng Google lần đầu xin hãy dùng chức năng quên mật khẩu để set mật khẩu cho tài khoản của bạn.              </p>
             </div>
 
             <!-- Bảo mật -->
@@ -139,14 +153,14 @@
                 Đăng xuất tất cả các thiết bị khác
               </button>
             </div> -->
-
+            
           </div>
         </div>
       </div>
     </div>
 
     <!-- Modal Cập nhật thông tin -->
-    <div class="modal fade" id="editInfoModal" tabindex="-1" aria-hidden="true">
+    <div class="modal fade" id="editInfoModal" tabindex="-1" aria-hidden="true" >
       <div class="modal-dialog modal-lg">
         <div class="modal-content">
           <div class="modal-header">
@@ -180,8 +194,7 @@
                 <label>Ảnh đại diện</label>
                 <input type="file" @change="handleAvatar" class="form-control" />
                 <div v-if="avatarPreview" class="mt-2 text-center">
-                  <img :src="avatarPreview" alt="Preview" class="rounded-circle shadow" width="100" height="100"
-                    style="object-fit: cover;" />
+                  <img :src="avatarPreview" alt="Preview" class="rounded-circle shadow" width="100" height="100" style="object-fit: cover;" />
                 </div>
               </div>
             </div>
@@ -207,18 +220,15 @@
           <div class="modal-body">
             <div class="mb-3">
               <label>Mật khẩu cũ</label>
-              <input v-model="password.oldPassword" type="password" class="form-control"
-                placeholder="Nhập mật khẩu cũ" />
+              <input v-model="password.oldPassword" type="password" class="form-control" placeholder="Nhập mật khẩu cũ" />
             </div>
             <div class="mb-3">
               <label>Mật khẩu mới</label>
-              <input v-model="password.newPassword" type="password" class="form-control"
-                placeholder="Nhập mật khẩu mới" />
+              <input v-model="password.newPassword" type="password" class="form-control" placeholder="Nhập mật khẩu mới" />
             </div>
             <div class="mb-3">
               <label>Xác nhận mật khẩu mới</label>
-              <input v-model="password.confirmPassword" type="password" class="form-control"
-                placeholder="Xác nhận mật khẩu mới" />
+              <input v-model="password.confirmPassword" type="password" class="form-control" placeholder="Xác nhận mật khẩu mới" />
             </div>
             <div class="text-end">
               <a href="/quen-mat-khau" class="text-decoration-none text-primary">Quên mật khẩu?</a>
@@ -311,45 +321,16 @@ function handleAvatar(e) {
 
 async function saveInfo() {
   try {
-    // ✅ Kiểm tra họ tên
-    if (!form.value.hoTen || form.value.hoTen.trim().length < 2) {
-      toast.error('Họ tên phải có ít nhất 2 ký tự.');
-      return;
-    }
-
-    // ✅ Kiểm tra số điện thoại
-    const phonePattern = /^0\d{9}$/;
-    if (!form.value.dienThoai || !phonePattern.test(form.value.dienThoai)) {
-      toast.error('Số điện thoại không hợp lệ. Ví dụ: 0123456789');
-      return;
-    }
-
-    // ✅ Kiểm tra ngày sinh
-    if (!form.value.ngaySinh) {
-      toast.error('Vui lòng chọn ngày sinh');
-      return;
-    }
-
-    // ✅ Kiểm tra giới tính
-    const allowedGender = ['Nam', 'Nu', 'Khac'];
-    if (!allowedGender.includes(form.value.gioiTinh)) {
-      toast.error('Giới tính không hợp lệ');
-      return;
-    }
-
-    // ✅ Upload avatar nếu có
     if (avatarFile.value) {
       const res = await api.uploadFile('/user/upload-avatar', avatarFile.value);
       form.value.anhDaiDien = res.path;
     }
-
-    // ✅ Gửi yêu cầu cập nhật
     await api.put('/user/update', form.value);
 
     toast.success('Cập nhật thành công');
     Object.assign(originalInfo.value, form.value);
 
-    // ✅ Cập nhật localStorage
+    // 🌟 Cập nhật localStorage
     localStorage.setItem("user", JSON.stringify({
       username: originalInfo.value.hoTen,
       email: originalInfo.value.email,
@@ -360,20 +341,18 @@ async function saveInfo() {
       anhDaiDien: originalInfo.value.anhDaiDien
     }));
 
-    // ✅ Reset avatar & đóng modal
+    // Đóng modal và reset avatar
     avatarPreview.value = form.value.anhDaiDien ? fullImageUrl(form.value.anhDaiDien) : '';
     form.value.anhDaiDien = '';
-    avatarFile.value = null;
 
+    avatarFile.value = null;
     const modal = bootstrap.Modal.getInstance(document.getElementById('editInfoModal'));
     modal.hide();
     window.location.reload();
-
   } catch (error) {
     toast.error('Lỗi khi cập nhật');
   }
 }
-
 
 function changePassword() {
   const oldPass = password.value.oldPassword.trim();
@@ -425,21 +404,21 @@ onMounted(loadUserInfo);
 
 
 <style scoped>
+
 img.rounded-circle {
   object-fit: cover;
 
 }
 
-.text-muted {
+.text-muted{
   color: rgb(137, 137, 137) !important;
 }
-
-.tab-content {
+.tab-content{
   min-height: 450px;
 }
-
 .tab-hover:hover {
-  color: #0d6efd !important;
-  /* Màu primary của Bootstrap */
+  color: #0d6efd !important; /* Màu primary của Bootstrap */
 }
+
+
 </style>

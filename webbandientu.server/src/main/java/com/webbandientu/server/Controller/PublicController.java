@@ -23,18 +23,21 @@ import com.webbandientu.server.DTO.ChiTietDonHangResponseDTO;
 import com.webbandientu.server.DTO.DanhGiaSanPhamDTO;
 import com.webbandientu.server.DTO.DanhMucSanPhamDTO;
 import com.webbandientu.server.DTO.DonHangResponseDTO;
+import com.webbandientu.server.DTO.KiemTraDanhGiaResponseDTO;
 import com.webbandientu.server.DTO.SanPhamChiTietDTO;
 import com.webbandientu.server.DTO.SanPhamResponseDTO;
 import com.webbandientu.server.Entity.DanhGiaSanPhamEntity;
 import com.webbandientu.server.Entity.DanhMucSanPhamEntity;
 import com.webbandientu.server.Entity.SanPhamEntity;
 import com.webbandientu.server.Entity.TaiKhoanEntity;
+import com.webbandientu.server.Repository.ChiTietDonHangRepository;
 import com.webbandientu.server.Repository.DanhGiaRepository;
 import com.webbandientu.server.Repository.SanPhamRepository;
 import com.webbandientu.server.Repository.TaiKhoanRepository;
 import com.webbandientu.server.Repository.ThongTinNguoiDungRepository;
 import com.webbandientu.server.Request.ApiResponse;
 import com.webbandientu.server.Service.ChiTietDonHangService;
+import com.webbandientu.server.Service.DanhGiaService;
 import com.webbandientu.server.Service.DanhMucSanPhamService;
 import com.webbandientu.server.Service.DonHangService;
 import com.webbandientu.server.Service.SanPhamService;
@@ -122,6 +125,59 @@ public class PublicController {
 
         return ResponseEntity.ok(new ApiResponse<>(200, "Lấy danh sách sản phẩm mới nhất thành công.", dtoList));
     }
+    
+  
+    /**
+     * API lấy sản phẩm bán chạy nhất (top theo số lượng bán)
+     */
+    @GetMapping("/san-pham/ban-chay")
+    public ResponseEntity<ApiResponse<List<SanPhamResponseDTO>>> laySanPhamBanChay(
+            @RequestParam(defaultValue = "10") int limit) {
+        try {
+            List<SanPhamEntity> list = sanPhamService.getTopBanChay(limit);
+            if (list.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(new ApiResponse<>(404, "Không có sản phẩm bán chạy nào.", null));
+            }
+
+            List<SanPhamResponseDTO> dtoList = list.stream()
+                    .map(this::convertToSanPhamDTO)
+                    .collect(Collectors.toList());
+
+            return ResponseEntity.ok(new ApiResponse<>(200, "Lấy danh sách sản phẩm bán chạy thành công.", dtoList));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new ApiResponse<>(500, "Lỗi hệ thống: " + e.getMessage(), null));
+        }
+    }
+    
+    /**
+     * API lấy sản phẩm Khuyến Mãi
+     */
+    
+    @GetMapping("/san-pham/khuyen-mai")
+    public ResponseEntity<ApiResponse<List<SanPhamResponseDTO>>> laySanPhamKhuyenMai(@RequestParam(defaultValue = "10") int limit) {
+        try {
+            List<SanPhamEntity> list = sanPhamService.getSanPhamsCoKhuyenMai(limit);
+
+            if (list.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(new ApiResponse<>(404, "Không có sản phẩm khuyến mãi nào.", null));
+            }
+
+            List<SanPhamResponseDTO> dtoList = list.stream()
+                    .map(this::convertToSanPhamDTO)
+                    .collect(Collectors.toList());
+
+            return ResponseEntity.ok(new ApiResponse<>(200, "Lấy danh sách sản phẩm khuyến mãi thành công.", dtoList));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new ApiResponse<>(500, "Lỗi hệ thống: " + e.getMessage(), null));
+        }
+    }
+
+
+
 
     /**
      * API lấy chi tiết sản phẩm
@@ -206,6 +262,11 @@ public class PublicController {
     @Autowired private SanPhamRepository sanPhamRepo;
     @Autowired private TaiKhoanRepository taiKhoanRepo;
     @Autowired private ThongTinNguoiDungRepository thongTinRepo;
+    @Autowired private ChiTietDonHangRepository chiTietDonHangRepository;
+    @Autowired
+    private DanhGiaService danhGiaService;
+
+
 
     /**
      * Lấy danh sách đánh giá theo mã sản phẩm
@@ -224,6 +285,32 @@ public class PublicController {
 
         return ResponseEntity.ok(danhGias);
     }
+
+    
+
+    @GetMapping("/danh-gia/kiem-tra")
+    public ResponseEntity<ApiResponse<KiemTraDanhGiaResponseDTO>> kiemTraDanhGia(
+            @RequestParam String maTaiKhoan,
+            @RequestParam String maSanPham) {
+        try {
+            // gọi service chính
+            boolean coTheDanhGia = danhGiaService.coTheDanhGia(maTaiKhoan, maSanPham);
+
+            // lấy chi tiết bổ sung
+            int count = chiTietDonHangRepository.countUserPurchasedProduct(maTaiKhoan, maSanPham);
+            boolean daMua = count > 0;
+
+            boolean daDanhGia = danhGiaRepo.existsBySanPham_MaSanPhamAndTaiKhoan_MaTaiKhoanAndDaXoaFalse(maSanPham, maTaiKhoan);
+
+            KiemTraDanhGiaResponseDTO response = new KiemTraDanhGiaResponseDTO(daMua, daDanhGia, coTheDanhGia);
+            return ResponseEntity.ok(new ApiResponse<>(200, "Kiểm tra thành công", response));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new ApiResponse<>(500, "Lỗi: " + e.getMessage(), null));
+        }
+    }
+
+
 
     /**
      * Thêm đánh giá mới
@@ -327,7 +414,11 @@ public class PublicController {
 
         if (entity.getThuongHieu() != null)
             dto.setMaThuongHieu(entity.getThuongHieu().getMaThuongHieu());
-
+        
+        dto.setDaBan(entity.getDaBan());
+        
         return dto;
+        
+
     }
 }

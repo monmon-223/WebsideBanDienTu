@@ -3,6 +3,7 @@ package com.webbandientu.server.Service.Impl;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -22,6 +23,9 @@ import com.webbandientu.server.Repository.ThongTinNguoiDungRepository;
 import com.webbandientu.server.Repository.ThongTinSanPhamRepository;
 import com.webbandientu.server.Service.MediaSanPhamService;
 import com.webbandientu.server.Service.SanPhamService;
+
+import jakarta.persistence.EntityManager;
+
 import com.webbandientu.server.DTO.MediaSanPhamResponseDTO;
 import com.webbandientu.server.DTO.NoiDungChiTietResponseDTO;
 import com.webbandientu.server.DTO.SanPhamChiTietDTO;
@@ -32,6 +36,7 @@ import com.webbandientu.server.Entity.SanPhamEntity;
 import com.webbandientu.server.Entity.TaiKhoanEntity;
 import com.webbandientu.server.Entity.ThongSoSanPhamEntity;
 import com.webbandientu.server.Entity.ThuongHieuSanPhamEntity;
+import com.webbandientu.server.Repository.ChiTietDonHangRepository;
 import com.webbandientu.server.Repository.DanhGiaRepository;
 import com.webbandientu.server.Repository.DanhMucSanPhamRepository;
 import com.webbandientu.server.Repository.SanPhamRepository;
@@ -87,6 +92,7 @@ public class SanPhamServiceImpl implements SanPhamService {
                 .filter(sp -> !sp.isDaXoa())
                 .toList();
 
+        ganSoLuongDaBan(list);
         list.forEach(sp -> {
             MediaSanPhamEntity mainImage = mediaSanPhamService.getMainImageBySanPhamId(sp.getMaSanPham());
             if (mainImage != null) {
@@ -103,6 +109,8 @@ public class SanPhamServiceImpl implements SanPhamService {
                 .stream()
                 .filter(sp -> !sp.isDaXoa() && sp.getDanhMuc() != null && sp.getDanhMuc().getMaDanhMuc().equals(maDanhMuc))
                 .toList();
+        
+        ganSoLuongDaBan(list);
 
         list.forEach(sp -> {
             MediaSanPhamEntity mainImage = mediaSanPhamService.getMainImageBySanPhamId(sp.getMaSanPham());
@@ -122,6 +130,8 @@ public class SanPhamServiceImpl implements SanPhamService {
                 .sorted((a, b) -> b.getNgayTao().compareTo(a.getNgayTao()))
                 .limit(limit)
                 .toList();
+        
+        ganSoLuongDaBan(list);
 
         list.forEach(sp -> {
             MediaSanPhamEntity mainImage = mediaSanPhamService.getMainImageBySanPhamId(sp.getMaSanPham());
@@ -133,6 +143,27 @@ public class SanPhamServiceImpl implements SanPhamService {
         return list;
     }
     
+    @Override
+    public List<SanPhamEntity> getSanPhamsCoKhuyenMai(int limit) {
+        List<SanPhamEntity> list = sanPhamRepository.findAll()
+            .stream()
+            .filter(sp -> !sp.isDaXoa() && sp.getGiaKhuyenMai() != null)
+            .sorted(Comparator.comparing(SanPhamEntity::getNgayTao).reversed())
+            .limit(limit)
+            .collect(Collectors.toList());
+
+        ganSoLuongDaBan(list);
+
+        list.forEach(sp -> {
+            MediaSanPhamEntity mainImage = mediaSanPhamService.getMainImageBySanPhamId(sp.getMaSanPham());
+            if (mainImage != null) {
+                sp.setAnhChinh(mainImage.getDuongDan());
+            }
+        });
+
+        return list;
+    }
+
     
 
 
@@ -256,6 +287,7 @@ public class SanPhamServiceImpl implements SanPhamService {
         dto.setGia(sp.getGia());
         dto.setGiaKhuyenMai(sp.getGiaKhuyenMai());
         dto.setSoLuong(sp.getSoLuong());
+
 
         // Danh mục
         if (sp.getDanhMuc() != null) {
@@ -463,7 +495,55 @@ public class SanPhamServiceImpl implements SanPhamService {
 
 
 
-    
+    @Autowired
+    private ChiTietDonHangRepository chiTietDonHangRepository;
+    private void ganSoLuongDaBan(List<SanPhamEntity> list) {
+        List<Object[]> daBanList = chiTietDonHangRepository.thongKeSoLuongSanPhamDaBan();
+        Map<String, Long> map = daBanList.stream()
+                .collect(Collectors.toMap(
+                    row -> (String) row[0],
+                    row -> (Long) row[1]
+                ));
+
+        list.forEach(sp -> {
+            sp.setDaBan(map.getOrDefault(sp.getMaSanPham(), 0L)); // daBan là Long
+        });
+    }
+
+    @Override
+    public List<SanPhamEntity> getTopBanChay(int limit) {
+        List<Object[]> rawList = sanPhamRepository.findTopBanChayRaw();
+
+        // Lấy danh sách mã sản phẩm bán chạy
+        List<String> maSanPhamList = rawList.stream()
+            .map(row -> (String) row[0])
+            .limit(limit)
+            .collect(Collectors.toList());
+
+        // Truy vấn chi tiết sản phẩm
+        List<SanPhamEntity> spList = sanPhamRepository.findAllById(maSanPhamList);
+
+        // Sắp xếp lại đúng thứ tự theo rawList
+        List<SanPhamEntity> sorted = maSanPhamList.stream()
+            .map(id -> spList.stream().filter(sp -> sp.getMaSanPham().equals(id)).findFirst().orElse(null))
+            .filter(sp -> sp != null)
+            .collect(Collectors.toList());
+
+        // 🔧 Gán số lượng đã bán
+        ganSoLuongDaBan(sorted);
+
+        // Gán ảnh chính
+        sorted.forEach(sp -> {
+            MediaSanPhamEntity mainImage = mediaSanPhamService.getMainImageBySanPhamId(sp.getMaSanPham());
+            if (mainImage != null) sp.setAnhChinh(mainImage.getDuongDan());
+        });
+
+        return sorted;
+    }
+
+
+
+
     
 
 

@@ -1,31 +1,45 @@
 package com.webbandientu.server.Controller;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
 import com.webbandientu.server.DTO.DonHangChiTietKhachHangDTO;
 import com.webbandientu.server.DTO.DonHangResponseDTO;
+import com.webbandientu.server.DTO.KhuyenMaiDTO;
 import com.webbandientu.server.DTO.KiemTraTonKhoDTO;
 import com.webbandientu.server.DTO.TaoDonHangRequestDTO;
+import com.webbandientu.server.Entity.ChiTietGioHangEntity;
 import com.webbandientu.server.Entity.DonHangEntity;
+import com.webbandientu.server.Entity.GioHangEntity;
 import com.webbandientu.server.Entity.KhuyenMaiEntity;
 import com.webbandientu.server.Entity.TaiKhoanEntity;
-import com.webbandientu.server.Entity.GioHangEntity;
-import com.webbandientu.server.Entity.ChiTietGioHangEntity;
-import com.webbandientu.server.Repository.TaiKhoanRepository;
-import com.webbandientu.server.Repository.GioHangRepository;
 import com.webbandientu.server.Repository.ChiTietGioHangRepository;
-import com.webbandientu.server.Repository.KhuyenMaiRepository;
+import com.webbandientu.server.Repository.GioHangRepository;
+import com.webbandientu.server.Repository.TaiKhoanRepository;
+import com.webbandientu.server.Request.ApiResponse;
 import com.webbandientu.server.Service.DonHangService;
+import com.webbandientu.server.Service.KhuyenMaiService;
 import com.webbandientu.server.Service.PayOSService;
 
 import jakarta.servlet.http.HttpServletRequest;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.web.bind.annotation.*;
-
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
-import java.util.*;
-
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -33,7 +47,7 @@ import lombok.extern.slf4j.Slf4j;
 @RequestMapping("/api/don-hang")
 public class DonHangKhachHangController {
 
-	@Autowired
+    @Autowired
     private DonHangService donHangService;
 
     @Autowired
@@ -44,13 +58,13 @@ public class DonHangKhachHangController {
 
     @Autowired
     private ChiTietGioHangRepository chiTietGioHangRepository;
-
+    
     @Autowired
-    private KhuyenMaiRepository khuyenMaiRepository;
+    private KhuyenMaiService khuyenMaiService;
 
     @Autowired
     private PayOSService payOSService;
-    
+
     // ✅ API lấy tất cả đơn hàng của khách hàng
     @GetMapping("/khach-hang/tat-ca")
     public ResponseEntity<List<DonHangChiTietKhachHangDTO>> layTatCaDonHangKhachHang(HttpServletRequest request) {
@@ -64,33 +78,7 @@ public class DonHangKhachHangController {
         List<DonHangChiTietKhachHangDTO> list = donHangService.layDonHangTheoTrangThaiKhachHang(trangThai, request);
         return ResponseEntity.ok(list);
     }
-    
-    @GetMapping("/kiem-tra-ma-giam/{ma}")
-    public ResponseEntity<?> kiemTraMaGiamGia(@PathVariable String ma) {
-        Optional<KhuyenMaiEntity> kmOpt = khuyenMaiRepository.findByMaGiamGiaAndLaHoatDongTrueAndDaXoaFalse(ma);
 
-        if (kmOpt.isEmpty()) {
-            return ResponseEntity.status(404).body(Map.of("message", "Mã giảm giá không tồn tại hoặc đã hết hạn"));
-        }
-
-        KhuyenMaiEntity km = kmOpt.get();
-        LocalDateTime now = LocalDateTime.now();
-
-        if (now.isBefore(km.getNgayBatDau()) || now.isAfter(km.getNgayKetThuc())) {
-            return ResponseEntity.status(400).body(Map.of("message", "Mã giảm giá đã hết hạn"));
-        }
-
-        if (km.getGioiHanSuDung() != null && km.getGioiHanSuDung() <= 0) {
-            return ResponseEntity.status(400).body(Map.of("message", "Mã giảm giá đã hết lượt sử dụng"));
-        }
-
-        return ResponseEntity.ok(Map.of(
-                "phanTramGiam", km.getPhanTramGiam(),
-                "moTa", km.getTenKhuyenMai()
-        ));
-    }
-
-    
     // ✅ Lấy thông tin thanh toán tạm thời
     @GetMapping("/tong-tien")
     public ResponseEntity<?> getThongTinThanhToanTamThoi() {
@@ -161,14 +149,27 @@ public class DonHangKhachHangController {
 
             donHang.setOrderCode(orderCode);
             donHangService.updateDonHang(donHang.getMaDonHang(), donHang);
+            
+            Long tongTienSauGiamLong = donHang.getTongTienSauGiam();
+            Long tongTienTruocGiamLong = donHang.getTongTienTruocGiam();
+
+            BigDecimal tongTienSauGiam = tongTienSauGiamLong != null ? BigDecimal.valueOf(tongTienSauGiamLong) : null;
+            BigDecimal tongTienTruocGiam = tongTienTruocGiamLong != null ? BigDecimal.valueOf(tongTienTruocGiamLong) : BigDecimal.ZERO;
+
+            BigDecimal amountToPay = (tongTienSauGiam != null && tongTienSauGiam.compareTo(BigDecimal.ZERO) > 0)
+                    ? tongTienSauGiam
+                    : tongTienTruocGiam;
+
+            long tongTien = amountToPay.longValue();
 
             String paymentUrl = payOSService.createPaymentUrl(
                     orderCode,
-                    donHang.getTongTien(),
+                    tongTien,
                     description,
                     returnUrl,
                     cancelUrl
             );
+
 
             Map<String, String> result = new HashMap<>();
             result.put("paymentUrl", paymentUrl);
@@ -211,12 +212,12 @@ public class DonHangKhachHangController {
                     DonHangEntity donHang = optDonHang.get();
                     //      log.info("💡 Trạng thái hiện tại: {}", donHang.getTrangThai());
 
-                    if ("Chờ thanh toán".equalsIgnoreCase(donHang.getTrangThai())) {
-                        donHang.setTrangThai("Đã Thanh Toán - Đang vận chuyển");
+                    if ("ChoThanhToan".equalsIgnoreCase(donHang.getTrangThai())) {
+                        donHang.setTrangThai("Đã Thanh Toán - DangVanChuyen");
                         donHang.setNgayCapNhat(LocalDateTime.now());
                         donHangService.updateDonHang(donHang.getMaDonHang(), donHang);
 
-                        //     log.info("✅ Đã cập nhật trạng thái: Đã Thanh Toán - Đang vận chuyển");
+                        //     log.info("✅ Đã cập nhật trạng thái: Đã Thanh Toán - DangVanChuyen");
                     } else {
                     	//     log.warn("⚠️ Trạng thái hiện tại không hợp lệ để cập nhật: {}", donHang.getTrangThai());
                     }
@@ -233,6 +234,29 @@ public class DonHangKhachHangController {
             return ResponseEntity.badRequest().body("Lỗi xử lý callback: " + e.getMessage());
         }
     }
+    
+    
+    @GetMapping("/khuyen-mai/apply")
+    public ResponseEntity<?> applyKhuyenMai(@RequestParam("maGiamGia") String maGiamGia) {
+        Optional<KhuyenMaiEntity> optional = khuyenMaiService.findByMaGiamGia(maGiamGia);
+        if (optional.isEmpty()) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ApiResponse<>(400, "Mã giảm giá không tồn tại.", null));
+        }
+
+        KhuyenMaiEntity khuyenMai = optional.get();
+        if (!khuyenMai.isValid()) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(new ApiResponse<>(400, "Mã giảm giá không còn hiệu lực.", null));
+        }
+
+        KhuyenMaiDTO dto = convertToKhuyenMaiDTO(khuyenMai);
+        return ResponseEntity
+                .ok(new ApiResponse<>(200, "Áp dụng mã giảm giá thành công.", dto));
+    }
+
 
 
     // Các API CRUD admin (giữ nguyên)
@@ -312,4 +336,20 @@ public class DonHangKhachHangController {
         DonHangEntity updated = donHangService.updateDonHang(maDonHang, donHang);
         return ResponseEntity.ok("Đã cập nhật trạng thái đơn hàng");
     }
+    
+    
+    private KhuyenMaiDTO convertToKhuyenMaiDTO(KhuyenMaiEntity entity) {
+        if (entity == null) return null;
+
+        KhuyenMaiDTO dto = new KhuyenMaiDTO();
+        dto.setMaKhuyenMai(entity.getMaKhuyenMai());
+        dto.setTenKhuyenMai(entity.getTenKhuyenMai());
+        dto.setPhanTramGiam(entity.getPhanTramGiam());
+        dto.setSoTienGiam(entity.getSoTienGiam());
+        dto.setNgayBatDau(entity.getNgayBatDau());
+        dto.setNgayKetThuc(entity.getNgayKetThuc());
+        dto.setMaGiamGia(entity.getMaGiamGia());
+        return dto;
+    }
+
 }

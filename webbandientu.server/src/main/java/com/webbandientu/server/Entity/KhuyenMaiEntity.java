@@ -22,12 +22,17 @@ public class KhuyenMaiEntity {
     @Column(length = 100, nullable = false)
     private String tenKhuyenMai;
     
-    @Column(length = 255, nullable = false)
+    @Column(name = "maGiamGia", columnDefinition = "NVARCHAR(255)", nullable = false)
     private String maGiamGia;
 
 
-    @Column(nullable = false, precision = 5, scale = 2)
-    private BigDecimal phanTramGiam;
+
+    @Column(nullable = true,precision = 5, scale = 2)
+    private BigDecimal phanTramGiam; // có thể null nếu giảm theo số tiền
+
+    @Column(precision = 15, scale = 0)
+    private Long soTienGiam; // có thể null nếu giảm theo phần trăm
+
 
     @Column(nullable = false)
     private LocalDateTime ngayBatDau;
@@ -71,6 +76,17 @@ public class KhuyenMaiEntity {
         laHoatDong = true;
         daXoa = false;
     }
+    
+    public boolean isValid() {
+        LocalDateTime now = LocalDateTime.now();
+        
+        return !this.daXoa                             // chưa bị xóa
+            && this.laHoatDong                        // còn hoạt động
+            && (this.ngayBatDau.isBefore(now) || this.ngayBatDau.isEqual(now)) // đã bắt đầu
+            && (this.ngayKetThuc.isAfter(now) || this.ngayKetThuc.isEqual(now)) // chưa hết hạn
+            && (this.gioiHanSuDung == null || this.gioiHanSuDung > 0); // chưa vượt quá lượt dùng
+    }
+
 
     public String getMaGiamGia() {
 		return maGiamGia;
