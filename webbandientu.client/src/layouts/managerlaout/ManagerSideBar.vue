@@ -23,6 +23,7 @@
           <span class="menu-text" v-if="!isCollapsed">{{ item.name }}</span>
         </router-link>
       </li>
+     
 
 
       <!-- Nhóm Quản Lý Đơn Hàng -->
@@ -146,7 +147,8 @@ export default {
         { name: 'Quản Lý Tài Khoản', icon: 'fas fa-shopping-cart', path: '/admin/tai-khoan' }
       ],
       BaocaoItems: [
-        { name: 'Bảng Điều Khiển', icon: 'fas fa-bar-chart', path: '/admin' }
+        { name: 'Bảng Điều Khiển', icon: 'fas fa-bar-chart', path: '/admin' },
+        { name: 'Thống Kê', icon: 'fa-solid fa-chart-line', path: '/admin/thong-ke' }
       ],
       sanPhamItems: [
         { name: 'Quản Lý Sản Phẩm', icon: 'fas fa-box', path: '/admin/san-pham' },

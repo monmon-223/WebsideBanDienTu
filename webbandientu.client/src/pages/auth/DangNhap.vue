@@ -127,8 +127,11 @@ const handleLogin = async () => {
 
 const loginWithGoogle = async (response) => {
   const credential = response.credential
+console.log('toke------------',credential)
+
   try {
     const res = await api.post('/auth/google', { credential })
+    console.log('toke------------',credential)
 
     localStorage.setItem('token', res.token)
     localStorage.setItem('role', res.role)

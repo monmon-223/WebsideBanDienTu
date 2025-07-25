@@ -321,11 +321,16 @@ function handleAvatar(e) {
 
 async function saveInfo() {
   try {
+
+
     if (avatarFile.value) {
       const res = await api.uploadFile('/user/upload-avatar', avatarFile.value);
+
       form.value.anhDaiDien = res.path;
     }
+
     await api.put('/user/update', form.value);
+
 
     toast.success('Cập nhật thành công');
     Object.assign(originalInfo.value, form.value);

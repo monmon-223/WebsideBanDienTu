@@ -37,7 +37,8 @@
         <button
           v-if="newProducts.length > 8"
           @click="showAll = !showAll"
-          class="show btn border text-danger px-4 py-2 rounded-pill fw-semibold"
+          class="showmg btn border  px-4 py-2 rounded-pill fw-semibold"
+
         >
           {{ showAll ? 'Thu gọn' : 'Hiện thêm sản phẩm' }}
           <i :class="showAll ? 'fas fa-chevron-up ms-2' : 'fas fa-chevron-down ms-2'"></i>
@@ -80,11 +81,11 @@ onMounted(async () => {
 </script>
 
 <style>
-.show{
+.showmg{
   color: rgb(8, 156, 10) !important;
 }
-.show:hover{
-  background-color:  rgba(8, 156, 10, 0.121);
+.showmg:hover{
+  background-color:  rgba(8, 156, 10, 0.121) !important;
 }
 
 </style>

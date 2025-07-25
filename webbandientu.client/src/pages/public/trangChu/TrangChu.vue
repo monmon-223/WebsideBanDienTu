@@ -19,7 +19,11 @@
         <p class="section-subtitle">Danh sách sản phẩm theo xu hướng không nên bỏ lỡ</p>
 
         <div v-if="productsHot.length" class="row row-cols-2 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-3">
-          <div class="col mb-3" v-for="p in productsHot" :key="p.maSanPham">
+          <div
+            class="col mb-3"
+            v-for="p in productsHot.slice(0, visibleCount)"
+            :key="p.maSanPham"
+          >
             <SanPhamCard
               :sanPham="p"
               mauChuDao="#007bff"
@@ -31,7 +35,15 @@
               :hienThiDaBan="false"
             />
           </div>
+
         </div>
+        <!-- Nút hiện thêm -->
+        <div class="text-center mt-4" v-if="visibleCount < productsHot.length">
+          <button class="btn btn-outline-primary px-4 py-2" @click="visibleCount += 16">
+            Hiện thêm
+          </button>
+        </div>
+
 
       </section>
 
@@ -62,6 +74,10 @@ import SanPhamKhuyenMai from "./SanPhamKhuyenMai.vue";
 const productsHot = ref([]);
 const productsByCategory = ref({});
 const categories = ref([]);
+
+
+const visibleCount = ref(8);
+
 
 const formatPrice = (price) => {
   return new Intl.NumberFormat("vi-VN").format(price);
