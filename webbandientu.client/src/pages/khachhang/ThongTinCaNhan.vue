@@ -309,17 +309,19 @@ function handleAvatar(e) {
 
 async function saveInfo() {
   try {
+    // ✅ Kiểm tra trước
+    if (!validateForm()) return;
 
-
+    // Upload avatar nếu có
     if (avatarFile.value) {
       const res = await api.uploadFile('/user/upload-avatar', avatarFile.value);
-
       form.value.anhDaiDien = res.path;
     }
 
+    // Gửi dữ liệu cập nhật
     await api.put('/user/update', form.value);
 
-    // ✅ Gọi lại API chính xác
+    // Gọi lại API lấy thông tin chính xác từ server
     const updatedUser = await api.get('/user/info');
 
     originalInfo.value = {
@@ -330,10 +332,10 @@ async function saveInfo() {
       email: updatedUser.email || '',
       anhDaiDien: updatedUser.anhDaiDien || '',
       maTaiKhoan: updatedUser.maTaiKhoan || '',
-      role: updatedUser.role || 'KhachHang' // ✅ đảm bảo có
+      role: updatedUser.role || 'KhachHang'
     };
 
-    // ✅ Ghi đúng localStorage từ API
+    // Lưu lại localStorage
     localStorage.setItem("user", JSON.stringify({
       username: originalInfo.value.hoTen,
       email: originalInfo.value.email,
@@ -349,10 +351,7 @@ async function saveInfo() {
     const modal = bootstrap.Modal.getInstance(document.getElementById('editInfoModal'));
     modal.hide();
 
-    // Đợi 200ms cho chắc trước khi reload
-    setTimeout(() => {
-      window.location.reload();
-    }, 200);
+    setTimeout(() => window.location.reload(), 200);
 
   } catch (error) {
     toast.error('Lỗi khi cập nhật');
@@ -403,6 +402,24 @@ function formatGioiTinh(value) {
   if (value === 'Nam') return 'Nam';
   if (value === 'Khac') return 'Khác';
   return value || '';
+}
+function validateForm() {
+  if (!form.value.hoTen || form.value.hoTen.trim().length < 3) {
+    toast.error("Họ tên phải ít nhất 3 ký tự");
+    return false;
+  }
+
+  if (form.value.dienThoai && !/^[0-9]{9,11}$/.test(form.value.dienThoai)) {
+    toast.error("Số điện thoại chỉ được chứa 9–11 chữ số");
+    return false;
+  }
+
+  if (form.value.ngaySinh && new Date(form.value.ngaySinh) > new Date()) {
+    toast.error("Ngày sinh không hợp lệ");
+    return false;
+  }
+
+  return true;
 }
 
 onMounted(loadUserInfo);
