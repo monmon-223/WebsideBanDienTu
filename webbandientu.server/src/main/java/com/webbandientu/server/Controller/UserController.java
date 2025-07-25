@@ -20,9 +20,11 @@ import java.util.Map;
 @RequestMapping("/api/user")
 @RequiredArgsConstructor
 public class UserController {
-	@Autowired
+
+    @Autowired
     private TaiKhoanService taiKhoanService;
-	@Autowired
+
+    @Autowired
     private PasswordEncoder passwordEncoder;
 
     // ✅ Lấy thông tin người dùng
@@ -39,6 +41,7 @@ public class UserController {
 
         ThongTinNguoiDungDTO dto = new ThongTinNguoiDungDTO();
         dto.setEmail(tk.getEmail());
+        dto.setRole(tk.getVaiTro());  // ✅ Thêm vai trò (role)
 
         if (info != null) {
             dto.setMaThongTin(info.getMaThongTin());
@@ -53,7 +56,6 @@ public class UserController {
     }
 
     // ✅ Cập nhật thông tin người dùng
-    
     @PutMapping("/update")
     public ResponseEntity<?> updateUserInfo(@RequestBody ThongTinNguoiDungDTO dto) {
         TaiKhoanEntity currentUser = taiKhoanService.getCurrentUser();
@@ -61,17 +63,17 @@ public class UserController {
             return ResponseEntity.status(401).body("Không xác thực");
         }
 
-        // Tìm thông tin người dùng theo tài khoản
         ThongTinNguoiDungEntity thongTin = taiKhoanService.getThongTinByTaiKhoanId(currentUser.getMaTaiKhoan())
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy thông tin người dùng"));
 
-        // Cập nhật từ DTO
         taiKhoanService.convertToEntity(dto, thongTin);
         thongTin.setNguoiCapNhat(currentUser);
         thongTin.setNgayCapNhat(java.time.LocalDateTime.now());
 
         ThongTinNguoiDungEntity updated = taiKhoanService.saveThongTin(thongTin);
         ThongTinNguoiDungDTO updatedDTO = taiKhoanService.convertToDTO(updated);
+        updatedDTO.setEmail(currentUser.getEmail());  // đảm bảo luôn có
+        updatedDTO.setRole(currentUser.getVaiTro());  // ✅ Thêm lại vai trò
 
         return ResponseEntity.ok(updatedDTO);
     }
