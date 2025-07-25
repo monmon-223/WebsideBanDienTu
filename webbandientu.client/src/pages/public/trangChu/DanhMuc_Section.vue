@@ -15,35 +15,25 @@
       </button>
 
       <!-- Danh sách danh mục scroll ngang -->
-       
-       <div class="scroll-wrapper position-relative">
-            <div
-                ref="scrollContainer"
-                class="category-scroll d-flex gap-3 overflow-auto px-2 pb-2"
-                v-dragscroll.horizontal
-            >
 
-                <RouterLink
-                    v-for="(danhMuc, index) in categories"
-                    :key="danhMuc.maDanhMuc"
-                    :to="`/danh-muc?maDanhMuc=${danhMuc.maDanhMuc}`"
-                    class="category-item flex-shrink-0 text-center p-4 rounded-4 bg-light hover-shadow transition cursor-pointer text-decoration-none"
-                    :class="'card-hover-' + danhMuc.colorName"
-                    style="width: 280px; height: 190px;"
-                >
-                    <div
-                        class="rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3"
-                        :style="`width:64px; height:64px; background-color: ${danhMuc.bg}`"
-                    >
-                        <i :class="`${getIconClass(danhMuc.icon)} fs-4`" :style="`color: ${danhMuc.color}`"></i>
-                    </div>
-                    <h5 class="fw-semibold text-dark mb-1">{{ danhMuc.tenDanhMuc }}</h5>
-                    <p class="text-muted small mo-ta-clamp">{{ danhMuc.moTa }}</p>
+      <div class="scroll-wrapper position-relative">
+        <div ref="scrollContainer" class="category-scroll d-flex gap-3 overflow-auto px-2 pb-2" v-dragscroll.horizontal>
 
-                </RouterLink>
+          <RouterLink v-for="(danhMuc, index) in categories" :key="danhMuc.maDanhMuc"
+            :to="`/danh-muc?maDanhMuc=${danhMuc.maDanhMuc}`"
+            class="category-item flex-shrink-0 text-center p-4 rounded-4 bg-light hover-shadow transition cursor-pointer text-decoration-none"
+            :class="'card-hover-' + danhMuc.colorName" style="width: 280px; height: 190px;">
+            <div class="rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3"
+              :style="`width:64px; height:64px; background-color: ${danhMuc.bg}`">
+              <i :class="`${getIconClass(danhMuc.icon)} fs-4`" :style="`color: ${danhMuc.color}`"></i>
             </div>
-       </div>
-      
+            <h5 class="fw-semibold text-dark mb-1">{{ danhMuc.tenDanhMuc }}</h5>
+            <p class="text-muted small mo-ta-clamp">{{ danhMuc.moTa }}</p>
+
+          </RouterLink>
+        </div>
+      </div>
+
     </div>
   </section>
 </template>
@@ -112,9 +102,11 @@ onMounted(async () => {
 
   user-select: none;
 }
+
 .category-scroll.active-drag {
   cursor: grabbing;
-  scroll-behavior: auto !important; /* tắt cuộn mượt khi kéo tay */
+  scroll-behavior: auto !important;
+  /* tắt cuộn mượt khi kéo tay */
 }
 
 
@@ -130,12 +122,15 @@ onMounted(async () => {
 .card-hover-blue:hover {
   background-color: #e0f2fe !important;
 }
+
 .card-hover-green:hover {
   background-color: #ccfbf1 !important;
 }
+
 .card-hover-purple:hover {
   background-color: #f3e8ff !important;
 }
+
 .card-hover-orange:hover {
   background-color: #fffbeb !important;
 }
@@ -146,12 +141,14 @@ onMounted(async () => {
   scrollbar-width: none;
   overflow-x: auto !important;
   overflow-y: visible !important;
-  padding-top: 12px; /* ✅ Đệm phía trên */
+  padding-top: 12px;
+  /* ✅ Đệm phía trên */
 
 }
 
 .category-scroll::-webkit-scrollbar {
-  display: none; /* Chrome, Safari */
+  display: none;
+  /* Chrome, Safari */
 }
 
 .scroll-btn {
@@ -169,62 +166,76 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.25s ease; /* ✅ Thêm hiệu ứng mượt */
+  transition: all 0.25s ease;
+  /* ✅ Thêm hiệu ứng mượt */
 }
 
 .scroll-btn:hover {
-  background-color: rgba(0, 102, 255, 0.15); /* ✅ Màu xanh nhạt khi hover */
+  background-color: rgba(0, 102, 255, 0.15);
+  /* ✅ Màu xanh nhạt khi hover */
 
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); /* ✅ Bóng mờ sâu hơn */
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  /* ✅ Bóng mờ sâu hơn */
 }
 
 
 .scroll-btn.left {
   left: -5px;
 }
+
 .scroll-btn.right {
   right: -5px;
 }
+
 .card-hover-blue {
   transition: background-color 0.3s ease;
 }
+
 .card-hover-blue:hover {
-  background-color: #f0f9ff !important; /* mờ hơn #e0f2fe */
+  background-color: #f0f9ff !important;
+  /* mờ hơn #e0f2fe */
 }
 
 .card-hover-green {
   transition: background-color 0.3s ease;
 }
+
 .card-hover-green:hover {
-  background-color: #e6fdf8 !important; /* mờ hơn #ccfbf1 */
+  background-color: #e6fdf8 !important;
+  /* mờ hơn #ccfbf1 */
 }
 
 .card-hover-purple {
   transition: background-color 0.3s ease;
 }
+
 .card-hover-purple:hover {
-  background-color: #faf5ff !important; /* mờ hơn #f3e8ff */
+  background-color: #faf5ff !important;
+  /* mờ hơn #f3e8ff */
 }
 
 .card-hover-orange {
   transition: background-color 0.3s ease;
 }
+
 .card-hover-orange:hover {
-  background-color: #fffdec !important; /* mờ hơn #fffbeb */
+  background-color: #fffdec !important;
+  /* mờ hơn #fffbeb */
 }
 
-.mo-ta-clamp{
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    text-overflow: ellipsis;
+.mo-ta-clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .scroll-wrapper {
   position: relative;
 
-  overflow: visible; /* ✅ Cho phép phần tử con vượt ra ngoài */
+  overflow: visible;
+  /* ✅ Cho phép phần tử con vượt ra ngoài */
 }
 
 .scroll-wrapper::before,
@@ -250,15 +261,15 @@ onMounted(async () => {
 
 .category-item {
   transition: transform 0.3s ease, box-shadow 0.3s ease;
-   margin-bottom: 12px;
-  
+  margin-bottom: 12px;
+
 }
 
 .category-item:hover {
-  transform: translateY(-6px); /* Nổi lên nhẹ */
-  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.12); /* Bóng đổ lớn hơn */
+  transform: translateY(-6px);
+  /* Nổi lên nhẹ */
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.12);
+  /* Bóng đổ lớn hơn */
 
 }
-
-
 </style>

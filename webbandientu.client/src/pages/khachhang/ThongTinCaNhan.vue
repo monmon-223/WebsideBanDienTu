@@ -308,6 +308,7 @@ function handleAvatar(e) {
 }
 
 async function saveInfo() {
+  if (!validateForm()) return;
   try {
     // ✅ Kiểm tra trước
     if (!validateForm()) return;
@@ -358,7 +359,50 @@ async function saveInfo() {
   }
 }
 
+function validateForm() {
+  const hoTen = form.value.hoTen?.trim() || '';
+  const dienThoai = form.value.dienThoai?.trim() || '';
+  const gioiTinh = form.value.gioiTinh?.trim() || '';
+  const ngaySinh = form.value.ngaySinh?.trim() || '';
+  const email = originalInfo.value.email?.trim() || '';
+  const anh = form.value.anhDaiDien?.trim() || avatarFile.value;
 
+  const sdtRegex = /^(0[2|3|5|7|8|9])+([0-9]{8})$/;
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const gioiTinhOptions = ['Nam', 'Nu', 'Khac'];
+
+  if (!hoTen || hoTen.length < 2 || hoTen.length > 50) {
+    toast.error("Họ tên phải từ 2-50 ký tự");
+    return false;
+  }
+
+  if (!dienThoai || !sdtRegex.test(dienThoai)) {
+    toast.error("Số điện thoại không hợp lệ");
+    return false;
+  }
+
+  if (!gioiTinh || !gioiTinhOptions.includes(gioiTinh)) {
+    toast.error("Vui lòng chọn giới tính hợp lệ");
+    return false;
+  }
+
+  if (!ngaySinh) {
+    toast.error("Vui lòng nhập ngày sinh");
+    return false;
+  }
+
+  if (!email || !emailRegex.test(email)) {
+    toast.error("Email không hợp lệ");
+    return false;
+  }
+
+  if (!anh) {
+    toast.error("Vui lòng chọn ảnh đại diện");
+    return false;
+  }
+
+  return true;
+}
 
 function changePassword() {
   const oldPass = password.value.oldPassword.trim();
