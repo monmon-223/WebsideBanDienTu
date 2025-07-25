@@ -1,40 +1,36 @@
 package com.webbandientu.server.Controller;
 
-import com.webbandientu.server.Entity.TaiKhoanEntity;
-
-import com.webbandientu.server.Entity.ThongTinNguoiDungEntity;
-import com.webbandientu.server.Request.DangKyRequest;
-import com.webbandientu.server.Security.JwtTokenUtil;
-import com.webbandientu.server.Service.OTPService;
-import com.webbandientu.server.Service.TaiKhoanService;
-import com.webbandientu.server.Request.OtpRequest.SendOtpRequest;
-import com.webbandientu.server.Request.OtpRequest.VerifyOtpRequest;
-import com.webbandientu.server.Request.OtpRequest.ResetPasswordRequest;
-import com.webbandientu.server.Config.PasswordConfig;
-
-
-import com.google.api.client.googleapis.auth.oauth2.GoogleIdToken;
-import com.google.api.client.googleapis.auth.oauth2.GoogleIdTokenVerifier;
-import com.google.api.client.googleapis.auth.oauth2.GooglePublicKeysManager;
-import com.google.api.client.json.jackson2.JacksonFactory;
-import com.google.api.client.http.javanet.NetHttpTransport;
+import java.time.LocalDateTime;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-
-import java.security.SecureRandom;
-import java.time.LocalDateTime;
-import java.util.Collections;
-
-
-import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-import java.util.HashMap;
-import java.util.Map;
+import com.google.api.client.googleapis.auth.oauth2.GoogleIdToken;
+import com.google.api.client.googleapis.auth.oauth2.GoogleIdTokenVerifier;
+import com.google.api.client.http.javanet.NetHttpTransport;
+import com.google.api.client.json.jackson2.JacksonFactory;
+import com.webbandientu.server.Config.PasswordConfig;
+import com.webbandientu.server.Entity.TaiKhoanEntity;
+import com.webbandientu.server.Entity.ThongTinNguoiDungEntity;
+import com.webbandientu.server.Request.DangKyRequest;
+import com.webbandientu.server.Request.OtpRequest.ResetPasswordRequest;
+import com.webbandientu.server.Request.OtpRequest.SendOtpRequest;
+import com.webbandientu.server.Request.OtpRequest.VerifyOtpRequest;
+import com.webbandientu.server.Security.JwtTokenUtil;
+import com.webbandientu.server.Service.OTPService;
+import com.webbandientu.server.Service.TaiKhoanService;
+
+import lombok.RequiredArgsConstructor;
 
 
 @RestController

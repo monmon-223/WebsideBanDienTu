@@ -20,11 +20,9 @@ import java.util.Map;
 @RequestMapping("/api/user")
 @RequiredArgsConstructor
 public class UserController {
-
-    @Autowired
+	@Autowired
     private TaiKhoanService taiKhoanService;
-
-    @Autowired
+	@Autowired
     private PasswordEncoder passwordEncoder;
 
     // ✅ Lấy thông tin người dùng
@@ -41,7 +39,6 @@ public class UserController {
 
         ThongTinNguoiDungDTO dto = new ThongTinNguoiDungDTO();
         dto.setEmail(tk.getEmail());
-        dto.setRole(tk.getVaiTro());  // ✅ Thêm vai trò (role)
 
         if (info != null) {
             dto.setMaThongTin(info.getMaThongTin());
@@ -84,10 +81,6 @@ public class UserController {
 
         return ResponseEntity.ok(updatedDTO);
     }
-
-    
-    
-    
 
     // ✅ Đổi mật khẩu
     @PostMapping("/change-password")

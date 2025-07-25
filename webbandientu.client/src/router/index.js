@@ -193,6 +193,8 @@ router.beforeEach((to, from, next) => {
     }
   }
 
+
+
   // Nếu đã login mà cố vào trang auth
   if ((to.fullPath.includes('/auth') || to.path === '/dang-ky' || to.path === '/dang-nhap') && token && !isTokenExpired(token)) {
     if (role === 'QuanTri') return next('/admin');

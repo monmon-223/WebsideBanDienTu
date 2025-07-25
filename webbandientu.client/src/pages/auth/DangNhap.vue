@@ -115,7 +115,7 @@ const handleLogin = async () => {
       soDienThoai: res.soDienThoai,
     })
 
-    router.push(res.role === 'QuanTri' ? '/admin' : '/').then(() => {
+    router.push(res.role === 'QuanTri' || 'NhanVien' ? '/admin' : '/').then(() => {
       window.location.reload()
     })
   } catch (err) {
