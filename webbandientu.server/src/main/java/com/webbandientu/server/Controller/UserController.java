@@ -53,21 +53,27 @@ public class UserController {
     }
 
     // ✅ Cập nhật thông tin người dùng
+    
     @PutMapping("/update")
-    public ResponseEntity<?> updateUserInfo(@RequestBody ThongTinNguoiDungEntity updatedInfo, Principal principal) {
-        TaiKhoanEntity tk = (TaiKhoanEntity) ((UsernamePasswordAuthenticationToken) principal).getPrincipal();
-        if (tk == null) return ResponseEntity.badRequest().body("Không tìm thấy tài khoản");
+    public ResponseEntity<?> updateUserInfo(@RequestBody ThongTinNguoiDungDTO dto) {
+        TaiKhoanEntity currentUser = taiKhoanService.getCurrentUser();
+        if (currentUser == null) {
+            return ResponseEntity.status(401).body("Không xác thực");
+        }
 
-        ThongTinNguoiDungEntity info = taiKhoanService.getThongTinByTaiKhoanId(tk.getMaTaiKhoan())
-                .orElse(new ThongTinNguoiDungEntity());
+        // Tìm thông tin người dùng theo tài khoản
+        ThongTinNguoiDungEntity thongTin = taiKhoanService.getThongTinByTaiKhoanId(currentUser.getMaTaiKhoan())
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy thông tin người dùng"));
 
-        info.setHoTen(updatedInfo.getHoTen());
-        info.setDienThoai(updatedInfo.getDienThoai());
-        info.setGioiTinh(updatedInfo.getGioiTinh());
-        info.setNgaySinh(updatedInfo.getNgaySinh());
-        info.setTaiKhoan(tk);
+        // Cập nhật từ DTO
+        taiKhoanService.convertToEntity(dto, thongTin);
+        thongTin.setNguoiCapNhat(currentUser);
+        thongTin.setNgayCapNhat(java.time.LocalDateTime.now());
 
-        return ResponseEntity.ok(taiKhoanService.saveThongTin(info));
+        ThongTinNguoiDungEntity updated = taiKhoanService.saveThongTin(thongTin);
+        ThongTinNguoiDungDTO updatedDTO = taiKhoanService.convertToDTO(updated);
+
+        return ResponseEntity.ok(updatedDTO);
     }
 
     // ✅ Đổi mật khẩu

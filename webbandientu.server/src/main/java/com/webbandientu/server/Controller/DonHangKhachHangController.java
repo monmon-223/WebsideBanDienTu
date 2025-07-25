@@ -38,6 +38,7 @@ import com.webbandientu.server.Request.ApiResponse;
 import com.webbandientu.server.Service.DonHangService;
 import com.webbandientu.server.Service.KhuyenMaiService;
 import com.webbandientu.server.Service.PayOSService;
+import com.webbandientu.server.Service.VnPayService;
 
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
@@ -64,6 +65,10 @@ public class DonHangKhachHangController {
 
     @Autowired
     private PayOSService payOSService;
+    
+    @Autowired
+    private VnPayService vnPayService;
+
 
     // ✅ API lấy tất cả đơn hàng của khách hàng
     @GetMapping("/khach-hang/tat-ca")
@@ -133,14 +138,15 @@ public class DonHangKhachHangController {
         }
     }
 
-    @PostMapping("/tao-don-hang-payment")
+ // ✅ API thanh toán qua PayOS
+    @PostMapping("/tao-don-hang-payos")
     public ResponseEntity<?> createPayment(@RequestBody TaoDonHangRequestDTO request) {
         try {
             DonHangEntity donHang = donHangService.taoDonHang(request);
 
             Long orderCode = System.currentTimeMillis();
-            String returnUrl = "http://localhost:5173/khach-hang/don-hang";
-            String cancelUrl = "http://localhost:5173";
+            String returnUrl = "http://localhost:5173/thanh-toan-ket-qua?orderCode=" + orderCode + "&status=PAID";
+            String cancelUrl = "http://localhost:5173/thanh-toan-ket-qua?orderCode=" + orderCode + "&status=CANCELLED";
 
             String description = "DH#" + donHang.getMaDonHang().substring(0, 8);
             if (description.length() > 25) {
@@ -180,61 +186,116 @@ public class DonHangKhachHangController {
             return ResponseEntity.badRequest().body("Có lỗi khi xử lý thanh toán: " + ex.getMessage());
         }
     }
+    
+    @PostMapping("/tao-don-hang-vnpay")
+    public ResponseEntity<?> createPaymentVNPAY(@RequestBody TaoDonHangRequestDTO request, HttpServletRequest httpReq) {
+        try {
+            DonHangEntity donHang = donHangService.taoDonHang(request);
+
+            Long orderCode = System.currentTimeMillis();
+            donHang.setOrderCode(orderCode);
+            donHangService.updateDonHang(donHang.getMaDonHang(), donHang);
+
+            Long tongTienSauGiamLong = donHang.getTongTienSauGiam();
+            Long tongTienTruocGiamLong = donHang.getTongTienTruocGiam();
+
+            BigDecimal tongTienSauGiam = tongTienSauGiamLong != null ? BigDecimal.valueOf(tongTienSauGiamLong) : null;
+            BigDecimal tongTienTruocGiam = tongTienTruocGiamLong != null ? BigDecimal.valueOf(tongTienTruocGiamLong) : BigDecimal.ZERO;
+
+            BigDecimal amountToPay = (tongTienSauGiam != null && tongTienSauGiam.compareTo(BigDecimal.ZERO) > 0)
+                    ? tongTienSauGiam
+                    : tongTienTruocGiam;
+
+            long tongTien = amountToPay.longValue();
+            String clientIp = httpReq.getRemoteAddr();
+
+            String paymentUrl = vnPayService.createPaymentUrl(tongTien, clientIp);
+
+            Map<String, String> result = new HashMap<>();
+            result.put("paymentUrl", paymentUrl);
+
+            return ResponseEntity.ok(result);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            return ResponseEntity.badRequest().body("Có lỗi khi xử lý VNPAY: " + ex.getMessage());
+        }
+    }
+
 
     // ✅ Callback PayOS - update trạng thái an toàn
     @PostMapping("/callback-thanh-toan")
     public ResponseEntity<String> callbackThanhToan(@RequestBody Map<String, Object> payload) {
         try {
-//            log.info("👉 Nhận callback từ PayOS: {}", payload);
-
-            // Lấy data
+            // Lấy data từ payload gửi từ PayOS
             Map<String, Object> data = (Map<String, Object>) payload.get("data");
             if (data == null) {
-            	//   log.error("❌ Payload không chứa 'data'");
                 return ResponseEntity.badRequest().body("Payload không chứa 'data'");
             }
 
             Object orderCodeObj = data.get("orderCode");
             if (orderCodeObj == null) {
-            	//     log.error("❌ Không tìm thấy orderCode trong data");
-                return ResponseEntity.badRequest().body("Không tìm thấy orderCode");
+                return ResponseEntity.badRequest().body("Không tìm thấy orderCode trong dữ liệu");
             }
 
             Long orderCode = Long.parseLong(orderCodeObj.toString());
-            String status = payload.get("code").toString();
+            String status = payload.get("code").toString(); // "00" = thành công, "01" = hủy
 
-            //   log.info("➡️ orderCode nhận được: {}", orderCode);
-            //    log.info("➡️ Trạng thái thanh toán: {}", status);
-
-            if ("00".equalsIgnoreCase(status)) {
-                Optional<DonHangEntity> optDonHang = donHangService.findByOrderCode(orderCode);
-                if (optDonHang.isPresent()) {
-                    DonHangEntity donHang = optDonHang.get();
-                    //      log.info("💡 Trạng thái hiện tại: {}", donHang.getTrangThai());
-
-                    if ("ChoThanhToan".equalsIgnoreCase(donHang.getTrangThai())) {
-                        donHang.setTrangThai("Đã Thanh Toán - DangVanChuyen");
-                        donHang.setNgayCapNhat(LocalDateTime.now());
-                        donHangService.updateDonHang(donHang.getMaDonHang(), donHang);
-
-                        //     log.info("✅ Đã cập nhật trạng thái: Đã Thanh Toán - DangVanChuyen");
-                    } else {
-                    	//     log.warn("⚠️ Trạng thái hiện tại không hợp lệ để cập nhật: {}", donHang.getTrangThai());
-                    }
-                } else {
-                	//    log.warn("⚠️ Không tìm thấy đơn hàng với orderCode: {}", orderCode);
-                }
-            } else {
-            	//  log.warn("⚠️ Callback nhận trạng thái khác 00: {}", status);
+            Optional<DonHangEntity> optDonHang = donHangService.findByOrderCode(orderCode);
+            if (optDonHang.isEmpty()) {
+                return ResponseEntity.badRequest().body("Không tìm thấy đơn hàng với orderCode: " + orderCode);
             }
 
-            return ResponseEntity.ok("Callback xử lý thành công");
+            DonHangEntity donHang = optDonHang.get();
+
+            // Cập nhật trạng thái đơn hàng tùy theo kết quả thanh toán
+            if ("00".equalsIgnoreCase(status)) {
+                if ("ChoThanhToan".equalsIgnoreCase(donHang.getTrangThai())) {
+                    donHang.setTrangThai("DangVanChuyen");
+                }
+            } else if ("01".equalsIgnoreCase(status)) {
+                if ("ChoThanhToan".equalsIgnoreCase(donHang.getTrangThai())) {
+                    donHang.setTrangThai("DaHuy");
+                }
+            }
+
+            donHang.setNgayCapNhat(LocalDateTime.now());
+            donHangService.updateDonHang(donHang.getMaDonHang(), donHang);
+
+            return ResponseEntity.ok("Đã cập nhật trạng thái đơn hàng theo callback từ PayOS");
         } catch (Exception e) {
-        	//   log.error("❌ Lỗi xử lý callback: {}", e.getMessage(), e);
-            return ResponseEntity.badRequest().body("Lỗi xử lý callback: " + e.getMessage());
+            e.printStackTrace();
+            return ResponseEntity.status(500).body("Lỗi xử lý callback PayOS: " + e.getMessage());
         }
     }
-    
+
+    @GetMapping("/return-url")
+    public ResponseEntity<String> handleReturnUrl(
+            @RequestParam("orderCode") Long orderCode,
+            @RequestParam(value = "status", required = false) String status,
+            @RequestParam(value = "cancel", defaultValue = "false") boolean cancel
+    ) {
+        Optional<DonHangEntity> optional = donHangService.findByOrderCode(orderCode);
+        if (optional.isEmpty()) {
+            return ResponseEntity.badRequest().body("Không tìm thấy đơn hàng với orderCode: " + orderCode);
+        }
+
+        DonHangEntity donHang = optional.get();
+
+        if (cancel) {
+            donHang.setTrangThai("DaHuy");
+        } else if ("PAID".equalsIgnoreCase(status)) {
+            donHang.setTrangThai("DangVanChuyen");
+        } else {
+            donHang.setTrangThai("ChoThanhToan"); // fallback hoặc trạng thái chưa thanh toán
+        }
+
+        donHang.setNgayCapNhat(LocalDateTime.now());
+        donHangService.updateDonHang(donHang.getMaDonHang(), donHang);
+
+        return ResponseEntity.ok("Cập nhật trạng thái đơn hàng từ return-url thành công");
+    }
+
+
     
     @GetMapping("/khuyen-mai/apply")
     public ResponseEntity<?> applyKhuyenMai(@RequestParam("maGiamGia") String maGiamGia) {
