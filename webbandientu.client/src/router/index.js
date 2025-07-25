@@ -151,42 +151,33 @@ router.beforeEach((to, from, next) => {
     }
 
     if (to.meta.allowedRoles && !to.meta.allowedRoles.includes(role)) {
-      // Nếu là quản trị viên thì cho phép vào tất cả
+      // ✅ Quản trị: toàn quyền
       if (role === 'QuanTri') {
-        return next(); // ✅ Admin toàn quyền
+        return next();
       }
 
-      // ⚠️ Nếu là nhân viên, chỉ cho truy cập đúng 2 route
+      // ✅ Nhân viên: giới hạn truy cập
       if (
         role === 'NhanVien' &&
-        (to.path === '/admin/don-hang' || to.path === '/admin/danh-gia' || to.path === '/admin')
+        (to.path === '/admin/don-hang' || to.path === '/admin/danh-gia' || to.path === '/admin' || to.path === '/tai-khoan')
       ) {
-        return next(); // ✅ Nhân viên được truy cập đúng 2 trang này
+        return next();
       }
 
-      // Còn lại thì chặn truy cập
+      // ❌ Còn lại: chặn, không redirect về trang chủ
       Swal.fire({
         icon: 'error',
         title: 'Không có quyền',
         text: 'Bạn không có quyền truy cập trang này!',
-        confirmButtonText: 'Quay về trang chủ',
+        confirmButtonText: 'Đóng'
       }).then(() => {
-        next('/');
+        next(false); // Dừng lại, không chuyển trang
       });
       return;
     }
   }
 
-  // Nếu đã login mà cố vào trang auth
-  if ((to.fullPath.includes('/auth') || to.path === '/dang-ky' || to.path === '/dang-nhap') && token && !isTokenExpired(token)) {
-    if (role === 'QuanTri') return next('/admin');
-    if (role === 'NhanVien') return next('/nhan-vien/xu-ly-don-hang');
-    if (role === 'KhachHang') return next('/');
-  }
-
   next();
 });
-
-
 
 export default router;

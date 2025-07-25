@@ -176,6 +176,7 @@ onMounted(async () => {
   overflow-y: auto;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   transition: all 0.3s ease-in-out;
+  border-radius: 12px;
 }
 
 .category-item {

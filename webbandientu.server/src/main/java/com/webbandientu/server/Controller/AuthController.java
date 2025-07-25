@@ -145,7 +145,8 @@ public class AuthController {
                     info.setTaiKhoan(tk);
                     info.setHoTen(name);
                     info.setAnhDaiDien(picture);
-
+                    info.setGioiTinh("Khac");
+                    
                     taiKhoanService.saveThongTin(info);
                 }
 
