@@ -26,6 +26,7 @@ import GioHang from '../pages/khachhang/GioHang.vue';
 import ThanhToan from '../pages/khachhang/ThanhToan.vue';
 import DonHangCuaToi from '../pages/khachhang/DonHangCuaToi.vue';
 import ThongTinCaNhan from '../pages/khachhang/ThongTinCaNhan.vue';
+import ThanhToanKetQua from '../pages/khachhang/ThanhToanKetQua.vue';
 
 // 🔹 Admin pages
 import BangDieuKhien from '../pages/admin/BangDieuKhien.vue';
@@ -78,6 +79,11 @@ const routes = [
     path: '/khach-hang/don-hang',
     component: DonHangCuaToi,
     meta: { layout: 'public', requiresAuth: true, allowedRoles: ['KhachHang'] }
+  },
+  { 
+    path: '/thanh-toan-ket-qua', 
+    component: ThanhToanKetQua, 
+    meta: { layout: 'public' } 
   },
 
   // 🛠 Admin

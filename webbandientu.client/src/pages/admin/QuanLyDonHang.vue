@@ -118,7 +118,11 @@
                     </div>
                   </td>
                   
+<<<<<<< HEAD
                   <td>{{ donHang.tongTienSauGiam.toLocaleString('vi-VN') }}</td>
+=======
+<td>{{ donHang.tongTienSauGiam?.toLocaleString('vi-VN') || '0' }} VNĐ</td>
+>>>>>>> origin/qhau
                   <td>
                     <button @click="showChiTiet(donHang.maDonHang)" class="btn btn-info btn-sm action-btn">
                       <i class="fas fa-eye me-2"></i> Xem chi tiết

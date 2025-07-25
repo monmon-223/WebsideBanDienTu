@@ -168,12 +168,7 @@
 
               <div class="form-check mb-2">
                 <input class="form-check-input" type="radio" value="ewallet" v-model="form.phuongThucThanhToan" id="ewallet" />
-                <label class="form-check-label" for="ewallet">Ví điện tử (Momo, ZaloPay,...)</label>
-              </div>
-
-              <div class="form-check">
-                <input class="form-check-input" type="radio" value="card" v-model="form.phuongThucThanhToan" id="card" />
-                <label class="form-check-label" for="card">Thẻ tín dụng/ghi nợ (Visa, MasterCard,...)</label>
+                <label class="form-check-label" for="ewallet">Ví điện tử VnPay</label>
               </div>
             </div>
           </div>
@@ -276,7 +271,7 @@ const form = ref({
   ward: "",
   diaChiGiaoHang: "",
   tongTien: null,
-  diachiThuCong: ""
+  diaChiThuCong: ""
 });
 
 const provinces = ref([]);
@@ -289,25 +284,136 @@ const discountCode = ref("");
 const discountAmount = ref(0);
 const submitAttempted = ref(false);
 const appliedDiscount = ref(null);
+const isPercentDiscount = ref(false);
+
+const addressInputMethod = ref("structured");
 
 const API_BASE = import.meta.env.VITE_IMAGE_BASE_URL || "http://localhost:8080";
 
-const copyFullAddress = () => {
-  const address = getFullAddress();
-  navigator.clipboard.writeText(address).then(() => {
-    Swal.fire({
-      icon: "success",
-      title: "Đã sao chép",
-      text: "Địa chỉ đã được sao chép vào clipboard!",
-      timer: 1500,
-      showConfirmButton: false
-    });
-  }).catch(() => {
-    Swal.fire("Lỗi", "Không thể sao chép địa chỉ!", "error");
-  });
+// --- Lấy ảnh ---
+const getImageSrc = (anhChinh) => {
+  if (!anhChinh) {
+    return "https://cdnv2.tgdd.vn/mwg-static/common/News/1569924/9.jpg";
+  }
+  const isLink = anhChinh.startsWith("http") || anhChinh.startsWith("//");
+  return isLink ? anhChinh : `${API_BASE}/${anhChinh}`;
 };
 
+// --- Tính tổng ---
+const total = computed(() => {
+  const shippingFee = form.value.shippingMethod === "express" ? 50000 : 0;
+  return subtotal.value + shippingFee - discountAmount.value;
+});
 
+// --- Áp dụng giảm giá ---
+const applyDiscount = async () => {
+  if (!discountCode.value.trim()) {
+    Swal.fire("Lỗi", "Vui lòng nhập mã giảm giá!", "warning");
+    return;
+  }
+
+  try {
+    const res = await api.get("/don-hang/khuyen-mai/apply", {
+      params: { maGiamGia: discountCode.value.trim() }
+    });
+
+    const km = res?.data ?? res;
+    appliedDiscount.value = km;
+
+    let discount = 0;
+    if (km.phanTramGiam && km.phanTramGiam > 0) {
+      discount = Math.round(subtotal.value * km.phanTramGiam / 100);
+      isPercentDiscount.value = true;
+    } else if (km.soTienGiam && km.soTienGiam > 0) {
+      discount = km.soTienGiam;
+      isPercentDiscount.value = false;
+    }
+
+    if (discount <= 0) {
+      discountAmount.value = 0;
+      Swal.fire("Lưu ý", "Mã giảm giá không có giá trị.", "info");
+      return;
+    }
+
+    discountAmount.value = discount;
+    Swal.fire("Thành công", "Áp dụng mã giảm giá thành công!", "success");
+  } catch (error) {
+    discountAmount.value = 0;
+    Swal.fire("Lỗi", error?.response?.data?.message || "Không thể áp dụng mã!", "error");
+  }
+};
+
+// --- Lấy địa chỉ ---
+const getFullAddress = () => {
+  if (addressInputMethod.value === "manual") {
+    return form.value.diaChiThuCong;
+  }
+  const provinceObj = provinces.value.find(p => p.code === form.value.province);
+  const districtObj = districts.value.find(d => d.code === form.value.district);
+  const wardObj = wards.value.find(w => w.code === form.value.ward);
+  return [
+    form.value.diaChiGiaoHang,
+    wardObj?.name || '',
+    districtObj?.name || '',
+    provinceObj?.name || ''
+  ].filter(Boolean).join(", ");
+};
+
+// --- Gọi API đặt hàng ---
+const submitOrder = async () => {
+  submitAttempted.value = true;
+
+  if (!form.value.province || !form.value.district || !form.value.ward) {
+    Swal.fire("Lỗi", "Vui lòng chọn đầy đủ Tỉnh/Thành, Quận/Huyện và Phường/Xã!", "warning");
+    return;
+  }
+
+  try {
+    const checkData = selectedItems.value.map(item => ({
+      maSanPham: item.maSanPham,
+      soLuong: item.soLuong
+    }));
+
+    await api.post("/don-hang/kiemtratonkho", checkData);
+
+    const fullAddress = `${form.value.phone}, ${getFullAddress()}${form.value.note ? `, Ghi chú: ${form.value.note}` : ""}`;
+
+    const requestPayload = {
+      userInfo: {
+        ...form.value,
+        diaChiGiaoHang: fullAddress
+      },
+      items: checkData,
+      tongTienTruocGiam: subtotal.value,
+      soTienGiam: discountAmount.value,
+      tongTienSauGiam: total.value,
+      phuongThucThanhToan: form.value.phuongThucThanhToan
+    };
+
+    if (form.value.phuongThucThanhToan === "cod") {
+      await api.post("/don-hang/tao-don-hang-cod", requestPayload);
+      await Swal.fire("Thành công!", "Đặt hàng thành công với COD!", "success");
+      localStorage.removeItem("selectedItems");
+      window.location.href = "/khach-hang/don-hang";
+    } else {
+      let endpoint = "/don-hang/tao-don-hang-payos";
+      if (form.value.phuongThucThanhToan === "ewallet") {
+        endpoint = "/don-hang/tao-don-hang-vnpay";
+      }
+      const res = await api.post(endpoint, requestPayload);
+      if (res && res.paymentUrl) {
+        localStorage.removeItem("selectedItems");
+        window.location.href = res.paymentUrl;
+      } else {
+        Swal.fire("Lỗi", "Không tạo được link thanh toán!", "error");
+      }
+    }
+  } catch (error) {
+    Swal.fire("Lỗi", error?.response?.data?.message || "Không thể đặt hàng!", "error");
+  }
+};
+
+// --- Address kit ---
 const goToAddressKit = () => {
   Swal.fire({
     title: 'Bạn có chắc muốn mở trang chuẩn hóa địa chỉ?',
@@ -323,28 +429,18 @@ const goToAddressKit = () => {
   });
 };
 
-const addressInputMethod = ref('structured'); // 'structured' hoặc 'manual'
-form.value.diaChiThuCong = ''; // Địa chỉ khi nhập thủ công
-
-// --- Custom search không dấu ---
-const customSearch = (options, search) => {
-  if (!search) return options;
-  const normalizedSearch = removeAccents(search).toLowerCase();
-  return options.filter(option => {
-    const normalizedLabel = removeAccents(option.name).toLowerCase();
-    return normalizedLabel.includes(normalizedSearch);
+const copyFullAddress = () => {
+  const address = getFullAddress();
+  navigator.clipboard.writeText(address).then(() => {
+    Swal.fire("Đã sao chép", "Địa chỉ đã sao chép vào clipboard", "success");
+  }).catch(() => {
+    Swal.fire("Lỗi", "Không thể sao chép địa chỉ", "error");
   });
 };
 
-const getImageSrc = (anhChinh) => {
-  if (!anhChinh) {
-    return "https://cdnv2.tgdd.vn/mwg-static/common/News/1569924/9.jpg";
-  }
-  const isLink = anhChinh.startsWith("http") || anhChinh.startsWith("//");
-  return isLink ? anhChinh : `${API_BASE}/${anhChinh}`;
-};
+const goBack = () => window.history.back();
 
-// --- Tải thông tin người dùng và sản phẩm đã chọn ---
+// --- Load dữ liệu ---
 onMounted(async () => {
   const user = JSON.parse(localStorage.getItem("user"));
   if (user) {
@@ -391,8 +487,7 @@ onMounted(async () => {
   );
 });
 
-
-// --- Watch tỉnh ---
+// --- Watch địa chỉ ---
 watch(() => form.value.province, async (newVal) => {
   if (newVal) {
     const data = await api.get(`/public/dia-chi/${newVal}`);
@@ -403,7 +498,6 @@ watch(() => form.value.province, async (newVal) => {
   }
 });
 
-// --- Watch quận ---
 watch(() => form.value.district, async (newVal) => {
   if (newVal) {
     const data = await api.get(`/public/dia-chi/district/${newVal}`);
@@ -411,155 +505,7 @@ watch(() => form.value.district, async (newVal) => {
     form.value.ward = "";
   }
 });
-
-// --- Tổng tiền ---
-const total = computed(() => {
-  const shippingFee = form.value.shippingMethod === "express" ? 50000 : 0;
-  return subtotal.value + shippingFee - discountAmount.value;
-});
-
-// --- Áp mã giảm giá ---
-const isPercentDiscount = ref(false);
-
-const applyDiscount = async () => {
-  if (!discountCode.value.trim()) {
-    Swal.fire("Lỗi", "Vui lòng nhập mã giảm giá!", "warning");
-    return;
-  }
-
-  try {
-    const res = await api.get("/don-hang/khuyen-mai/apply", {
-      params: { maGiamGia: discountCode.value.trim() }
-    });
-
-    const response = res?.data ?? res; // dùng .data nếu có, fallback sang res
-
-    const km = response;
-    appliedDiscount.value = km;
-
-    let discount = 0;
-
-    if (km.phanTramGiam && km.phanTramGiam > 0) {
-      discount = Math.round(subtotal.value * km.phanTramGiam / 100);
-      isPercentDiscount.value = true;
-    } else if (km.soTienGiam && km.soTienGiam > 0) {
-      discount = km.soTienGiam;
-      isPercentDiscount.value = false;
-    }
-
-
-    if (discount <= 0) {
-      discountAmount.value = 0;
-      Swal.fire("Lưu ý", "Mã giảm giá không có giá trị.", "info");
-      return;
-    }
-
-    discountAmount.value = discount;
-
-    Swal.fire(
-      "Thành công",
-      `Đã áp dụng mã "${km.maGiamGia}" giảm ${
-        km.phanTramGiam && km.phanTramGiam > 0
-          ? km.phanTramGiam + "%"
-          : km.soTienGiam.toLocaleString() + "₫"
-      }`,
-      "success"
-    );
-
-  } catch (error) {
-    discountAmount.value = 0;
-
-    const msg =
-      error?.response?.data?.message ||
-      error?.message ||
-      "Không thể áp dụng mã giảm giá!";
-
-    Swal.fire("Lỗi", msg, "error");
-  }
-};
-
-
-
-// --- Lấy địa chỉ đầy đủ ---
-const getFullAddress = () => {
-  if (addressInputMethod.value === 'manual') {
-    return form.value.diaChiThuCong;
-  }
-  const provinceObj = provinces.value.find(p => p.code === form.value.province);
-  const districtObj = districts.value.find(d => d.code === form.value.district);
-  const wardObj = wards.value.find(w => w.code === form.value.ward);
-
-  return [
-    form.value.diaChiGiaoHang,
-    wardObj?.name || '',
-    districtObj?.name || '',
-    provinceObj?.name || ''
-  ].filter(Boolean).join(', ');
-
-};
-
-// --- Đặt hàng ---
-const submitOrder = async () => {
-  submitAttempted.value = true;
-
-  if (!form.value.province || !form.value.district || !form.value.ward) {
-    Swal.fire("Lỗi", "Vui lòng chọn đầy đủ Tỉnh/Thành, Quận/Huyện và Phường/Xã!", "warning");
-    return;
-  }
-
-  try {
-    const checkData = selectedItems.value.map(item => ({
-      maSanPham: item.maSanPham,
-      soLuong: item.soLuong
-    }));
-
-    await api.post("/don-hang/kiemtratonkho", checkData);
-
-    const fullAddress = `${form.value.phone}, ${getFullAddress()}${form.value.note ? `, Ghi chú: ${form.value.note}` : ""}`;
-
-    const requestPayload = {
-      userInfo: {
-        ...form.value,
-        diaChiGiaoHang: fullAddress
-      },
-      items: checkData,
-      tongTienTruocGiam: subtotal.value,      // Trước khi áp mã giảm giá
-      soTienGiam: discountAmount.value,       // Tiền giảm
-      tongTienSauGiam: total.value,      
-      phuongThucThanhToan: form.value.phuongThucThanhToan
-    };
-
-    if (form.value.phuongThucThanhToan === "cod") {
-      await api.post("/don-hang/tao-don-hang-cod", requestPayload);
-      await Swal.fire("Thành công!", "Đặt hàng thành công với COD!", "success");
-      localStorage.removeItem("selectedItems");
-      window.location.href = "/khach-hang/don-hang";
-    } else {
-      const res = await api.post("/don-hang/tao-don-hang-payment", requestPayload);
-
-      if (res && res.paymentUrl) {
-        localStorage.removeItem("selectedItems");
-        window.location.href = res.paymentUrl; // 🌟 Redirect sang PayOS
-      } else {
-        Swal.fire("Lỗi", "Không tạo được link thanh toán!", "error");
-      }
-    }
-  } catch (error) {
-    Swal.fire("Lỗi", error?.data?.message || "Sản phẩm đã hết hoặc không đủ số lượng!", "error");
-  }
-};
-// --- Lấy ảnh sản phẩm ---
-
-
-// --- Quay lại ---
-const goBack = () => {
-  window.history.back();
-};
-
 </script>
-
-
-
 
 <style scoped>
 .card-title {
@@ -575,8 +521,5 @@ const goBack = () => {
 .v-select {
   cursor: pointer;
 }
-
-
-
 
 </style>
