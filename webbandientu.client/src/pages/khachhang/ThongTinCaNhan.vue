@@ -160,7 +160,7 @@
     </div>
 
     <!-- Modal Cập nhật thông tin -->
-    <div class="modal fade" id="editInfoModal" tabindex="-1"  >
+    <div class="modal fade" id="editInfoModal" tabindex="-1" aria-hidden="true" >
       <div class="modal-dialog modal-lg">
         <div class="modal-content">
           <div class="modal-header">
@@ -210,7 +210,7 @@
     </div>
 
     <!-- Modal Đổi mật khẩu -->
-    <div class="modal fade" id="passwordModal" tabindex="-1" >
+    <div class="modal fade" id="passwordModal" tabindex="-1" aria-hidden="true">
       <div class="modal-dialog">
         <div class="modal-content">
           <div class="modal-header">
@@ -353,7 +353,7 @@ async function saveInfo() {
     avatarFile.value = null;
     const modal = bootstrap.Modal.getInstance(document.getElementById('editInfoModal'));
     modal.hide();
-    // window.location.reload();
+    window.location.reload();
   } catch (error) {
     toast.error('Lỗi khi cập nhật');
   }

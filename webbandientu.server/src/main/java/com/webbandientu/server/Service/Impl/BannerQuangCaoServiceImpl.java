@@ -5,6 +5,7 @@ import com.webbandientu.server.DTO.BannerQuangCaoResponseDTO;
 import com.webbandientu.server.Entity.BannerQuangCaoEntity;
 import com.webbandientu.server.Entity.SanPhamEntity;
 import com.webbandientu.server.Repository.BannerQuangCaoRepository;
+import com.webbandientu.server.Repository.SanPhamRepository;
 import com.webbandientu.server.Service.BannerQuangCaoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -155,20 +156,30 @@ public class BannerQuangCaoServiceImpl implements BannerQuangCaoService {
         return bannerQuangCaoRepository
                 .findByLaHoatDongTrueAndDaXoaFalseAndNgayKetThucAfter(now)
                 .stream()
+                .filter(banner -> banner.getNgayBatDau() != null && !banner.getNgayBatDau().isAfter(now)) // ✅ ngày bắt đầu <= now
                 .map(this::convertToResponseDTO)
                 .collect(Collectors.toList());
     }
 
-    
+
+    @Autowired
+    private SanPhamRepository sanPhamRepository;
+
 
     @Override
     public BannerQuangCaoEntity convertToEntity(BannerQuangCaoRequestDTO dto) {
         BannerQuangCaoEntity banner = new BannerQuangCaoEntity();
         banner.setTenBanner(dto.getTenBanner());
         banner.setDuongDanHinhAnh(dto.getDuongDanHinhAnh());
-        SanPhamEntity sanPham = new SanPhamEntity();
-        sanPham.setMaSanPham(dto.getSanPhamId());
-        banner.setSanPham(sanPham);
+        // ✅ Nếu có ID sản phẩm thì gán, không thì bỏ qua
+        if (dto.getSanPhamId() != null && !dto.getSanPhamId().isBlank()) {
+            SanPhamEntity sanPham = sanPhamRepository.findById(dto.getSanPhamId())
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy sản phẩm với ID: " + dto.getSanPhamId()));
+            banner.setSanPham(sanPham);
+        } else {
+            banner.setSanPham(null);
+        }
+
         banner.setLienKet(dto.getLienKet());
         banner.setThuTu(dto.getThuTu());
         banner.setNgayBatDau(dto.getNgayBatDau());

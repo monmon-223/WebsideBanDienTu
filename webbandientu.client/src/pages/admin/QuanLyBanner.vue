@@ -554,6 +554,25 @@ export default {
     this.fetchProductList();
   },
   methods: {
+    openAddBannerModal() {
+  this.editingBanner = false;
+  this.submitted = false;
+  this.bannerForm = {
+    maBanner: '',
+    tenBanner: '',
+    lienKet: '',
+    thuTu: 1,
+    ngayBatDau: '',
+    ngayKetThuc: '',
+    laHoatDong: true,
+    sanPhamId: null,
+    tenSanPham: null,
+    image: null,
+    previewImage: ''
+  };
+  this.showBannerModal = true;
+},
+
     toggleDarkMode() {
       this.darkMode = !this.darkMode;
       localStorage.setItem('darkMode', this.darkMode);
