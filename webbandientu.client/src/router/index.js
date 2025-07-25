@@ -164,7 +164,6 @@ router.beforeEach((to, from, next) => {
         return next();
       }
 
-<<<<<<< HEAD
       // Nhân viên: chỉ cho các trang thuộc /nhan-vien/*
       if (role === 'NhanVien') {
         if (to.path.startsWith('/nhan-vien')) {
@@ -183,18 +182,11 @@ router.beforeEach((to, from, next) => {
       }
 
       // Các role khác thì chặn
-=======
-      // ❌ Còn lại: chặn, không redirect về trang chủ
->>>>>>> 26026e85e645973f7d6707227478b0175e1e58e0
       Swal.fire({
         icon: 'error',
         title: 'Không có quyền',
         text: 'Bạn không có quyền truy cập trang này!',
-<<<<<<< HEAD
         confirmButtonText: 'Về trang chủ',
-=======
-        confirmButtonText: 'Đóng'
->>>>>>> 26026e85e645973f7d6707227478b0175e1e58e0
       }).then(() => {
         next(false); // Dừng lại, không chuyển trang
       });
@@ -202,7 +194,6 @@ router.beforeEach((to, from, next) => {
     }
   }
 
-<<<<<<< HEAD
 
 
   // Nếu đã login mà cố vào trang auth
@@ -212,8 +203,6 @@ router.beforeEach((to, from, next) => {
     if (role === 'KhachHang') return next('/');
   }
 
-=======
->>>>>>> 26026e85e645973f7d6707227478b0175e1e58e0
   next();
 });
 
