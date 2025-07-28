@@ -107,6 +107,10 @@
 <script setup>
 import { ref } from "vue";
 import { api } from "../../services/api";
+import { useToast } from "vue-toastification";
+
+const toast = useToast();
+
 
 const email = ref("");
 const matKhau = ref("");
@@ -139,7 +143,10 @@ const handleRegister = async () => {
       gioiTinh: gioiTinh.value,
     });
 
-    alert("🎉 Đăng ký thành công! Bạn có thể đăng nhập.");
+
+    toast.success("🎉 Đăng ký thành công! Bạn có thể đăng nhập ngay bây giờ.");
+    router.push({ path: '/auth', query: { tab: 'login' } });
+
 
     email.value = "";
     matKhau.value = "";

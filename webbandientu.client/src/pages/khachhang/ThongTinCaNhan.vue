@@ -308,7 +308,7 @@ function handleAvatar(e) {
 }
 
 async function saveInfo() {
-  if (!validateForm()) return;
+
   try {
     // ✅ Kiểm tra trước
     if (!validateForm()) return;
@@ -367,7 +367,8 @@ function validateForm() {
   const email = originalInfo.value.email?.trim() || '';
   const anh = form.value.anhDaiDien?.trim() || avatarFile.value;
 
-  const sdtRegex = /^(0[2|3|5|7|8|9])+([0-9]{8})$/;
+const sdtRegex = /^0[123456789][0-9]{8}$/; // chỉ cần 1 lần, không có dấu |
+
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   const gioiTinhOptions = ['Nam', 'Nu', 'Khac'];
 
@@ -396,10 +397,10 @@ function validateForm() {
     return false;
   }
 
-  if (!anh) {
-    toast.error("Vui lòng chọn ảnh đại diện");
-    return false;
-  }
+  // if (!anh) {
+  //   toast.error("Vui lòng chọn ảnh đại diện");
+  //   return false;
+  // }
 
   return true;
 }
