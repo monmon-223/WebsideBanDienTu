@@ -1,38 +1,38 @@
 package com.webbandientu.server.Config;
 
 
-import com.webbandientu.server.Entity.TaiKhoanEntity;
-import com.webbandientu.server.Service.TaiKhoanService;
-
-import lombok.RequiredArgsConstructor;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import com.webbandientu.server.Entity.TaiKhoanEntity;
+import com.webbandientu.server.Repository.TaiKhoanRepository;
+import com.webbandientu.server.Service.TaiKhoanService;
+
+import lombok.RequiredArgsConstructor;
+
 @Configuration
 @RequiredArgsConstructor
 public class DataInitializer implements CommandLineRunner {
 
-	@Autowired
-    private TaiKhoanService taiKhoanService;
-	@Autowired
-    private PasswordEncoder passwordEncoder;
+    private final PasswordEncoder passwordEncoder;
+    private final TaiKhoanRepository taiKhoanRepository; // thêm repository trực tiếp
+    private final TaiKhoanService taiKhoanService; // thêm repository trực tiếp
+
 
     @Override
-    public void run(String... args) throws Exception {
-        String emailAdmin = "admin@webbandientu.vn";
+    public void run(String... args) {
+        String emailAdmin = "admin@tech-store.io.vn";
 
-        // 🔍 Kiểm tra nếu admin chưa tồn tại
         if (taiKhoanService.getByEmail(emailAdmin).isEmpty()) {
             TaiKhoanEntity admin = new TaiKhoanEntity();
             admin.setEmail(emailAdmin);
-            admin.setMatKhau(passwordEncoder.encode("123456")); // Mật khẩu mặc định
+            admin.setMatKhau(passwordEncoder.encode("123456"));
             admin.setVaiTro("QuanTri");
             admin.setDaXoa(false);
 
-            taiKhoanService.save(admin);
+            taiKhoanRepository.save(admin); // Lưu thẳng qua repository
             System.out.println("✅ Đã tạo tài khoản quản trị mặc định: " + emailAdmin);
         } else {
             System.out.println("ℹ️ Tài khoản admin đã tồn tại.");

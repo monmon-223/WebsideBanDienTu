@@ -2,14 +2,14 @@ import axios from "axios";
 
 // 🔍 Xác định môi trường theo domain
 const isLocalhost = window.location.hostname.includes("localhost");
-const isProduction = window.location.hostname.includes("webbandientu.vn");
+const isProduction = window.location.hostname.includes("tech-store.io.vn");
 
 // 🌐 Gán URL API phù hợp với môi trường
 let API_URL = "";
 if (isLocalhost) {
   API_URL = "http://localhost:8080/api";
 } else if (isProduction) {
-  API_URL = "https://webbandientu.vn/api";
+  API_URL = "https://tech-store.io.vn/api";
 }
 
 console.log("🌐 Môi trường đang chạy:", isLocalhost ? "Local" : "Production");

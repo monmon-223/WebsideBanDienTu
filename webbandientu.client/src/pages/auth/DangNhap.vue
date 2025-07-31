@@ -115,9 +115,12 @@ const handleLogin = async () => {
       soDienThoai: res.soDienThoai,
     })
 
-    router.push(res.role === 'QuanTri' ? '/admin' : '/').then(() => {
-      window.location.reload()
-    })
+    if (res.role === 'QuanTri' || res.role === 'NhanVien') {
+      router.push('/admin').then(() => window.location.reload())
+    } else {
+      router.push('/').then(() => window.location.reload())
+    }
+
   } catch (err) {
     errorMessage.value = err?.response?.data?.message || 'Đăng nhập thất bại. Vui lòng thử lại.'
   } finally {
@@ -127,11 +130,11 @@ const handleLogin = async () => {
 
 const loginWithGoogle = async (response) => {
   const credential = response.credential
-console.log('toke------------',credential)
+
 
   try {
     const res = await api.post('/auth/google', { credential })
-    console.log('toke------------',credential)
+
 
     localStorage.setItem('token', res.token)
     localStorage.setItem('role', res.role)
@@ -147,7 +150,12 @@ console.log('toke------------',credential)
       soDienThoai: res.soDienThoai,
     })
 
-    router.push(res.role === 'QuanTri' ? '/admin' : '/').then(() => window.location.reload())
+    if (res.role === 'QuanTri' || res.role === 'NhanVien') {
+      router.push('/admin').then(() => window.location.reload())
+    } else {
+      router.push('/').then(() => window.location.reload())
+    }
+
   } catch (err) {
     alert('Đăng nhập Google thất bại.')
   }

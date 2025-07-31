@@ -1,40 +1,36 @@
 package com.webbandientu.server.Controller;
 
-import com.webbandientu.server.Entity.TaiKhoanEntity;
-
-import com.webbandientu.server.Entity.ThongTinNguoiDungEntity;
-import com.webbandientu.server.Request.DangKyRequest;
-import com.webbandientu.server.Security.JwtTokenUtil;
-import com.webbandientu.server.Service.OTPService;
-import com.webbandientu.server.Service.TaiKhoanService;
-import com.webbandientu.server.Request.OtpRequest.SendOtpRequest;
-import com.webbandientu.server.Request.OtpRequest.VerifyOtpRequest;
-import com.webbandientu.server.Request.OtpRequest.ResetPasswordRequest;
-import com.webbandientu.server.Config.PasswordConfig;
-
-
-import com.google.api.client.googleapis.auth.oauth2.GoogleIdToken;
-import com.google.api.client.googleapis.auth.oauth2.GoogleIdTokenVerifier;
-import com.google.api.client.googleapis.auth.oauth2.GooglePublicKeysManager;
-import com.google.api.client.json.jackson2.JacksonFactory;
-import com.google.api.client.http.javanet.NetHttpTransport;
+import java.time.LocalDateTime;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-
-import java.security.SecureRandom;
-import java.time.LocalDateTime;
-import java.util.Collections;
-
-
-import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-import java.util.HashMap;
-import java.util.Map;
+import com.google.api.client.googleapis.auth.oauth2.GoogleIdToken;
+import com.google.api.client.googleapis.auth.oauth2.GoogleIdTokenVerifier;
+import com.google.api.client.http.javanet.NetHttpTransport;
+import com.google.api.client.json.jackson2.JacksonFactory;
+import com.webbandientu.server.Config.PasswordConfig;
+import com.webbandientu.server.Entity.TaiKhoanEntity;
+import com.webbandientu.server.Entity.ThongTinNguoiDungEntity;
+import com.webbandientu.server.Request.DangKyRequest;
+import com.webbandientu.server.Request.OtpRequest.ResetPasswordRequest;
+import com.webbandientu.server.Request.OtpRequest.SendOtpRequest;
+import com.webbandientu.server.Request.OtpRequest.VerifyOtpRequest;
+import com.webbandientu.server.Security.JwtTokenUtil;
+import com.webbandientu.server.Service.OTPService;
+import com.webbandientu.server.Service.TaiKhoanService;
+
+import lombok.RequiredArgsConstructor;
 
 
 @RestController
@@ -107,75 +103,71 @@ public class AuthController {
      */
     @PostMapping("/google")
     public ResponseEntity<?> loginWithGoogle(@RequestBody Map<String, String> body) {
-    	String idTokenString = body.get("credential");
-        System.out.println("Received idToken: " + idTokenString);
+        String idTokenString = body.get("credential");
         try {
-            // ✅ Xác minh token từ Google
             GoogleIdTokenVerifier verifier = new GoogleIdTokenVerifier.Builder(
                     new NetHttpTransport(), JacksonFactory.getDefaultInstance())
                     .setAudience(Collections.singletonList(googleClientId))
                     .build();
 
             GoogleIdToken idToken = verifier.verify(idTokenString);
-            if (idToken != null) {
-                GoogleIdToken.Payload payload = idToken.getPayload();
-                System.out.println("✅ Google email: " + payload.getEmail());
-                System.out.println("✅ Tên người dùng: " + payload.get("name"));
-                
-                
-                String email = payload.getEmail();
-                String name = (String) payload.get("name");
-                String picture = (String) payload.get("picture");
-
-                // ✅ Nếu tài khoản chưa tồn tại thì tạo mới
-                TaiKhoanEntity tk = taiKhoanService.getByEmail(email).orElse(null);
-
-                if (tk == null) {
-                    // ⚠️ Phải tạo mới đối tượng trước khi gán
-                    tk = new TaiKhoanEntity();
-                    tk.setEmail(email);
-                    String rawPassword = PasswordConfig.generateSecurePassword();
-                    String encodedPassword = passwordEncoder.encode(rawPassword);
-                    tk.setMatKhau(encodedPassword);
-                    tk.setVaiTro("KhachHang");
-
-                    taiKhoanService.save(tk);
-
-                    ThongTinNguoiDungEntity info = new ThongTinNguoiDungEntity();
-                    info.setTaiKhoan(tk);
-                    info.setHoTen(name);
-                    info.setAnhDaiDien(picture);
-                    info.setGioiTinh("Khac");
-                    
-                    taiKhoanService.saveThongTin(info);
-                }
-
-                // ✅ Tạo token mới
-                String token = jwtTokenUtil.generateToken(tk.getMaTaiKhoan(), tk.getEmail(), tk.getVaiTro());
-                tk.setToken(token);
-                tk.setLastLoginAt(LocalDateTime.now());
-                taiKhoanService.save(tk);
-
-                ThongTinNguoiDungEntity thongTin = taiKhoanService.getThongTinByTaiKhoanId(tk.getMaTaiKhoan()).orElse(null);
-
-                return ResponseEntity.ok(Map.of(
-                        "status", "success",
-                        "token", token,
-                        "email", tk.getEmail(),
-                        "hoTen", thongTin != null ? thongTin.getHoTen() : name,
-                        "anhDaiDien", thongTin != null ? thongTin.getAnhDaiDien() : picture,
-                        "maTaiKhoan", tk.getMaTaiKhoan(),
-                        "role", tk.getVaiTro()
-                ));
-            } else {
+            if (idToken == null) {
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                         .body(Map.of("status", "fail", "message", "Token không hợp lệ"));
             }
+
+            GoogleIdToken.Payload payload = idToken.getPayload();
+            String email = payload.getEmail();
+            String name = (String) payload.get("name");
+            String picture = (String) payload.get("picture");
+
+            // ✅ Kiểm tra xem tài khoản đã tồn tại chưa
+            TaiKhoanEntity tk = taiKhoanService.getByEmail(email).orElse(null);
+
+            if (tk == null) {
+                // Nếu chưa tồn tại -> tạo mới với vai trò Khách Hàng
+                tk = new TaiKhoanEntity();
+                tk.setEmail(email);
+                // Google login không cần mật khẩu, nhưng để an toàn vẫn tạo password random
+                String rawPassword = PasswordConfig.generateSecurePassword();
+                tk.setMatKhau(passwordEncoder.encode(rawPassword));
+                tk.setVaiTro("KhachHang");
+                taiKhoanService.save(tk);
+
+                ThongTinNguoiDungEntity info = new ThongTinNguoiDungEntity();
+                info.setTaiKhoan(tk);
+                info.setHoTen(name);
+                info.setAnhDaiDien(picture);
+                info.setGioiTinh("Khac");
+                taiKhoanService.saveThongTin(info);
+            }
+
+            // Nếu tài khoản đã tồn tại (đăng ký thủ công), KHÔNG cần kiểm tra mật khẩu, chỉ cấp token
+            String token = jwtTokenUtil.generateToken(tk.getMaTaiKhoan(), tk.getEmail(), tk.getVaiTro());
+            tk.setToken(token);
+            tk.setLastLoginAt(LocalDateTime.now());
+            taiKhoanService.save(tk);
+
+            ThongTinNguoiDungEntity thongTin = taiKhoanService.getThongTinByTaiKhoanId(tk.getMaTaiKhoan()).orElse(null);
+
+            Map<String, Object> res = new HashMap<>();
+            res.put("status", "success");
+            res.put("token", token != null ? token : "");
+            res.put("email", tk.getEmail() != null ? tk.getEmail() : "");
+            res.put("hoTen", thongTin != null && thongTin.getHoTen() != null ? thongTin.getHoTen() : name);
+            res.put("anhDaiDien", thongTin != null && thongTin.getAnhDaiDien() != null ? thongTin.getAnhDaiDien() : picture);
+            res.put("maTaiKhoan", tk.getMaTaiKhoan() != null ? tk.getMaTaiKhoan() : "");
+            res.put("role", tk.getVaiTro() != null ? tk.getVaiTro() : "");
+
+            return ResponseEntity.ok(res);
+
         } catch (Exception e) {
+            e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(Map.of("status", "fail", "message", "Lỗi xác minh token"));
+                    .body(Map.of("status", "fail", "message", "Lỗi xác minh token Google"));
         }
     }
+
 
     
     /**
@@ -239,15 +231,17 @@ public class AuthController {
 
             ThongTinNguoiDungEntity thongTin = taiKhoanService.getThongTinByTaiKhoanId(tk.getMaTaiKhoan()).orElse(null);
 
-            return ResponseEntity.ok(Map.of(
-                    "status", "success",
-                    "token", token,
-                    "email", tk.getEmail(),
-                    "hoTen", thongTin != null ? thongTin.getHoTen() : name,
-                    "anhDaiDien", thongTin != null ? thongTin.getAnhDaiDien() : pictureUrl,
-                    "maTaiKhoan", tk.getMaTaiKhoan(),
-                    "role", tk.getVaiTro()
-            ));
+            Map<String, Object> response = new HashMap<>();
+            response.put("status", "success");
+            response.put("token", token);
+            response.put("email", tk.getEmail());
+            response.put("hoTen", thongTin != null && thongTin.getHoTen() != null ? thongTin.getHoTen() : name);
+            response.put("anhDaiDien", thongTin != null && thongTin.getAnhDaiDien() != null ? thongTin.getAnhDaiDien() : picture);
+            response.put("maTaiKhoan", tk.getMaTaiKhoan() != null ? tk.getMaTaiKhoan() : "");
+            response.put("role", tk.getVaiTro() != null ? tk.getVaiTro() : "");
+
+            return ResponseEntity.ok(response);
+
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)

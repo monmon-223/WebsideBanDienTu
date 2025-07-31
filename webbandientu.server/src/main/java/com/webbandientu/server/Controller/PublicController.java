@@ -28,6 +28,7 @@ import com.webbandientu.server.DTO.SanPhamChiTietDTO;
 import com.webbandientu.server.DTO.SanPhamResponseDTO;
 import com.webbandientu.server.Entity.DanhGiaSanPhamEntity;
 import com.webbandientu.server.Entity.DanhMucSanPhamEntity;
+import com.webbandientu.server.Entity.HanhViNguoiDungEntity;
 import com.webbandientu.server.Entity.SanPhamEntity;
 import com.webbandientu.server.Entity.TaiKhoanEntity;
 import com.webbandientu.server.Repository.ChiTietDonHangRepository;
@@ -36,10 +37,12 @@ import com.webbandientu.server.Repository.SanPhamRepository;
 import com.webbandientu.server.Repository.TaiKhoanRepository;
 import com.webbandientu.server.Repository.ThongTinNguoiDungRepository;
 import com.webbandientu.server.Request.ApiResponse;
+import com.webbandientu.server.Security.JwtTokenUtil;
 import com.webbandientu.server.Service.ChiTietDonHangService;
 import com.webbandientu.server.Service.DanhGiaService;
 import com.webbandientu.server.Service.DanhMucSanPhamService;
 import com.webbandientu.server.Service.DonHangService;
+import com.webbandientu.server.Service.HanhViNguoiDungService;
 import com.webbandientu.server.Service.SanPhamService;
 import com.webbandientu.server.Service.BannerQuangCaoService;
 
@@ -52,12 +55,21 @@ public class PublicController {
 
     // ================== 🔌 INJECTION CÁC SERVICE ==================
 
-    @Autowired private DanhMucSanPhamService danhMucSanPhamService;
+	@Autowired private DanhMucSanPhamService danhMucSanPhamService;
     @Autowired private SanPhamService sanPhamService;
     @Autowired private DonHangService donHangService;
     @Autowired private ChiTietDonHangService chiTietDonHangService;
     @Autowired private BannerQuangCaoService bannerService;
+    @Autowired private DanhGiaRepository danhGiaRepo;
+    @Autowired private SanPhamRepository sanPhamRepo;
+    @Autowired private TaiKhoanRepository taiKhoanRepo;
+    @Autowired private ThongTinNguoiDungRepository thongTinRepo;
+    @Autowired private ChiTietDonHangRepository chiTietDonHangRepository;
+    @Autowired private DanhGiaService danhGiaService;
 
+    // ==== THÊM 2 AUTOWIRED MỚI ====
+    @Autowired private JwtTokenUtil jwtTokenUtil;
+    @Autowired private HanhViNguoiDungService hanhViNguoiDungService;
     // ================== 🗂 API DANH MỤC SẢN PHẨM ==================
 
     /**
@@ -181,17 +193,61 @@ public class PublicController {
 
     /**
      * API lấy chi tiết sản phẩm
+     * Nếu có token thì lưu lại sự kiện "VIEW" vào bảng HanhViNguoiDung
      */
     @GetMapping("/san-pham/{maSanPham}/chi-tiet")
-    public ResponseEntity<ApiResponse<SanPhamChiTietDTO>> getChiTietSanPham(@PathVariable String maSanPham) {
+    public ResponseEntity<ApiResponse<SanPhamChiTietDTO>> getChiTietSanPham(
+            @PathVariable String maSanPham,
+            @RequestParam(required = false, name = "token") String token,
+            @org.springframework.web.bind.annotation.RequestHeader(value = "Authorization", required = false) String authHeader
+    ) {
         try {
+            // Lấy chi tiết sản phẩm
             SanPhamChiTietDTO dto = sanPhamService.getChiTietSanPham(maSanPham);
+
+            // Ưu tiên token từ Header nếu có
+            String finalToken = null;
+            if (authHeader != null && authHeader.startsWith("Bearer ")) {
+                finalToken = authHeader.substring(7);
+            } else if (token != null && !token.isBlank()) {
+                finalToken = token;
+            }
+
+            // Nếu có token -> Giải mã và ghi lại hành vi "VIEW"
+            if (finalToken != null && !finalToken.isBlank()) {
+                try {
+                    String maTaiKhoan = jwtTokenUtil.getUserIdFromToken(finalToken);
+                    if (maTaiKhoan != null && !maTaiKhoan.isBlank()) {
+                        // Tạo log hành vi
+                        HanhViNguoiDungEntity hv = new HanhViNguoiDungEntity();
+                        hv.setMaHanhVi(UUID.randomUUID().toString());
+                        hv.setLoaiHanhVi("view");
+                        hv.setThoiGian(LocalDateTime.now());
+
+                        // Chỉ set khóa chính, không cần load full entity
+                        SanPhamEntity sp = new SanPhamEntity();
+                        sp.setMaSanPham(maSanPham);
+                        hv.setSanPham(sp);
+
+                        TaiKhoanEntity tk = new TaiKhoanEntity();
+                        tk.setMaTaiKhoan(maTaiKhoan);
+                        hv.setTaiKhoan(tk);
+
+                        hanhViNguoiDungService.save(hv);
+                    }
+                } catch (Exception ex) {
+                    System.out.println("Bỏ qua log VIEW vì token không hợp lệ: " + ex.getMessage());
+                }
+            }
+
             return ResponseEntity.ok(new ApiResponse<>(200, "Lấy chi tiết sản phẩm thành công.", dto));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(new ApiResponse<>(404, "Không tìm thấy sản phẩm.", null));
         }
     }
+
+
 
     /**
      * API tìm kiếm sản phẩm theo từ khoá và bộ lọc
@@ -257,14 +313,6 @@ public class PublicController {
     }
 
     // ================== ⭐ API ĐÁNH GIÁ SẢN PHẨM ==================
-
-    @Autowired private DanhGiaRepository danhGiaRepo;
-    @Autowired private SanPhamRepository sanPhamRepo;
-    @Autowired private TaiKhoanRepository taiKhoanRepo;
-    @Autowired private ThongTinNguoiDungRepository thongTinRepo;
-    @Autowired private ChiTietDonHangRepository chiTietDonHangRepository;
-    @Autowired
-    private DanhGiaService danhGiaService;
 
 
 

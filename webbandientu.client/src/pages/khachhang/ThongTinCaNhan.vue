@@ -308,16 +308,21 @@ function handleAvatar(e) {
 }
 
 async function saveInfo() {
-  if (!validateForm()) return;
+
   try {
+    // ✅ Kiểm tra trước
+    if (!validateForm()) return;
+
+    // Upload avatar nếu có
     if (avatarFile.value) {
       const res = await api.uploadFile('/user/upload-avatar', avatarFile.value);
       form.value.anhDaiDien = res.path;
     }
 
+    // Gửi dữ liệu cập nhật
     await api.put('/user/update', form.value);
 
-    // ✅ Gọi lại API chính xác
+    // Gọi lại API lấy thông tin chính xác từ server
     const updatedUser = await api.get('/user/info');
 
     originalInfo.value = {
@@ -328,10 +333,10 @@ async function saveInfo() {
       email: updatedUser.email || '',
       anhDaiDien: updatedUser.anhDaiDien || '',
       maTaiKhoan: updatedUser.maTaiKhoan || '',
-      role: updatedUser.role || 'KhachHang' // ✅ đảm bảo có
+      role: updatedUser.role || 'KhachHang'
     };
 
-    // ✅ Ghi đúng localStorage từ API
+    // Lưu lại localStorage
     localStorage.setItem("user", JSON.stringify({
       username: originalInfo.value.hoTen,
       email: originalInfo.value.email,
@@ -347,10 +352,7 @@ async function saveInfo() {
     const modal = bootstrap.Modal.getInstance(document.getElementById('editInfoModal'));
     modal.hide();
 
-    // Đợi 200ms cho chắc trước khi reload
-    setTimeout(() => {
-      window.location.reload();
-    }, 200);
+    setTimeout(() => window.location.reload(), 200);
 
   } catch (error) {
     toast.error('Lỗi khi cập nhật');
@@ -365,7 +367,8 @@ function validateForm() {
   const email = originalInfo.value.email?.trim() || '';
   const anh = form.value.anhDaiDien?.trim() || avatarFile.value;
 
-  const sdtRegex = /^(0[2|3|5|7|8|9])+([0-9]{8})$/;
+const sdtRegex = /^0[123456789][0-9]{8}$/; // chỉ cần 1 lần, không có dấu |
+
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   const gioiTinhOptions = ['Nam', 'Nu', 'Khac'];
 
@@ -394,10 +397,10 @@ function validateForm() {
     return false;
   }
 
-  if (!anh) {
-    toast.error("Vui lòng chọn ảnh đại diện");
-    return false;
-  }
+  // if (!anh) {
+  //   toast.error("Vui lòng chọn ảnh đại diện");
+  //   return false;
+  // }
 
   return true;
 }
@@ -445,6 +448,7 @@ function formatGioiTinh(value) {
   if (value === 'Khac') return 'Khác';
   return value || '';
 }
+
 
 onMounted(loadUserInfo);
 </script>

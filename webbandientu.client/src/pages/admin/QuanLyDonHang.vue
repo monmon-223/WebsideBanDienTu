@@ -78,7 +78,7 @@
                 <tr>
                   <th><i class="fas fa-key me-2"></i> Mã Đơn Hàng</th>
                   <th style="width: 150px !important;"><i class="fas fa-calendar-alt me-2"></i> Ngày Tạo</th>
-                  <th style="width: 150px !important;"><i class="fas fa-user me-2"></i> Người Tạo</th>
+                  <th style="width: 150px !important;"><i class="fas fa-user me-2"></i> Người Tạo </th>
                   <th><i class="fas fa-info-circle me-2"></i> Trạng Thái</th>
                   <th><i class="fas fa-money-bill-wave me-2"></i> Tổng Giá Trị (VNĐ)</th>
                   <th><i class="fas fa-cog me-2"></i> Hành Động</th>
@@ -88,7 +88,11 @@
                 <tr v-for="donHang in donHangList" :key="donHang.maDonHang" class="table-row">
                   <td class="fw-bold text-primary">{{ donHang.maDonHang }}</td>
                   <td class="fw-medium" v-html="formatDateTime(donHang.ngayTao)"></td>
-                  <td class="text-muted">{{ donHang.tenNguoiTao || 'Chưa có tên' }}</td>
+                  <td class="text-muted">
+                    {{ donHang.tenNguoiTao || 'Chưa có tên' }} 
+                    <span v-if="donHang.emailNguoiTao">({{ donHang.emailNguoiTao }})</span>
+                  </td>
+
 
                   <td class="position-relative">
                     <div class="dropdown-status">
@@ -136,63 +140,88 @@
       </div>
 
       <!-- Modal Chi Tiết Đơn Hàng -->
-      <div v-if="showModal" class="modal fade show d-block" tabindex="-1" @click.self="closeModal">
-        <div class="modal-overlay"></div>
-        <div class="modal-dialog modal-dialog-centered modal-xl">
-          <div class="modal-content modern-modal" style="z-index: 1051;">
-            <div class="modal-header" style="background-color: #3b82f6; padding: 1rem;">
-              <h5 class="modal-title" style="color: white;">
-                <i class="fas fa-info-circle me-2"></i> Chi Tiết Đơn Hàng: {{ selectedMaDonHang }}
-              </h5>
-              <button type="button" class="btn-close btn-close-white" @click="closeModal"></button>
-            </div>
-            <div class="modal-body">
-              <div class="d-flex justify-content-end mb-3">
-                <button @click="openAddChiTietModal" class="btn btn-success modern-btn btn-sm">
-                  <i class="fas fa-plus me-2"></i> Thêm chi tiết
-                </button>
-              </div>
-              <div class="card p-3 bg-white rounded-lg shadow-sm">
-                <div class="table-container">
-                  <table class="table table-hover modern-table">
-                    <thead>
-                      <tr>
-                        <th><i class="fas fa-image me-2"></i> Hình ảnh</th>
-                        <th><i class="fas fa-tag me-2"></i> Tên Sản Phẩm</th>
-                        <th><i class="fas fa-sort-numeric-up me-2"></i> Số Lượng</th>
-                        <th><i class="fas fa-money-bill-wave me-2"></i> Giá Sản Phẩm</th>
-                        <th><i class="fas fa-calculator me-2"></i> Thành tiền</th>
-                        <th><i class="fas fa-cog me-2"></i> Hành Động</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr v-for="chiTiet in chiTietList" :key="chiTiet.maChiTiet" class="table-row">
-                        <td>
-                          <img v-if="chiTiet.mediaChinhUrl" :src="getImageSrc(chiTiet.mediaChinhUrl) " alt="Hình ảnh sản phẩm" class="media-thumbnail" />
-                          <span v-else class="text-danger">Không có ảnh</span>
-                        </td>
-                        <td class="fw-medium">{{ chiTiet.tenSanPham || 'Chưa có tên' }}</td>
-                        <td>{{ chiTiet.soLuong }}</td>
-                        <td>{{ chiTiet.giaSanPham.toLocaleString('vi-VN') }} VNĐ</td>
-                        <td>{{ chiTiet.giaBan.toLocaleString('vi-VN') }} VNĐ</td>
-                        <td>
-                          <button @click="openEditChiTietModal(chiTiet.maChiTiet)" class="btn btn-warning btn-sm action-btn">
-                            <i class="fas fa-edit me-2"></i> Sửa số lượng
-                          </button>
-                          <button @click="confirmDeleteChiTiet(chiTiet.maChiTiet)" class="btn btn-danger btn-sm action-btn">
-                            <i class="fas fa-trash me-2"></i> Xóa
-                          </button>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                  <p v-if="chiTietList.length === 0" class="text-muted text-center py-3">Không có chi tiết đơn hàng.</p>
-                </div>
-              </div>
-            </div>
-          </div>
+      <!-- Modal Chi Tiết Đơn Hàng -->
+<div v-if="showModal"
+  class="position-fixed top-0 start-0 w-100 h-100 bg-dark bg-opacity-50 d-flex align-items-center justify-content-center"
+  style="z-index: 1050;"
+  @click.self="closeModal"
+  ref="invoiceContent"
+>
+  <div class="bg-white rounded shadow p-4"
+       style="width: 90%; max-width: 800px; max-height: 93vh; animation: fadeIn 0.3s; position: relative; display: flex; flex-direction: column;">
+    
+    <!-- Nút đóng -->
+    <button type="button" class="btn-close position-absolute top-0 end-0 m-3" @click="closeModal"></button>
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h4 class="fw-bold">Đơn hàng #{{ selectedMaDonHang }}</h4>
+      <span :class="['badge px-3 py-2 rounded-pill', getStatusClass(selectedOrder.trangThai)]">
+        {{ getTrangThaiLabel(selectedOrder.trangThai) }}
+      </span>
+    </div>
+
+    <p class="text-muted mb-0">Đặt ngày {{ formatDate(selectedOrder.ngayTao) }}</p>
+    <div class="d-flex justify-content-between mt-2 pt-3 border-top border-bottom">
+  <!-- Cột bên trái -->
+ <div class="pe-3 flex-grow-1">
+  <h6 class="fw-bold mb-1">Địa Chỉ Giao Hàng</h6>
+  <p class="mb-2">
+    <strong>SĐT:</strong> {{ phoneNumber }}<br>
+    <strong>Địa chỉ:</strong> {{ addressOnly }}
+  </p>
+</div>
+
+
+  <!-- Cột bên phải -->
+  <div class="ps-3 border-start" style="min-width: 250px;">
+    <h6 class="fw-bold mb-1">Phương Thức Thanh Toán</h6>
+    <p class="mb-0">
+      {{ selectedOrder.phuongThucThanhToan || 'Không rõ' }}
+    </p>
+  </div>
+</div>
+
+
+    <!-- Danh sách sản phẩm -->
+    <div class="flex-grow-1 overflow-y-auto" style="max-height: 300px;">
+      <div v-for="item in chiTietList" :key="item.maChiTiet"
+        class="d-flex align-items-center border-bottom py-3">
+        <img :src="getImageSrc(item.mediaChinhUrl)" class="me-3 rounded"
+          style="width: 60px; height: 60px; object-fit: cover;" />
+        <div class="flex-grow-1">
+          <p class="fw-semibold mb-1">{{ item.tenSanPham }}</p>
+          <small class="text-muted d-block">Số lượng: {{ item.soLuong }}</small>
         </div>
+        <div class="text-end fw-bold">{{ (item.giaBan).toLocaleString('vi-VN') }} ₫</div>
       </div>
+    </div>
+
+    <!-- Tổng cộng -->
+    <div class="mt-4 border-top pt-3">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span>Tổng tiền trước giảm</span>
+        <span class="fw-semibold">{{ formatCurrency(selectedOrder.tongTienTruocGiam) }}</span>
+      </div>
+      <div class="d-flex justify-content-between align-items-center mb-2 text-danger">
+        <span>Giảm giá</span>
+        <span>-{{ formatCurrency(selectedOrder.soTienGiam) }}</span>
+      </div>
+      <div class="d-flex justify-content-between align-items-center border-top pt-2">
+        <span class="fw-semibold">Tổng cộng</span>
+        <span class="fw-bold text-primary fs-5">{{ formatCurrency(selectedOrder.tongTienSauGiam) }}</span>
+      </div>
+      
+    </div>
+    <div class="d-flex justify-content-between mt-3">
+  <button @click="printInvoice" class="btn btn-success">
+    <i class="fas fa-file-invoice me-2"></i> Xuất hóa đơn
+  </button>
+</div>
+
+  </div>
+</div>
+
 
       <!-- Modal Thông Tin Vận Chuyển -->
       <div v-if="showVanChuyenModal" class="modal fade show d-block" tabindex="-1" @click.self="closeVanChuyenModal">
@@ -522,6 +551,14 @@ export default {
         { label: 'Đã giao', value: 'DaGiao' },
         { label: 'Huỷ đơn', value: 'DaHuy' } // Hiển thị "Huỷ đơn", backend nhận "Đã hủy"
       ],
+      selectedOrder: {
+  ngayTao: '',
+  tongTienTruocGiam: 0,
+  soTienGiam: 0,
+  tongTienSauGiam: 0,
+  trangThai: ''
+},
+
 
 
       trangThaiVanChuyenOptions: ['Chờ giao', 'Đang giao', 'DaGiao', 'Hủy'],
@@ -543,6 +580,18 @@ export default {
         }
       },
       immediate: true
+    }
+  },
+   computed: {
+    phoneNumber() {
+      if (!this.selectedOrder || !this.selectedOrder.diaChiGiaoHang) return '';
+      const parts = this.selectedOrder.diaChiGiaoHang.split(',');
+      return parts.length > 0 ? parts[0].trim() : '';
+    },
+    addressOnly() {
+      if (!this.selectedOrder || !this.selectedOrder.diaChiGiaoHang) return '';
+      const parts = this.selectedOrder.diaChiGiaoHang.split(',');
+      return parts.slice(1).join(',').trim();
     }
   },
   mounted() {
@@ -590,7 +639,14 @@ export default {
               console.warn(`Không tìm thấy vận chuyển cho đơn hàng ${donHang.maDonHang}:`, error);
             }
             tongGiaTri += chiPhiVanChuyen;
-            return { ...donHang, tenNguoiTao: taiKhoan.hoTen || 'Chưa có tên', tongGiaTri, chiPhiVanChuyen };
+            return { 
+              ...donHang, 
+              tenNguoiTao: taiKhoan.hoTen || 'Chưa có tên',
+              emailNguoiTao: taiKhoan.email || '',
+              tongGiaTri,
+              chiPhiVanChuyen
+            };
+
           }
           return { ...donHang, tongGiaTri, chiPhiVanChuyen };
         }));
@@ -601,8 +657,13 @@ export default {
     },
     async fetchTaiKhoanInfo(maTaiKhoan) {
       try {
+        const responsethongtin = await api.get(`/admin/taikhoan/${maTaiKhoan}/thongtin`);
         const response = await api.get(`/admin/taikhoan/${maTaiKhoan}`);
-        return response || { hoTen: 'Chưa có tên' };
+        return {
+          hoTen: responsethongtin?.hoTen || 'Chưa có tên',
+          email: response?.email || ''
+        };
+
       } catch (error) {
         console.error('Lỗi tải tài khoản:', error);
         return { hoTen: 'Chưa có tên' };
@@ -623,6 +684,8 @@ export default {
             mediaChinhUrl: mediaChinhUrl || ''
           };
         }));
+        this.selectedOrder = this.donHangList.find(d => d.maDonHang === maDonHang) || {};
+
         this.showModal = true;
       } catch (error) {
         console.error('Lỗi chi tiết:', error);
@@ -671,6 +734,10 @@ export default {
         hour: '2-digit', minute: '2-digit'
       });
     },
+    formatCurrency(value) {
+  if (!value) return "0 ₫";
+  return new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(value);
+},
     getStatusClass(status) {
       switch (status) {
         case 'ChoXuLy': return 'badge bg-warning';
@@ -963,6 +1030,7 @@ async fetchSanPhamInfo(maSanPham) {
       this.showDeleteModal = false;
       this.chiTietForm.maChiTiet = '';
     },
+
     async deleteChiTietConfirmed() {
       try {
         await api.delete(`/admin/don-hang/chi-tiet/${this.chiTietForm.maChiTiet}`);
@@ -977,9 +1045,123 @@ async fetchSanPhamInfo(maSanPham) {
     },
     closeModal() {
       this.showModal = false;
-    }
+    },
+    
+printInvoice() {
+  const order = this.selectedOrder;
+  const items = this.chiTietList;
+
+  const orderDate = this.formatDate(order.ngayTao);
+  const address = this.addressOnly || '';
+  const phone = this.phoneNumber;
+  const totalBefore = this.formatCurrency(order.tongTienTruocGiam);
+  const discount = this.formatCurrency(order.soTienGiam);
+  const totalAfter = this.formatCurrency(order.tongTienSauGiam);
+const logoUrl = window.location.origin + "/logo.png";
+
+  const printWindow = window.open('', '', 'width=900,height=700');
+  printWindow.document.write(`
+    <html>
+      <head>
+        <meta charset="UTF-8">
+        <title>Hóa Đơn - ${this.selectedMaDonHang}</title>
+        <style>
+          body { font-family: Arial, sans-serif; margin: 0; padding: 20px; background: #f8f9fa; }
+          .invoice-container {
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            max-width: 800px;
+            margin: auto;
+          }
+          h2 { text-align: center; margin-bottom: 5px; }
+          .subtitle { text-align: center; color: #555; margin-bottom: 20px; font-size: 14px; }
+          .info-section { margin-bottom: 20px; }
+          .info-section p { margin: 4px 0; font-size: 14px; }
+          .table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+          .table th, .table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            font-size: 14px;
+          }
+          .table th {
+            background: #f1f1f1;
+            text-align: left;
+          }
+          .totals { margin-top: 20px; font-size: 15px; }
+          .totals div { display: flex; justify-content: space-between; margin-bottom: 8px; }
+          .totals .final { font-weight: bold; font-size: 16px; color: #007bff; }
+          .footer { text-align: center; font-size: 13px; margin-top: 30px; color: #777; }
+        </style>
+      </head>
+      <body>
+        <div class="invoice-container">
+          
+          <div style="text-align:center; margin-bottom: 20px;">
+            <img src="${logoUrl}" alt="Logo công ty" style="width:120px; height:auto; margin-bottom:10px;" />
+            <h2 style="margin-top: 2px;">HÓA ĐƠN BÁN HÀNG</h2>
+          </div>
+
+          <p class="subtitle">Đơn hàng #${this.selectedMaDonHang} - Ngày đặt: ${orderDate}</p>
+
+          <div class="info-section">
+            <p><strong>Người mua:</strong> ${order.tenNguoiTao || 'Khách hàng'}</p>
+            <p><strong>Email:</strong> ${order.emailNguoiTao || ''}</p>
+            <p><strong>SĐT:</strong> ${phone}</p>
+            <p><strong>Địa chỉ:</strong> ${address}</p>
+            <p><strong>Phương thức thanh toán:</strong> ${order.phuongThucThanhToan || 'Không rõ'}</p>
+            <p><strong>Trạng thái:</strong> ${this.getTrangThaiLabel(order.trangThai)}</p>
+          </div>
+
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Sản phẩm</th>
+                <th>Số lượng</th>
+                <th>Đơn giá</th>
+                <th>Thành tiền</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${items.map(item => `
+                <tr>
+                  <td>${item.tenSanPham}</td>
+                  <td>${item.soLuong}</td>
+                  <td>${(item.giaBan).toLocaleString('vi-VN')} ₫</td>
+                  <td>${(item.giaBan * item.soLuong).toLocaleString('vi-VN')} ₫</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+
+          <div class="totals">
+            <div><span>Tổng tiền trước giảm:</span><span>${totalBefore}</span></div>
+            <div><span>Giảm giá:</span><span>- ${discount}</span></div>
+            <div class="final"><span>Tổng cộng:</span><span>${totalAfter}</span></div>
+          </div>
+
+          <div class="footer">
+            Cảm ơn quý khách đã mua hàng!<br/>
+            Hóa đơn được in từ hệ thống quản lý đơn hàng.
+          </div>
+        </div>
+      </body>
+    </html>
+  `);
+
+  printWindow.document.close();
+  printWindow.focus();
+  printWindow.print();
+}
+
+    
+
+    
   }
+  
+  
 };
+
 </script>
 
 

@@ -164,17 +164,43 @@ router.beforeEach((to, from, next) => {
         return next();
       }
 
-      // ❌ Còn lại: chặn, không redirect về trang chủ
+      // Nhân viên: chỉ cho các trang thuộc /nhan-vien/*
+      if (role === 'NhanVien') {
+        if (to.path.startsWith('/nhan-vien')) {
+          return next();
+        }
+        // Nếu không phải trang /nhan-vien thì chuyển hướng đúng về nhân viên
+        Swal.fire({
+          icon: 'error',
+          title: 'Không có quyền',
+          text: 'Bạn không có quyền truy cập trang này!',
+          confirmButtonText: 'Trang của nhân viên',
+        }).then(() => {
+          next('/admin');
+        });
+        return;
+      }
+
+      // Các role khác thì chặn
       Swal.fire({
         icon: 'error',
         title: 'Không có quyền',
         text: 'Bạn không có quyền truy cập trang này!',
-        confirmButtonText: 'Đóng'
+        confirmButtonText: 'Về trang chủ',
       }).then(() => {
         next(false); // Dừng lại, không chuyển trang
       });
       return;
     }
+  }
+
+
+
+  // Nếu đã login mà cố vào trang auth
+  if ((to.fullPath.includes('/auth') || to.path === '/dang-ky' || to.path === '/dang-nhap') && token && !isTokenExpired(token)) {
+    if (role === 'QuanTri') return next('/admin');
+    if (role === 'NhanVien') return next('/admin');
+    if (role === 'KhachHang') return next('/');
   }
 
   next();

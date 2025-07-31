@@ -1,8 +1,8 @@
-import { defineConfig } from 'vite';
-import vue from '@vitejs/plugin-vue';
-import path from 'path';
+import { defineConfig } from 'vite'
+import vue from '@vitejs/plugin-vue'
+import path from 'path'
 
-// https://vite.dev/config/
+// https://vitejs.dev/config/
 export default defineConfig({
   plugins: [vue()],
   resolve: {
@@ -13,10 +13,15 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': {
-        target: 'http://localhost:8080', // ⬅️ BE chạy ở đây
+        target: 'http://localhost:8080',
         changeOrigin: true,
         secure: false,
       }
     }
+  },
+  build: {
+    // Xuất thẳng ra static của Spring Boot
+    outDir: path.resolve(__dirname, '../webbandientu.server/src/main/resources/static'),
+    emptyOutDir: true
   }
-});
+})

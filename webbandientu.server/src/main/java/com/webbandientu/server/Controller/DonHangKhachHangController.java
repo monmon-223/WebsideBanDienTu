@@ -145,8 +145,8 @@ public class DonHangKhachHangController {
             DonHangEntity donHang = donHangService.taoDonHang(request);
 
             Long orderCode = System.currentTimeMillis();
-            String returnUrl = "http://localhost:5173/thanh-toan-ket-qua?orderCode=" + orderCode + "&status=PAID";
-            String cancelUrl = "http://localhost:5173/thanh-toan-ket-qua?orderCode=" + orderCode + "&status=CANCELLED";
+            String returnUrl = "http://tech-store.io.vn/thanh-toan-ket-qua?orderCode=" + orderCode + "&status=PAID";
+            String cancelUrl = "http://tech-store.io.vn/thanh-toan-ket-qua?orderCode=" + orderCode + "&status=CANCELLED";
 
             String description = "DH#" + donHang.getMaDonHang().substring(0, 8);
             if (description.length() > 25) {
@@ -267,6 +267,29 @@ public class DonHangKhachHangController {
             return ResponseEntity.status(500).body("Lỗi xử lý callback PayOS: " + e.getMessage());
         }
     }
+    
+    
+//    @GetMapping("/khuyen-mai/apply")
+//    public ResponseEntity<?> applyKhuyenMai(@RequestParam("maGiamGia") String maGiamGia) {
+//        Optional<KhuyenMaiEntity> optional = khuyenMaiService.findByMaGiamGia(maGiamGia);
+//        if (optional.isEmpty()) {
+//            return ResponseEntity
+//                    .status(HttpStatus.BAD_REQUEST)
+//                    .body(new ApiResponse<>(400, "Mã giảm giá không tồn tại.", null));
+//        }
+//
+//        KhuyenMaiEntity khuyenMai = optional.get();
+//        if (!khuyenMai.isValid()) {
+//            return ResponseEntity
+//                    .status(HttpStatus.BAD_REQUEST)
+//                    .body(new ApiResponse<>(400, "Mã giảm giá không còn hiệu lực.", null));
+//        }
+//
+//        KhuyenMaiDTO dto = convertToKhuyenMaiDTO(khuyenMai);
+//        return ResponseEntity
+//                .ok(new ApiResponse<>(200, "Áp dụng mã giảm giá thành công.", dto));
+//    }
+
 
     @GetMapping("/return-url")
     public ResponseEntity<String> handleReturnUrl(
