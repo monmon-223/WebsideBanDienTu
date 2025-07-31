@@ -145,8 +145,8 @@ public class DonHangKhachHangController {
             DonHangEntity donHang = donHangService.taoDonHang(request);
 
             Long orderCode = System.currentTimeMillis();
-            String returnUrl = "http://localhost:5173/thanh-toan-ket-qua?orderCode=" + orderCode + "&status=PAID";
-            String cancelUrl = "http://localhost:5173/thanh-toan-ket-qua?orderCode=" + orderCode + "&status=CANCELLED";
+            String returnUrl = "http://tech-store.io.vn/thanh-toan-ket-qua?orderCode=" + orderCode + "&status=PAID";
+            String cancelUrl = "http://tech-store.io.vn/thanh-toan-ket-qua?orderCode=" + orderCode + "&status=CANCELLED";
 
             String description = "DH#" + donHang.getMaDonHang().substring(0, 8);
             if (description.length() > 25) {

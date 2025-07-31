@@ -12,6 +12,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -29,22 +30,57 @@ public class DonHangController {
     @GetMapping
     public ResponseEntity<List<DonHangResponseDTO>> getAllDonHangs(
             @RequestParam(required = false) String trangThai,
-            @RequestParam(required = false) String nguoiTaoId) {
-        List<DonHangEntity> donHangs;
-        if (trangThai != null && nguoiTaoId != null) {
-            donHangs = donHangService.getDonHangsByTrangThaiAndNguoiTao(trangThai, nguoiTaoId);
-        } else if (trangThai != null) {
-            donHangs = donHangService.getDonHangsByTrangThai(trangThai);
-        } else if (nguoiTaoId != null) {
-            donHangs = donHangService.getDonHangsByNguoiTao(nguoiTaoId);
-        } else {
-            donHangs = donHangService.getAllDonHangs();
+            @RequestParam(required = false) String nguoiTaoId,
+            @RequestParam(required = false) String tenNguoiTao,
+            @RequestParam(required = false) String ngayTao,
+            @RequestParam(required = false) Integer giaTu,
+            @RequestParam(required = false) Integer giaDen) {
+
+        List<DonHangEntity> donHangs = donHangService.getAllDonHangs();
+
+        if (trangThai != null) {
+            donHangs = donHangs.stream()
+                    .filter(d -> trangThai.equalsIgnoreCase(d.getTrangThai()))
+                    .collect(Collectors.toList());
         }
+
+//        if (nguoiTaoId != null) {
+//            donHangs = donHangs.stream()
+//                    .filter(d -> nguoiTaoId.equalsIgnoreCase(d.getNguoiTao()))
+//                    .collect(Collectors.toList());
+//        }
+//
+//        if (tenNguoiTao != null) {
+//            donHangs = donHangs.stream()
+//                    .filter(d -> d.getNguoiTao() != null && d.getNguoiTao().toLowerCase().contains(tenNguoiTao.toLowerCase()))
+//                    .collect(Collectors.toList());
+//        }
+
+        if (ngayTao != null) {
+            donHangs = donHangs.stream()
+                    .filter(d -> d.getNgayTao().toLocalDate().toString().equals(ngayTao))
+                    .collect(Collectors.toList());
+        }
+
+        if (giaTu != null || giaDen != null) {
+            donHangs = donHangs.stream()
+                    .filter(d -> {
+                        double tong = d.getTongTienSauGiam(); // tuỳ cách tính
+                        return (giaTu == null || tong >= giaTu) &&
+                               (giaDen == null || tong <= giaDen);
+                    })
+                    .collect(Collectors.toList());
+        }
+
+        donHangs.sort(Comparator.comparing(DonHangEntity::getNgayTao).reversed());
+
         List<DonHangResponseDTO> responseDTOs = donHangs.stream()
                 .map(donHangService::convertToResponseDTO)
                 .collect(Collectors.toList());
+
         return ResponseEntity.ok(responseDTOs);
     }
+
 
     @GetMapping("/{maDonHang}")
     public ResponseEntity<DonHangResponseDTO> getDonHangById(@PathVariable String maDonHang) {
