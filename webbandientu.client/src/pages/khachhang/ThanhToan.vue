@@ -417,14 +417,14 @@ const submitOrder = async () => {
 const goToAddressKit = () => {
   Swal.fire({
     title: 'Bạn có chắc muốn mở trang chuẩn hóa địa chỉ?',
-    text: 'Bạn sẽ được chuyển hướng đến website addresskit.cas.so.',
-    icon: 'info',
+    text: 'Bạn sẽ được chuyển hướng đến website tracuusapnhap.',
+    icon: 'vn',
     showCancelButton: true,
     confirmButtonText: 'Mở trang',
     cancelButtonText: 'Hủy'
   }).then((result) => {
     if (result.isConfirmed) {
-      window.open('https://addresskit.cas.so/demo-convert', '_blank');
+      window.open('https://tracuusapnhap.vn/chuyen-doi-dia-chi/#tab_chuyen-doi-hang-loat', '_blank');
     }
   });
 };
