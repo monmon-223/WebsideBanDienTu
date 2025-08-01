@@ -417,8 +417,8 @@ const submitOrder = async () => {
 const goToAddressKit = () => {
   Swal.fire({
     title: 'Bạn có chắc muốn mở trang chuẩn hóa địa chỉ?',
-    text: 'Bạn sẽ được chuyển hướng đến website tracuusapnhap.',
-    icon: 'vn',
+    text: 'Bạn sẽ được chuyển hướng đến website tracuusapnhap.vn',
+    icon: 'info',
     showCancelButton: true,
     confirmButtonText: 'Mở trang',
     cancelButtonText: 'Hủy'
