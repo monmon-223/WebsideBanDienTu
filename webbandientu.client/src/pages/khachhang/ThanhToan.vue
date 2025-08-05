@@ -418,10 +418,14 @@ const goToAddressKit = () => {
   Swal.fire({
     title: 'Bạn có chắc muốn mở trang chuẩn hóa địa chỉ?',
 <<<<<<< HEAD
+<<<<<<< HEAD
     text: 'Bạn sẽ được chuyển hướng đến website tracuusapnhap.vn',
 =======
      text: 'Bạn sẽ được chuyển hướng đến website tracuusapnhap.vn',
 >>>>>>> c39250c (link sáp nhập mới)
+=======
+    text: 'Bạn sẽ được chuyển hướng đến website tracuusapnhap.vn',
+>>>>>>> 95b721a (....)
     icon: 'info',
     showCancelButton: true,
     confirmButtonText: 'Mở trang',
