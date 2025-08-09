@@ -188,7 +188,7 @@ router.beforeEach((to, from, next) => {
         text: 'Bạn không có quyền truy cập trang này!',
         confirmButtonText: 'Về trang chủ',
       }).then(() => {
-        next(false); // Dừng lại, không chuyển trang
+        next('/'); // Dừng lại, không chuyển trang
       });
       return;
     }

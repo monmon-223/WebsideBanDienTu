@@ -811,7 +811,33 @@ const handleAddToCart = async () => {
 
   } catch (error) {
     console.error("❌ Lỗi thêm giỏ hàng:", error);
-    toast.error("Thêm vào giỏ hàng thất bại!");
+    const ketQua = await Swal.fire({
+        title: "🔒 Bạn chưa đăng nhập",
+        html: `
+          <div style="font-size: 15px; color: #555;">
+            Vui lòng <b>đăng nhập</b> để thêm sản phẩm vào giỏ hàng.<br/>
+            Bạn muốn tiếp tục đến trang đăng nhập?
+          </div>
+        `,
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonText: '<i class="fas fa-sign-in-alt me-2"></i> Đăng nhập ngay',
+        cancelButtonText: '🡐 Ở lại trang',
+        reverseButtons: true,
+        customClass: {
+          confirmButton: 'btn btn-primary px-4 py-2 rounded-pill',
+          cancelButton: 'btn btn-outline-secondary px-4 py-2 rounded-pill me-2'
+        },
+        buttonsStyling: false,
+        focusConfirm: false,
+        backdrop: true,
+        allowOutsideClick: true,
+        allowEscapeKey: true
+      });
+
+      if (ketQua.isConfirmed) {
+        router.push("/auth"); // hoặc /dang-nhap nếu đúng route của bạn
+      }
   }
 };
 

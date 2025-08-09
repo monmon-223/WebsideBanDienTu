@@ -99,11 +99,17 @@ import { api } from "@/services/api";
 import { useToast } from "vue-toastification";
 import AddedToCartToast from "./AddedToCartToast.vue";
 import { useRouter } from "vue-router";
+import Swal from "sweetalert2";
+import { useAuth } from '@/context/useAuth';
+
 
 const router = useRouter();
 const thongBao = useToast();
 const laHover = ref(false);
 const taiLaiSoLuongGio = inject("loadCartCount");
+const { user, logout } = useAuth();
+
+
 
 const API_ANH = import.meta.env.VITE_IMAGE_BASE_URL || "http://localhost:8080";
 
@@ -130,9 +136,37 @@ const xuLyThemVaoGio = async () => {
   try {
     const token = localStorage.getItem("token");
     if (!token) {
-      thongBao.error("Vui lòng đăng nhập để thêm vào giỏ hàng!");
+      const ketQua = await Swal.fire({
+        title: "🔒 Bạn chưa đăng nhập",
+        html: `
+          <div style="font-size: 15px; color: #555;">
+            Vui lòng <b>đăng nhập</b> để thêm sản phẩm vào giỏ hàng.<br/>
+            Bạn muốn tiếp tục đến trang đăng nhập?
+          </div>
+        `,
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonText: '<i class="fas fa-sign-in-alt me-2"></i> Đăng nhập ngay',
+        cancelButtonText: '🡐 Ở lại trang',
+        reverseButtons: true,
+        customClass: {
+          confirmButton: 'btn btn-primary px-4 py-2 rounded-pill',
+          cancelButton: 'btn btn-outline-secondary px-4 py-2 rounded-pill me-2'
+        },
+        buttonsStyling: false,
+        focusConfirm: false,
+        backdrop: true,
+        allowOutsideClick: true,
+        allowEscapeKey: true
+      });
+
+      if (ketQua.isConfirmed) {
+        router.push("/auth"); // hoặc /dang-nhap nếu đúng route của bạn
+      }
+
       return;
     }
+
 
     await api.post(
       "/gio-hang/add",
@@ -165,8 +199,31 @@ const xuLyThemVaoGio = async () => {
       props: { router },
     });
   } catch (err) {
-    thongBao.error("Thêm vào giỏ hàng thất bại!");
-    console.error("Lỗi thêm vào giỏ:", err);
+    const ketQua = await Swal.fire({
+      title: "🔒 Phiên đăng nhập đã hết hạn",
+      html: `
+        <div style="font-size: 15px; color: #555;">
+          Bạn cần đăng nhập lại để tiếp tục thêm sản phẩm vào giỏ hàng.
+        </div>
+      `,
+      icon: "warning",
+      confirmButtonText: '<i class="fas fa-sign-in-alt me-2"></i> Đăng nhập ngay',
+      showCancelButton: false, // ❌ Không hiển thị nút hủy
+      customClass: {
+        confirmButton: 'btn btn-primary px-4 py-2 rounded-pill'
+      },
+      buttonsStyling: false,
+      focusConfirm: true,
+      backdrop: true,
+      allowOutsideClick: false,
+      allowEscapeKey: true
+    });
+    logout();
+    if (ketQua.isConfirmed) {
+      router.push("/auth"); // hoặc "/dang-nhap" nếu route bạn là vậy
+    }
+
+    console.error("❌ Token không hợp lệ hoặc đã hết hạn:", err);
   }
 };
 
