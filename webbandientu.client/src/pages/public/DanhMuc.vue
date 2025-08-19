@@ -1,7 +1,5 @@
 <template>
-
   <div class="container mx-auto px-4 py-6 mt-2">
-
     <nav aria-label="breadcrumb" class="breadcrumb-nav">
       <ol class="breadcrumb">
         <li class="breadcrumb-item">
@@ -11,108 +9,220 @@
           </RouterLink>
         </li>
         <li class="breadcrumb-item active" aria-current="page">
-          {{ selectedCategory ? selectedCategory.tenDanhMuc : 'Danh mục' }}
+          {{ selectedCategory ? selectedCategory.tenDanhMuc : "Danh mục" }}
         </li>
       </ol>
     </nav>
 
     <!-- Banner -->
-    <section v-if="showBanner" class="ss-banner mb-4 container-fluid" style="position: relative;">
+    <section
+      v-if="showBanner"
+      class="ss-banner mb-4 container-fluid"
+      style="position: relative"
+    >
       <button class="close-btn" @click="showBanner = false">
         <i class="fa-solid fa-circle-xmark"></i>
       </button>
 
-      <div class="my-prev custom-btn mx-2"><i class="fas fa-chevron-left"></i></div>
-      <Swiper :modules="[Navigation, Autoplay]" :slides-per-view="2" :space-between="12" :loop="true"
+      <div class="my-prev custom-btn mx-2">
+        <i class="fas fa-chevron-left"></i>
+      </div>
+      <Swiper
+        :modules="[Navigation, Autoplay]"
+        :slides-per-view="2"
+        :space-between="12"
+        :loop="true"
         :autoplay="{ delay: 3000, disableOnInteraction: false }"
         :navigation="{ nextEl: '.my-next', prevEl: '.my-prev' }"
-        :breakpoints="{ 0: { slidesPerView: 1 }, 768: { slidesPerView: 2 } }" class="banner-swiper"
-        @swiper="onSwiperReady">
+        :breakpoints="{ 0: { slidesPerView: 1 }, 768: { slidesPerView: 2 } }"
+        class="banner-swiper"
+        @swiper="onSwiperReady"
+      >
         <SwiperSlide v-for="(img, index) in bannerImages" :key="index">
           <a :href="img.link || '#'" aria-label="banner" rel="nofollow">
-            <div class="mt-2 rounded-3 overflow-hidden" style="height: auto; max-height: 200px;">
-              <img :src="img.src" :alt="img.alt" class="w-100 h-100" style="object-fit: cover;" />
+            <div
+              class="mt-2 rounded-3 overflow-hidden"
+              style="height: auto; max-height: 200px"
+            >
+              <img
+                :src="img.src"
+                :alt="img.alt"
+                class="w-100 h-100"
+                style="object-fit: cover"
+              />
             </div>
           </a>
         </SwiperSlide>
       </Swiper>
-      <div class="my-next custom-btn mx-2"><i class="fas fa-chevron-right"></i></div>
+      <div class="my-next custom-btn mx-2">
+        <i class="fas fa-chevron-right"></i>
+      </div>
     </section>
 
     <div class="row">
       <!-- Sidebar bộ lọc -->
       <div class="col-lg-3 mb-4">
         <section class="filter-sidebar p-3 bg-light rounded shadow-sm">
-          <h5 class="fw-bold mb-3">Bộ lọc</h5>
+          <h5 class="fw-bold mb-3">
+            <i class="fas fa-filter me-2 text-primary"></i> Bộ lọc
+          </h5>
 
           <!-- Danh mục -->
           <div class="mb-3">
-            <h6 class="fw-semibold d-flex justify-content-between align-items-center" @click="toggleSection('category')"
-              style="cursor: pointer;">
-              Danh mục
-              <i :class="showCategory ? 'fas fa-chevron-up' : 'fas fa-chevron-down'"></i>
+            <h6
+              class="fw-semibold d-flex justify-content-between align-items-center"
+              @click="toggleSection('category')"
+              style="cursor: pointer"
+            >
+              <span
+                ><i class="fas fa-list me-2 text-primary"></i> Danh mục</span
+              >
+              <i
+                :class="
+                  showCategory ? 'fas fa-chevron-up' : 'fas fa-chevron-down'
+                "
+              ></i>
             </h6>
             <div v-show="showCategory" class="filter-content">
               <ul class="list-unstyled ms-2">
                 <li>
-                  <RouterLink to="/tat-ca" class="filter-link rounded-top-3 p-1">Tất cả sản phẩm</RouterLink>
+                  <RouterLink to="/tat-ca" class="filter-link rounded-top-3 p-1"
+                    >Tất cả sản phẩm</RouterLink
+                  >
                 </li>
-                <li v-for="(cat, index) in displayedCategories" :key="cat.maDanhMuc">
-                  <RouterLink :to="`/danh-muc?maDanhMuc=${cat.maDanhMuc}`" class="filter-link rounded-top-3 p-1">
+                <li
+                  v-for="(cat, index) in displayedCategories"
+                  :key="cat.maDanhMuc"
+                >
+                  <RouterLink
+                    :to="`/danh-muc?maDanhMuc=${cat.maDanhMuc}`"
+                    class="filter-link rounded-top-3 p-1 d-flex align-items-center"
+                  >
                     {{ cat.tenDanhMuc }}
+                    <span
+                      v-if="cat.icon"
+                      v-html="cat.icon"
+                      class="ms-auto d-flex align-items-center justify-content-center"
+                      style="width: 20px; height: 20px; color: #007bff"
+                    ></span>
                   </RouterLink>
                 </li>
               </ul>
               <div v-if="categories.length > maxCategories" class="text-start">
                 <button @click="toggleShowAll" class="btn-toggle-category">
-                  {{ showAllCategories ? 'Thu gọn' : 'Xem thêm' }}
-                  <i :class="showAllCategories ? 'fas fa-chevron-up ms-1' : 'fas fa-chevron-down ms-1'"></i>
+                  {{ showAllCategories ? "Thu gọn" : "Xem thêm" }}
+                  <i
+                    :class="
+                      showAllCategories
+                        ? 'fas fa-chevron-up ms-1'
+                        : 'fas fa-chevron-down ms-1'
+                    "
+                  ></i>
                 </button>
               </div>
             </div>
           </div>
 
-
           <!-- Khoảng giá -->
           <div class="mb-3">
-            <h6 class="fw-semibold d-flex justify-content-between align-items-center" @click="toggleSection('price')"
-              style="cursor: pointer;">
-              Khoảng giá
-              <i :class="showPrice ? 'fas fa-chevron-up' : 'fas fa-chevron-down'"></i>
+            <h6
+              class="fw-semibold d-flex justify-content-between align-items-center"
+              @click="toggleSection('price')"
+              style="cursor: pointer"
+            >
+              <span
+                ><i class="fas fa-tags me-2 text-success"></i> Khoảng giá</span
+              >
+              <i
+                :class="showPrice ? 'fas fa-chevron-up' : 'fas fa-chevron-down'"
+              ></i>
             </h6>
             <div v-show="showPrice" class="filter-content">
-              <div class="range-price d-flex align-items-center">
-                <span class="me-2">₫0</span>
-                <input type="range" min="0" max="50" step="1" v-model.number="priceRange" class="flex-fill" />
-                <span class="ms-2">₫{{ priceRange }} triệu</span>
+              <!-- Nút chọn nhanh -->
+              <div class="price-quick-select mb-3">
+                <button
+                  v-for="(range, idx) in quickPriceRanges"
+                  :key="idx"
+                  class="price-btn"
+                  :class="{ active: selectedQuickPrice === idx }"
+                  @click="selectQuickPrice(idx, range.min, range.max)"
+                >
+                  {{ range.label }}
+                </button>
+              </div>
+
+              <!-- Range slider -->
+              <div class="price-range-container">
+                <div
+                  class="d-flex justify-content-between align-items-center mb-3"
+                >
+                  <span class="price-label">{{
+                    formatVND(minPrice * 1_000_000)
+                  }}</span>
+                  <span class="price-label">{{
+                    formatVND(priceRange * 1_000_000)
+                  }}</span>
+                </div>
+
+                <input
+                  type="range"
+                  min="0"
+                  :max="maxPriceMil"
+                  step="1"
+                  v-model.number="priceRange"
+                  class="price-range w-100"
+                  @input="handleSliderInput"
+                />
+
+                <div class="text-center mt-3">
+                  <small class="text-muted">Kéo để điều chỉnh giá</small>
+                </div>
               </div>
             </div>
           </div>
-
 
           <!-- Thương hiệu -->
           <div>
-            <h6 class="fw-semibold d-flex justify-content-between align-items-center" @click="toggleSection('brand')"
-              style="cursor: pointer;">
-              Thương hiệu
-              <i :class="showBrand ? 'fas fa-chevron-up' : 'fas fa-chevron-down'"></i>
+            <h6
+              class="fw-semibold d-flex justify-content-between align-items-center"
+              @click="toggleSection('brand')"
+              style="cursor: pointer"
+            >
+              <span
+                ><i class="fas fa-trademark me-2 text-warning"></i> Thương
+                hiệu</span
+              >
+              <i
+                :class="showBrand ? 'fas fa-chevron-up' : 'fas fa-chevron-down'"
+              ></i>
             </h6>
             <div v-show="showBrand" class="filter-content">
-              <div class="form-check">
-                <input class="form-check-input" type="checkbox" id="apple" v-model="selectedBrands" value="Apple">
-                <label class="form-check-label" for="apple">Apple</label>
+              <div v-if="availableBrands.length">
+                
+                  <div
+                  class="form-check d-flex align-items-center justify-content-between"
+                  v-for="b in availableBrands"
+                  :key="b.key"
+                >
+                  <div>
+                    <input
+                      class="form-check-input me-2"
+                      type="checkbox"
+                      :id="'brand-'+slugify(b.id ?? b.name)"
+                      v-model="selectedBrands"
+                      :value="toKey(b.id ?? b.name)" 
+                    />
+                    <label class="form-check-label" :for="'brand-'+slugify(b.id ?? b.name)">
+                      {{ b.name }}
+                    </label>
+                  </div>
+                  <small class="text-muted">({{ b.count }})</small>
+                </div>
+
               </div>
-              <div class="form-check">
-                <input class="form-check-input" type="checkbox" id="samsung" v-model="selectedBrands" value="Samsung">
-                <label class="form-check-label" for="samsung">Samsung</label>
-              </div>
-              <div class="form-check">
-                <input class="form-check-input" type="checkbox" id="xiaomi" v-model="selectedBrands" value="Xiaomi">
-                <label class="form-check-label" for="xiaomi">Xiaomi</label>
-              </div>
+              <div v-else class="text-muted">Không có thương hiệu trong danh mục này</div>
             </div>
           </div>
-
         </section>
       </div>
 
@@ -131,7 +241,10 @@
         </h3>
 
         <section>
-          <div v-if="filteredProducts.length" class="row row-cols-2 row-cols-sm-2 row-cols-md-3 row-cols-lg-3 g-3 mb-4">
+          <div
+            v-if="filteredProducts.length"
+            class="row row-cols-2 row-cols-sm-2 row-cols-md-3 row-cols-lg-3 g-3 mb-4"
+          >
             <div class="col" v-for="p in filteredProducts" :key="p.maSanPham">
               <SanPhamCard
                 :sanPham="p"
@@ -144,54 +257,46 @@
               />
             </div>
           </div>
-          <p v-else class="text-muted mt-4 mb-4">Không có sản phẩm nào phù hợp</p>
+          <p v-else class="text-muted mt-4 mb-4">
+            Không có sản phẩm nào phù hợp
+          </p>
         </section>
       </div>
     </div>
   </div>
-
 </template>
 
 <script setup>
+
+
 import { onMounted, ref, watch, computed } from "vue";
 import { useRoute } from "vue-router";
-import Layout from '../../layouts/Layout.vue';
 import { api } from "../../services/api";
 import SanPhamCard from "@/components/SanPhamCard.vue";
-import { Swiper, SwiperSlide } from 'swiper/vue';
-import { Navigation, Autoplay } from 'swiper/modules';
-import 'swiper/css';
-import 'swiper/css/navigation';
-import 'swiper/css/autoplay';
+import { Swiper, SwiperSlide } from "swiper/vue";
+import { Navigation, Autoplay } from "swiper/modules";
+import "swiper/css";
+import "swiper/css/navigation";
+import "swiper/css/autoplay";
 
-const categories = ref([]);
-const products = ref([]);
-const selectedCategory = ref(null);
 
-const priceRange = ref(2000);
-const selectedBrands = ref([]);
+const categories = ref([]);          // Danh sách danh mục (sidebar)
+const products = ref([]);            // Sản phẩm theo danh mục đang chọn
+const selectedCategory = ref(null);  // Danh mục đang chọn (hiển thị heading)
 
+const priceRange = ref(100);         // MAX đang lọc (đơn vị: triệu VND, hiển thị bằng slider)
+const minPrice = ref(0);             // MIN đang lọc (đơn vị: triệu VND), thường đến từ preset
+const selectedBrands = ref([]);      // Các brand được tích chọn trong UI
+
+// UI toggles (sidebar)
 const maxCategories = 10;
 const showAllCategories = ref(false);
-
 const showCategory = ref(true);
 const showPrice = ref(true);
 const showBrand = ref(true);
 
-function toggleSection(section) {
-  if (section === 'category') showCategory.value = !showCategory.value;
-  if (section === 'price') showPrice.value = !showPrice.value;
-  if (section === 'brand') showBrand.value = !showBrand.value;
-}
-
-const displayedCategories = computed(() => {
-  return showAllCategories.value ? categories.value : categories.value.slice(0, maxCategories);
-});
-
-function toggleShowAll() {
-  showAllCategories.value = !showAllCategories.value;
-}
-
+// Banner
+const showBanner = ref(true);
 const bannerImages = ref([
   { src: "https://cdnv2.tgdd.vn/mwg-static/tgdd/Banner/ff/fd/fffde95a5f706f94f72e26819d055e4f.png", alt: "Vivo" },
   { src: "https://cdnv2.tgdd.vn/mwg-static/tgdd/Banner/bd/eb/bdeb629096900f58b8d582b28dda2609.png", alt: "Realme" },
@@ -200,9 +305,33 @@ const bannerImages = ref([
   { src: "https://cdnv2.tgdd.vn/mwg-static/tgdd/Banner/b3/2b/b32bb2d4e9ad509e7abe64bc7af7a59c.png", alt: "Xiaomi" },
 ]);
 
-const route = useRoute();
-const showBanner = ref(true);
 
+const vndFmt = new Intl.NumberFormat("vi-VN", {
+  style: "currency",
+  currency: "VND",
+  maximumFractionDigits: 0,
+});
+const formatVND = (n) => vndFmt.format(n);
+
+
+const route = useRoute();
+
+/** Toggle mở/đóng từng section filter */
+function toggleSection(section) {
+  if (section === "category") showCategory.value = !showCategory.value;
+  if (section === "price") showPrice.value = !showPrice.value;
+  if (section === "brand") showBrand.value = !showBrand.value;
+}
+
+/** Danh mục hiển thị (giới hạn theo maxCategories) */
+const displayedCategories = computed(() => (
+  showAllCategories.value ? categories.value : categories.value.slice(0, maxCategories)
+));
+function toggleShowAll() {
+  showAllCategories.value = !showAllCategories.value;
+}
+
+/** Swiper fix: init navigation sau khi mount */
 function onSwiperReady(swiper) {
   setTimeout(() => {
     swiper.navigation.init();
@@ -210,15 +339,17 @@ function onSwiperReady(swiper) {
   }, 0);
 }
 
+/** Gọi API lấy sản phẩm theo danh mục */
 const loadProductsByCategory = async (maDanhMuc) => {
   try {
-    const cat = categories.value.find(c => c.maDanhMuc === maDanhMuc);
+    const cat = categories.value.find((c) => c.maDanhMuc === maDanhMuc);
     if (!cat) {
       selectedCategory.value = null;
       products.value = [];
       return;
     }
     selectedCategory.value = cat;
+
     const res = await api.get(`/public/san-pham/theo-danh-muc/${maDanhMuc}`);
     products.value = res || [];
   } catch (error) {
@@ -227,39 +358,200 @@ const loadProductsByCategory = async (maDanhMuc) => {
   }
 };
 
+/** Khi trang mount: lấy danh mục, nếu có query maDanhMuc thì load luôn */
 onMounted(async () => {
   try {
     const resCat = await api.get("/public/danh-muc");
     categories.value = resCat || [];
+
     const maDanhMuc = route.query.maDanhMuc;
-    if (maDanhMuc) {
-      await loadProductsByCategory(maDanhMuc);
-    }
+    if (maDanhMuc) await loadProductsByCategory(maDanhMuc);
   } catch (error) {
     console.error("❌ Lỗi lấy danh mục:", error.data?.message || error.message);
   }
 });
 
+/** Khi query maDanhMuc đổi → load lại */
 watch(
   () => route.query.maDanhMuc,
   async (newVal) => {
-    if (newVal) {
-      await loadProductsByCategory(newVal);
-    } else {
+    if (newVal) await loadProductsByCategory(newVal);
+    else {
       selectedCategory.value = null;
       products.value = [];
     }
   }
 );
+
+
+//  TÍNH GIÁ LỚN NHẤT TRONG DANH MỤC (đơn vị VND) + ĐỔI SANG "triệu"
+
+const maxPriceRaw = computed(() => {
+  if (!products.value?.length) return 0;
+  let max = 0;
+  for (const p of products.value) {
+    const price = p?.giaKhuyenMai ?? p?.gia ?? 0;
+    if (price > max) max = price;
+  }
+  return max;
+});
+const maxPriceMil = computed(() => Math.ceil(maxPriceRaw.value / 1_000_000) || 0);
+
+
+  // PRESET KHOẢNG GIÁ (tự sinh theo trần max của danh mục)
+  // - 0–10, 10–20, >20 (nếu không đủ trần thì tự co lại)
+
+const selectedQuickPrice = ref(null); // index preset đang chọn; null = không dùng preset
+const quickPriceRanges = computed(() => {
+  const cap = maxPriceMil.value || 0;
+  if (!cap) return [];
+  const ranges = [];
+
+  if (cap >= 10) ranges.push({ label: "0 - 10tr", min: 0, max: Math.min(10, cap) });
+  if (cap > 10)  ranges.push({ label: "10 - 20tr", min: 10, max: Math.min(20, cap) });
+  if (cap > 20)  ranges.push({ label: "Trên 20tr", min: 20, max: cap });
+
+  return ranges;
+});
+
+/** Chọn preset: clamp vào trần max thực tế của danh mục */
+function selectQuickPrice(index, min, max) {
+  const cap = maxPriceMil.value || 0;
+  selectedQuickPrice.value = index;
+  minPrice.value = Math.min(min, cap);
+  priceRange.value = Math.min(max, cap);
+}
+
+
+//  * ĐỒNG BỘ SLIDER KHI DANH MỤC ĐỔI
+//  * - Nếu có sản phẩm: mặc định 0 → max
+//  * - Nếu đang dùng preset và preset > max mới → reset về giới hạn hợp lệ
+//  * - Nếu không có sản phẩm: 0 → 0
+
+watch(products, () => {
+  const cap = maxPriceMil.value;
+
+  if (!cap) {
+    // Không có SP trong danh mục
+    minPrice.value = 0;
+    priceRange.value = 0;
+    selectedQuickPrice.value = null;
+    return;
+  }
+
+  if (selectedQuickPrice.value !== null) {
+    // Đang dùng preset → không cho vượt trần mới
+    if (minPrice.value > cap) minPrice.value = 0;
+    if (priceRange.value > cap) priceRange.value = cap;
+  } else {
+    // Không dùng preset → mặc định 0 → cap
+    minPrice.value = 0;
+    priceRange.value = cap;
+  }
+}, { immediate: true });
+
+
+//   SLIDER: CLAMP & RESET PRESET KHI KÉO THỦ CÔNG
+//   - Nếu đang dùng preset: không cho kéo thấp hơn min của preset
+//  - Nếu kéo thủ công: hủy preset và set min = 0
+
+watch(priceRange, (val) => {
+  if (selectedQuickPrice.value !== null && val < minPrice.value) {
+    priceRange.value = minPrice.value;  // clamp lên min
+  }
+});
+
+// Khi user kéo slider → hủy preset, về lọc 0 → priceRange
+function handleSliderInput() {
+  if (selectedQuickPrice.value !== null) {
+    selectedQuickPrice.value = null;
+    minPrice.value = 0;
+  }
+}
+
+
+//  FILTER SẢN PHẨM (theo giá + theo brand)
+//  - Lưu ý: đổi key thương hiệu cho đúng schema backend (vd: p.brand, p.nhaSanXuat...)
+
 const filteredProducts = computed(() => {
-  return products.value.filter(p => {
-    const price = p.giaKhuyenMai || p.gia;
-    return price <= priceRange.value * 1_000_000;
+  const minVnd = minPrice.value * 1_000_000;
+  const maxVnd = priceRange.value * 1_000_000;
+  const brands = selectedBrands.value.map(toKey); // key đã chuẩn hoá
+
+  return products.value.filter((p) => {
+    const price = p?.giaKhuyenMai ?? p?.gia ?? 0;
+    const okPrice = price >= minVnd && price <= maxVnd;
+
+    // Lấy id & name từ sản phẩm để so
+    const brandId = p?.maThuongHieu ?? p?.thuongHieuId ?? null;
+    const brandName = p?.tenThuongHieu ?? p?.thuongHieu ?? p?.brand ?? p?.nhaSanXuat ?? null;
+
+    const keyId = toKey(brandId);
+const keyName = toKey(brandName);
+
+    const okBrand = !brands.length || brands.includes(keyId) || brands.includes(keyName);
+    return okPrice && okBrand;
   });
 });
 
-</script>
+// Utils chuẩn hoá key & id an toàn cho checkbox
+const toKey = (v) => (v === null || v === undefined) ? null : String(v).trim().toLowerCase();
+const slugify = (v) => String(v ?? '')
+  .normalize('NFD').replace(/[\u0300-\u036f]/g, '') // bỏ dấu
+  .replace(/[^a-zA-Z0-9-_ ]/g, '')                 // loại ký tự lạ
+  .trim().replace(/\s+/g, '-');                    // space -> '-'
 
+
+// 🏷️ Rút gọn danh sách thương hiệu có trong danh mục hiện tại
+const availableBrands = computed(() => {
+  const map = new Map();
+  for (const p of products.value || []) {
+    const idRaw   = p?.maThuongHieu ?? p?.thuongHieuId ?? null;
+    const nameRaw = p?.tenThuongHieu ?? p?.thuongHieu ?? p?.brand ?? p?.nhaSanXuat ?? 'Khác';
+
+    // key ưu tiên ID; nếu không có ID thì dùng name
+    const keyId   = toKey(idRaw);
+    const keyName = toKey(nameRaw);
+    const key     = keyId ?? keyName ?? 'khac';
+
+    if (!map.has(key)) {
+      map.set(key, {
+        id: idRaw,                 // giữ giá trị gốc để hiển thị/so sánh
+        name: String(nameRaw),
+        count: 0,
+        key                         // lưu key đã chuẩn hóa
+      });
+    }
+    map.get(key).count++;
+  }
+  // sort: nhiều sản phẩm → tên a-z
+  return Array.from(map.values())
+    .sort((a, b) => (b.count - a.count) || a.name.localeCompare(b.name));
+});
+
+
+// Khi đổi danh mục, nếu brand đã chọn không còn trong danh mục → loại khỏi selected
+watch(availableBrands, () => {
+  const validKeys = new Set(availableBrands.value.map(b => b.key)); // dùng key đã chuẩn hoá
+  const pruned = selectedBrands.value
+    .map((k) => toKey(k))
+    .filter((k) => validKeys.has(k));
+
+  // Chỉ gán lại khi thực sự thay đổi để tránh loop
+  const sameLength = pruned.length === selectedBrands.value.length;
+  const sameItems = sameLength && pruned.every((v, i) => v === toKey(selectedBrands.value[i]));
+  if (!sameItems) selectedBrands.value = pruned;
+});
+
+
+watch(() => route.query.maDanhMuc, () => { selectedBrands.value = []; });
+
+
+
+
+
+
+</script>
 
 <style scoped>
 .filter-content {
@@ -269,6 +561,37 @@ const filteredProducts = computed(() => {
 h6.fw-semibold {
   cursor: pointer;
   user-select: none;
+}
+
+.currency {
+  padding-left: 2px;
+  color: #3d3d3d;
+}
+
+.price-quick-select {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.price-btn {
+  background: #f5f5f5;
+  border: 1px solid #ddd;
+  padding: 6px 14px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 14px;
+  color: #333;
+  transition: all 0.3s;
+}
+
+.price-btn:hover {
+  background: #e9ecef;
+}
+
+.price-btn.active {
+  background: #007bff;
+  color: #fff;
 }
 
 .btn-toggle-category {
@@ -291,12 +614,9 @@ h6.fw-semibold {
   margin-top: 0px;
 }
 
-
-
 .btn-toggle-category:hover {
   box-shadow: 0 2px 8px rgba(0, 123, 255, 0.3);
 }
-
 
 .filter-sidebar {
   border: 1px solid #eee;
@@ -351,7 +671,7 @@ h6.fw-semibold {
   transition: color 0.2s;
 }
 
-.form-check-input:checked+.form-check-label {
+.form-check-input:checked + .form-check-label {
   color: #007bff;
 }
 
@@ -364,7 +684,6 @@ h6.fw-semibold {
   padding-bottom: 4px;
   margin-bottom: 10px;
 }
-
 
 .sort-options {
   border-bottom: 1px solid #ddd;
@@ -392,7 +711,7 @@ h6.fw-semibold {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  z-index: 1000;
+  z-index: 100;
   width: 40px;
   height: 40px;
   background: rgba(255, 255, 255, 0.429);
@@ -425,7 +744,7 @@ h6.fw-semibold {
   top: 10px;
   right: 15px;
   background-color: transparent;
-  z-index: 1100;
+  z-index: 110;
   border: none;
   cursor: pointer;
 }

@@ -28,8 +28,6 @@
       </div>
 
       
-
-
       <!-- Ảnh -->
       <img
         :src="layAnh(sanPham.anhChinh)"

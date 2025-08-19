@@ -262,7 +262,7 @@ nav.sticky {
   top: 0;
   left: 0;
   width: 100%;
-  z-index: 1000;
+  z-index: 9999;
   background: #ffffff;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
   transition: all 0.3s ease;
@@ -286,7 +286,7 @@ nav {
   top: 0;
   left: 0;
   width: 100%;
-  z-index: 1000;
+  z-index: 9999;
   background: #2e81f5;
   box-shadow: 0 2px 10px #2a96f5;
   transition: all 0.3s ease;

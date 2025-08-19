@@ -13,7 +13,7 @@ export function parseJwt(token) {
 
     return JSON.parse(jsonPayload);
   } catch (error) {
-    console.error("❌ Lỗi parse JWT:", error);
+    // console.error("❌ Lỗi parse JWT:", error);
     return null;
   }
 }

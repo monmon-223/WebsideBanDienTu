@@ -48,6 +48,7 @@ public class SecurityConfig {
 //            .requestMatchers("/**").permitAll()
             .requestMatchers("/uploads/**").permitAll()
             .requestMatchers("/api/don-hang/callback-thanh-toan").permitAll()
+            
             // ✅ Thêm phần này để frontend không cần token
             .requestMatchers("/", "/index.html", "/favicon.ico", "/logo.png").permitAll()
             .requestMatchers("/assets/**").permitAll()

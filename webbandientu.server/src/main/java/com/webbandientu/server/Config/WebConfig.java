@@ -17,7 +17,8 @@ public class WebConfig implements WebMvcConfigurer {
 	            "http://localhost:8080",
 	            "https://payos.vn",
 	            "https://tech-store.io.vn",
-	            "https://*.ngrok-free.app"
+	            "https://*.ngrok-free.app",
+	            "https://*.amplifyapp.com"
 	        )
 	        .allowedOriginPatterns("*") // <== THÊM DÒNG NÀY
 	        .allowedMethods("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS")

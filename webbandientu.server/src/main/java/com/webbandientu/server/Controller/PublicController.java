@@ -460,8 +460,11 @@ public class PublicController {
         if (entity.getDanhMuc() != null)
             dto.setMaDanhMuc(entity.getDanhMuc().getMaDanhMuc());
 
-        if (entity.getThuongHieu() != null)
+        if (entity.getThuongHieu() != null) {
             dto.setMaThuongHieu(entity.getThuongHieu().getMaThuongHieu());
+            dto.setTenThuongHieu(entity.getThuongHieu().getTenThuongHieu()); // 🔹 thêm dòng này
+        }
+
         
         dto.setDaBan(entity.getDaBan());
         
