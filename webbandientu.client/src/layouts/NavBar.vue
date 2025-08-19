@@ -117,11 +117,22 @@
           </div>
 
           <!-- Cart -->
-          <RouterLink to="/gio-hang" class="btn btn-outline-primary position-relative">
-            <i class="fas fa-shopping-cart"></i>
+         
+          <RouterLink
+            to="/gio-hang"
+            class="btn btn-outline-primary position-relative"
+            data-cart-target="desktop"
+            :class="{ 'cart-bump': cartJustAdded }"
+          >
+            <i class="fas fa-shopping-cart" :class="{ 'cart-shake': cartJustAdded }"></i>
             <span class="ms-1">Giỏ hàng</span>
-            <span v-if="cartCount > 0" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">{{ cartCount }}</span>
+            <span
+              v-if="cartCount > 0"
+              class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+              :class="{ 'badge-pop': cartJustAdded }"
+            >{{ cartCount }}</span>
           </RouterLink>
+
         </div>
       </div>
     </nav>
@@ -225,6 +236,29 @@ const handleLogout = () => {
 
 };
 
+const cartJustAdded = ref(false)
+let cartTimer
+
+const onCartAdded = () => {
+  cartJustAdded.value = false
+  // force reflow để có thể lặp animation khi add liên tục
+  void document.body.offsetWidth
+  cartJustAdded.value = true
+  clearTimeout(cartTimer)
+  cartTimer = setTimeout(() => (cartJustAdded.value = false), 700)
+}
+
+onMounted(() => {
+  window.addEventListener('cart:add', onCartAdded)
+  window.addEventListener('cart:add-fail', () => {
+    // có thể làm hiệu ứng khác nếu fail (tuỳ bạn)
+  })
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('cart:add', onCartAdded)
+})
+
+
 
 
 const loadCategories = async () => {
@@ -262,7 +296,7 @@ nav.sticky {
   top: 0;
   left: 0;
   width: 100%;
-  z-index: 9999;
+  z-index: 999999;
   background: #ffffff;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
   transition: all 0.3s ease;
@@ -271,6 +305,7 @@ nav.sticky {
 nav {
   background-color: #dbe5f1;
   box-shadow: 0 4px 12px #dbe5f1;
+   z-index: 999999;
 }
 
 .top-bar {
@@ -446,6 +481,38 @@ a.text-dark.text-decoration-none.fw-medium:hover {
 }
 
 
+/* Nút giỏ nhún nhẹ + glow */
+.cart-bump {
+
+  animation: cart-bump 0.6s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes cart-bump {
+  0%   { transform: translateY(0) scale(1); box-shadow: 0 0 0 0 rgba(13,110,253,.35); }
+  35%  { transform: translateY(-2px) scale(1.05); box-shadow: 0 0 0 6px rgba(13,110,253,0); }
+  100% { transform: translateY(0) scale(1); box-shadow: none; }
+}
+
+/* Badge nảy */
+.badge-pop {
+  animation: badge-pop 0.6s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes badge-pop {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+
+/* Icon cart lắc nhẹ */
+.cart-shake {
+  animation: cart-shake .5s ease;
+}
+@keyframes cart-shake {
+  0% { transform: rotate(0); }
+  25% { transform: rotate(-10deg); }
+  50% { transform: rotate(8deg); }
+  75% { transform: rotate(-5deg); }
+  100% { transform: rotate(0); }
+}
 
 
 </style>

@@ -175,9 +175,15 @@
               <button class="btn btn-primary flex-fill me-2 rounded-pill fw-semibold" @click.stop.prevent="handleAddToCart">
                 <i class="fas fa-shopping-cart me-2"></i>Thêm vào giỏ
               </button>
-              <button class="btn btn-danger bg-red-600 flex-fill rounded-pill fw-semibold">
+              <button
+                class="btn btn-danger bg-red-600 flex-fill rounded-pill fw-semibold"
+                @click.stop.prevent="handleBuyNow"
+                :disabled="product.soLuong <= 0"
+                title="Hết hàng"
+              >
                 <i class="fas fa-bolt me-1"></i>Mua ngay
               </button>
+
             </div>
           </div>
 
@@ -808,6 +814,9 @@ const handleAddToCart = async () => {
     });
     checkThumbOverflow();
     window.addEventListener('resize', checkThumbOverflow);
+    // sau khi await api.post("/gio-hang/add", { ... }) OK
+    window.dispatchEvent(new CustomEvent('cart:add', { detail: { qty: quantity.value } }))
+
 
   } catch (error) {
     console.error("❌ Lỗi thêm giỏ hàng:", error);
@@ -840,6 +849,81 @@ const handleAddToCart = async () => {
       }
   }
 };
+
+
+const handleBuyNow = async () => {
+  try {
+    if (!product.value?.maSanPham) return;
+
+    // Chặn khi hết hàng
+    if ((product.value.soLuong ?? 0) <= 0) {
+      await Swal.fire({
+        icon: 'warning',
+        title: 'Hết hàng',
+        text: 'Sản phẩm hiện đã hết hàng.',
+      });
+      return;
+    }
+
+    // Số lượng mong muốn (clamp về [1, tồn kho])
+    const desired = Math.max(1, Math.min(quantity.value || 1, product.value.soLuong));
+
+    // 1) Đảm bảo sản phẩm có trong giỏ (server có thể cộng dồn -> ta set lại ở bước 3)
+    await api.post('/gio-hang/add', {
+      maSanPham: product.value.maSanPham,
+      soLuong: desired,
+    });
+
+    // 2) Lấy lại giỏ để tìm item vừa add
+    const currentCart = await api.get('/gio-hang');
+    const item = currentCart?.find(i => i.maSanPham === product.value.maSanPham && !i.spDaXoa);
+
+    if (!item) {
+      throw new Error('Không tìm thấy sản phẩm trong giỏ sau khi thêm.');
+    }
+
+    // 3) Ép số lượng = desired (tránh trường hợp API add cộng dồn)
+    const cappedQty = Math.min(desired, item.soLuongConLai ?? desired);
+    if (item.soLuong !== cappedQty) {
+      await api.put('/gio-hang/update', { maSanPham: item.maSanPham, soLuong: cappedQty });
+    }
+
+    // 4) Chỉ chọn duy nhất item này để thanh toán
+    localStorage.setItem('selectedItems', JSON.stringify([item.maChiTiet]));
+
+    // 5) Cập nhật badge giỏ rồi sang trang thanh toán
+    // sau khi await api.post("/gio-hang/add", { ... }) OK
+    window.dispatchEvent(new CustomEvent('cart:add', { detail: { qty: quantity.value } }))
+
+    await loadCartCount?.();
+    router.push('/thanh-toan');
+  } catch (error) {
+    console.error('❌ Lỗi mua ngay:', error);
+
+    // Trường hợp thường gặp: 401 chưa đăng nhập
+    const result = await Swal.fire({
+      title: '🔒 Bạn chưa đăng nhập',
+      html: `
+        <div style="font-size: 15px; color: #555;">
+          Vui lòng <b>đăng nhập</b> để mua hàng.<br/>
+          Bạn muốn tiếp tục đến trang đăng nhập?
+        </div>
+      `,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: '<i class="fas fa-sign-in-alt me-2"></i> Đăng nhập ngay',
+      cancelButtonText: '🡐 Ở lại trang',
+      reverseButtons: true,
+      buttonsStyling: false,
+      customClass: {
+        confirmButton: 'btn btn-primary px-4 py-2 rounded-pill',
+        cancelButton: 'btn btn-outline-secondary px-4 py-2 rounded-pill me-2'
+      }
+    });
+    if (result.isConfirmed) router.push('/auth');
+  }
+};
+
 
 const getImageSrc = (anh) => {
   if (!anh) return "https://thumb.ac-illust.com/4e/4e859a1c3225615c8f16e6c7c8b7a4bb_t.jpeg";

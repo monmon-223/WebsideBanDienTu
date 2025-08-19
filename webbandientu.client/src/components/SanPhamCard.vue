@@ -1,6 +1,6 @@
 <template>
   <RouterLink :to="`/san-pham/${sanPham.maSanPham}`" class="text-decoration-none">
-    <div class="card h-100 border-0 rounded-4 position-relative hover-effect product-card">
+    <div ref="cardRef" class="card h-100 border-0 rounded-4 position-relative hover-effect product-card">
       <!-- Góc giảm giá & trả góp -->
       <div class="d-flex justify-content-between">
         <div class="px-0">
@@ -16,20 +16,19 @@
         </div>
       </div>
 
-
       <!-- Nổi bật / Bán chạy -->
       <div
         v-if="nhanNoiBat"
         class="ribbon-sale hover-shake position-absolute rounded-4 text-white text-center fw-bold px-3 py-1"
         :style="{ backgroundColor: mauChuDao }"
-        style="width: 100px;" 
+        style="width: 100px;"
       >
         {{ nhanNoiBat }}
       </div>
 
-      
       <!-- Ảnh -->
       <img
+        ref="imgRef"
         :src="layAnh(sanPham.anhChinh)"
         class="card-img-top rounded-top-4 product-img-small"
         :alt="sanPham.tenSanPham"
@@ -50,15 +49,13 @@
             {{ dinhDangGia(sanPham.gia) }}₫
           </span>
         </p>
-        
+
         <p
           v-if="hienThiDaBan && sanPham.daBan > 0"
           class="text-muted small mb-1 d-flex align-items-center gap-1"
         >
           <i class="fas fa-fire text-danger"></i> Đã bán: {{ sanPham.daBan.toLocaleString('vi-VN') }}
         </p>
-
-
 
         <div class="info-box bg-light p-1 rounded mb-2 small text-muted">
           Không phí chuyển đổi khi trả góp 0% qua thẻ tín dụng kỳ hạn 3–6 tháng
@@ -100,14 +97,11 @@ import { useRouter } from "vue-router";
 import Swal from "sweetalert2";
 import { useAuth } from '@/context/useAuth';
 
-
 const router = useRouter();
 const thongBao = useToast();
 const laHover = ref(false);
 const taiLaiSoLuongGio = inject("loadCartCount");
 const { user, logout } = useAuth();
-
-
 
 const API_ANH = import.meta.env.VITE_IMAGE_BASE_URL || "http://localhost:8080";
 
@@ -126,8 +120,57 @@ const props = defineProps({
   hienThiDaBan: { type: Boolean, default: true },
 });
 
-const dinhDangGia = (gia) => {
-  return new Intl.NumberFormat("vi-VN").format(gia);
+const cardRef = ref(null);
+const imgRef  = ref(null);
+
+const dinhDangGia = (gia) => new Intl.NumberFormat("vi-VN").format(gia);
+
+const flyToCart = () => {
+  const imgEl  = imgRef.value;
+  if (!imgEl) return;
+
+  // Ưu tiên desktop, fallback mobile
+  const cartEl =
+    document.querySelector('[data-cart-target="desktop"]') ||
+    document.querySelector('[data-cart-target="mobile"]');
+
+  if (!cartEl) return;
+
+  const imgRect  = imgEl.getBoundingClientRect();
+  const cartRect = cartEl.getBoundingClientRect();
+
+  const clone = imgEl.cloneNode(true);
+  clone.className = "fly-clone";
+  clone.style.position = "fixed";
+  clone.style.top = `${imgRect.top}px`;
+  clone.style.left = `${imgRect.left}px`;
+  clone.style.width = `${imgRect.width}px`;
+  clone.style.height = `${imgRect.height}px`;
+  clone.style.zIndex = "99999";
+  clone.style.borderRadius = "8px";
+  clone.style.pointerEvents = "none";
+  clone.style.transition = "transform 0.7s cubic-bezier(.34,1.56,.64,1), opacity 0.7s ease";
+
+  document.body.appendChild(clone);
+
+  const toX = cartRect.left + cartRect.width / 2 - (imgRect.left + imgRect.width / 2);
+  const toY = cartRect.top + cartRect.height / 2 - (imgRect.top + imgRect.height / 2);
+
+  requestAnimationFrame(() => {
+    clone.style.transform = `translate(${toX}px, ${toY}px) scale(0.2) rotate(10deg)`;
+    clone.style.opacity = "0";
+  });
+
+  clone.addEventListener("transitionend", () => {
+    clone.remove();
+
+    // Ripple ở icon giỏ
+    const ring = document.createElement("span");
+    ring.className = "cart-ring";
+    if (!cartEl.style.position) cartEl.style.position = "relative";
+    cartEl.appendChild(ring);
+    setTimeout(() => ring.remove(), 650);
+  }, { once: true });
 };
 
 const xuLyThemVaoGio = async () => {
@@ -158,28 +201,17 @@ const xuLyThemVaoGio = async () => {
         allowEscapeKey: true
       });
 
-      if (ketQua.isConfirmed) {
-        router.push("/auth"); // hoặc /dang-nhap nếu đúng route của bạn
-      }
-
+      if (ketQua.isConfirmed) router.push("/auth");
       return;
     }
 
-
     await api.post(
       "/gio-hang/add",
-      {
-        maSanPham: props.sanPham.maSanPham,
-        soLuong: 1,
-      },
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      }
+      { maSanPham: props.sanPham.maSanPham, soLuong: 1 },
+      { headers: { Authorization: `Bearer ${token}` } }
     );
 
-    await taiLaiSoLuongGio();
+    await taiLaiSoLuongGio?.();
 
     const res = await api.get(`/gio-hang`);
     const daThem = res.find((item) => item.maSanPham === props.sanPham.maSanPham);
@@ -192,10 +224,17 @@ const xuLyThemVaoGio = async () => {
       }
     }
 
-    thongBao.success({
-      component: AddedToCartToast,
-      props: { router },
-    });
+    // Toast
+    thongBao.success({ component: AddedToCartToast, props: { router } });
+
+    // 🔔 bắn event cho Navbar (bump/pop)
+    window.dispatchEvent(new CustomEvent('cart:add', {
+      detail: { qty: 1, productId: props.sanPham.maSanPham }
+    }));
+
+    // ✈️ ảnh bay về giỏ + ripple
+    flyToCart();
+
   } catch (err) {
     const ketQua = await Swal.fire({
       title: "🔒 Phiên đăng nhập đã hết hạn",
@@ -206,10 +245,8 @@ const xuLyThemVaoGio = async () => {
       `,
       icon: "warning",
       confirmButtonText: '<i class="fas fa-sign-in-alt me-2"></i> Đăng nhập ngay',
-      showCancelButton: false, // ❌ Không hiển thị nút hủy
-      customClass: {
-        confirmButton: 'btn btn-primary px-4 py-2 rounded-pill'
-      },
+      showCancelButton: false,
+      customClass: { confirmButton: 'btn btn-primary px-4 py-2 rounded-pill' },
       buttonsStyling: false,
       focusConfirm: true,
       backdrop: true,
@@ -217,193 +254,54 @@ const xuLyThemVaoGio = async () => {
       allowEscapeKey: true
     });
     logout();
-    if (ketQua.isConfirmed) {
-      router.push("/auth"); // hoặc "/dang-nhap" nếu route bạn là vậy
-    }
-
+    if (ketQua.isConfirmed) router.push("/auth");
     console.error("❌ Token không hợp lệ hoặc đã hết hạn:", err);
   }
 };
 
 const layAnh = (anhChinh) => {
-  if (!anhChinh) {
-    return "https://cdnv2.tgdd.vn/mwg-static/common/News/1569924/9.jpg";
-  }
+  if (!anhChinh) return "https://cdnv2.tgdd.vn/mwg-static/common/News/1569924/9.jpg";
   const laLink = anhChinh.startsWith("http") || anhChinh.startsWith("//");
   return laLink ? anhChinh : `${API_ANH}/${anhChinh}`;
 };
 </script>
 
 <style scoped>
+.tensp:hover { color: #007bff !important; }
 
-.tensp:hover {
-  color: #007bff !important;
+.product-card { transition: transform 0.3s ease, box-shadow 0.3s ease; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2); overflow: hidden; }
+.product-card:hover { transform: translateY(-5px); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25); }
+.product-img-small { width: 100%; height: 170px; object-fit: contain; padding: 10px; }
+.product__price--percent { background-color: #d70018; color: #fff; padding: 2px 10px; border-radius: 4px; font-size: 0.8rem; font-weight: 600; }
+.installment-badge { background-color: #fff; color: #007bff; padding: 2px 10px; border: 1px solid #007bff; border-radius: 10px; font-size: 0.8rem; font-weight: 600; }
+.info-box { font-size: 0.85rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-overflow: ellipsis; }
+.heart-container { font-size: 0.9rem; }
+.heart-icon { transition: transform 0.3s ease, color 0.3s ease; color: #6c757d; font-size: 1.2rem; }
+.product-card:hover .heart-icon { animation: heartbeatColor 2s infinite; }
+@keyframes heartbeatColor { 0%, 40%, 80%, 100% { transform: scale(1); color: #ffffff00; } 20%, 60% { transform: scale(1.3); color: #ff0000; } }
 
-}
+.add-to-cart-btn { background-color: #007bff; color: #fff; border: none; padding: 6px 14px; font-weight: 500; border: 1px solid #007bff; font-size: 0.9rem; transition: background-color 0.2s ease, transform 0.2s ease; }
+.add-to-cart-btn:hover { background-color: #0056b3; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); animation: heartbeatPulse 3s infinite; }
+.add-to-cart-btn i { font-size: 0.95rem; }
+.add-to-cart-btn span { display: inline; }
 
-.product-card {
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-  overflow: hidden; /* ✅ Giới hạn hiển thị bên trong */
-}
-
-.product-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
-}
-.product-img-small {
-  width: 100%;
-  height: 170px;
-  object-fit: contain;
-  padding: 10px;
-}
-.product__price--percent {
-  background-color: #d70018;
-  color: #fff;
-  padding: 2px 10px;
-  border-radius: 4px;
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-.installment-badge {
-  background-color: #fff;
-  color: #007bff;
-  padding: 2px 10px;
-  border: 1px solid #007bff;
-  border-radius: 10px;
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-.info-box {
-  font-size: 0.85rem;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.heart-container {
-  font-size: 0.9rem;
-}
-.heart-icon {
-  transition: transform 0.3s ease, color 0.3s ease;
-  color: #6c757d;
-  font-size: 1.2rem;
-}
-.product-card:hover .heart-icon {
-  animation: heartbeatColor 2s infinite;
-}
-@keyframes heartbeatColor {
-  0%, 40%, 80%, 100% {
-    transform: scale(1);
-    color: #ffffff00;
-  }
-  20%, 60% {
-    transform: scale(1.3);
-    color: #ff0000;
-  }
-}
-.add-to-cart-btn {
-  transition: all 0.2s ease;
-}
-.add-to-cart-btn:hover {
-  background-color: #007bff;
-  color: white;
-}
-
-.add-to-cart-btn {
-  background-color: #007bff;
-  color: #fff;
-  border: none;
-  padding: 6px 14px;
-  font-weight: 500;
-  border: 1px solid #007bff;
-
-  font-size: 0.9rem;
-  transition: background-color 0.2s ease, transform 0.2s ease;
-}
-
-.add-to-cart-btn:hover {
-  background-color: #0056b3;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-}
-
-.add-to-cart-btn i {
-  font-size: 0.95rem;
-}
-
-.add-to-cart-btn span {
-  display: inline;
-}
-
-.product-card:hover .gia-khuyen-mai::after {
-  width: 100%;
-  opacity: 1;
-}
-.gia-khuyen-mai {
-  position: relative;
-  display: inline-block;
-  cursor: pointer;
-}
-
+.product-card:hover .gia-khuyen-mai::after { width: 100%; opacity: 1; }
+.gia-khuyen-mai { position: relative; display: inline-block; cursor: pointer; }
 .gia-khuyen-mai::after {
-  content: "";
-  position: absolute;
-  width: 120%;
-  left: 50%;
-  bottom: -2px;
-  width: 0;
-  height: 1.9px; /* ⬅ Giảm từ 3px xuống 1.5px hoặc 1px */
+  content: ""; position: absolute; left: 50%; bottom: -2px; width: 0; height: 1.9px;
   background: linear-gradient(to right, transparent, rgb(204, 1, 1) 50%, transparent);
-  transform: translateX(-50%);
-  transition: width 0.4s ease, opacity 0.7s ease;
-  opacity: 10;
+  transform: translateX(-50%); transition: width 0.4s ease, opacity 0.7s ease; opacity: 10;
 }
-
-.product-card:hover .gia-khuyen-mai::after {
-  width: 100%;
-  opacity: 1;
-}
-
-
 @keyframes heartbeatPulse {
-  0%, 100% {
-    transform: scale(1);
-    background-color: #0056b3;
-  }
-  25% {
-    transform: scale(1.1);
-    background-color: #007bffc6;
-  }
-  50% {
-    transform: scale(1);
-    background-color: #0056b3;
-  }
-  75% {
-    transform: scale(1.1);
-    background-color: #007bffc6;
-  }
-}
-
-.add-to-cart-btn:hover {
-  background-color: #0056b3;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-  animation: heartbeatPulse 3s infinite;
+  0%, 100% { transform: scale(1); background-color: #0056b3; }
+  25% { transform: scale(1.1); background-color: #007bffc6; }
+  50% { transform: scale(1); background-color: #0056b3; }
+  75% { transform: scale(1.1); background-color: #007bffc6; }
 }
 
 .ribbon-sale {
-  top: 0.6rem;
-  right: -1rem;
-  background-color: #dc3545; /* tương đương bg-red-500 */
-  font-size: 0.75rem; /* text-xs */
-  transform: rotate(45deg) translateX(0.5rem);
-  opacity: 0;
-  z-index: 0;
-  transition: opacity 0.3s ease;
+  top: 0.6rem; right: -1rem; background-color: #dc3545; font-size: 0.75rem;
+  transform: rotate(45deg) translateX(0.5rem); opacity: 0; z-index: 0; transition: opacity 0.3s ease;
 }
-
-.product-card:hover .ribbon-sale {
-  opacity: 1;
-}
-
+.product-card:hover .ribbon-sale { opacity: 1; }
 </style>
