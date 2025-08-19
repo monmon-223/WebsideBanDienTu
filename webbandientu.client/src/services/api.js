@@ -7,7 +7,7 @@ const isProduction = window.location.hostname.includes("tech-store.io.vn");
 // 🌐 Gán URL API phù hợp với môi trường
 let API_URL = "";
 if (isLocalhost) {
-  API_URL = "https://tech-store.io.vn/be/api";
+  API_URL = "http://localhost:8080/api";
 } else if (isProduction) {
   API_URL = "https://tech-store.io.vn/be/api";
 }
