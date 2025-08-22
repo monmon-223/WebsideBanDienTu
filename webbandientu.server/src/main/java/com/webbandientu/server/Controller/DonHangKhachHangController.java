@@ -194,6 +194,10 @@ public class DonHangKhachHangController {
             Map<String, String> result = new HashMap<>();
             result.put("paymentUrl", paymentUrl);
             khuyenMaiService.tru1Luot(request.getMaGiamGia());
+            
+            DonHangResponseDTO response = donHangService.convertToResponseDTO(donHang);
+            String email = request.getUserInfo().getEmail();
+            orderMailService.sendOrderPlacedEmail(email, response, false, paymentUrl);
 
             return ResponseEntity.ok(result);
         } catch (Exception ex) {
@@ -229,6 +233,10 @@ public class DonHangKhachHangController {
             Map<String, String> result = new HashMap<>();
             result.put("paymentUrl", paymentUrl);
             khuyenMaiService.tru1Luot(request.getMaGiamGia());
+            
+            DonHangResponseDTO response = donHangService.convertToResponseDTO(donHang);
+            String email = request.getUserInfo().getEmail();
+            orderMailService.sendOrderPlacedEmail(email, response, false, paymentUrl);
 
             return ResponseEntity.ok(result);
         } catch (Exception ex) {
