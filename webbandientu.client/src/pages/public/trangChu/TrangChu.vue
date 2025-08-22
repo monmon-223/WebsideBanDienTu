@@ -47,6 +47,8 @@
 
       </section>
 
+
+
     </div>
 
 
@@ -55,6 +57,7 @@
     <!-- <test /> -->
 
 </template>
+
 
 
 
@@ -70,6 +73,7 @@ import DanhMuc_Sections from "./DanhMuc_Section.vue";
 import SanPhamBanChay from "./SanPhamBanChay.vue";
 import SanPhamMoi from "./SanPhamMoi.vue";
 import SanPhamKhuyenMai from "./SanPhamKhuyenMai.vue";
+
 
 const productsHot = ref([]);
 const productsByCategory = ref({});

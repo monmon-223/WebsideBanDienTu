@@ -16,4 +16,5 @@ public interface KhuyenMaiService {
 //    KhuyenMaiEntity validateAndApplyDiscount(String maGiamGia, BigDecimal tongTienTruocGiam);
     Optional<KhuyenMaiEntity> findByMaGiamGia(String maGiamGia);
     void validateDiscountType(KhuyenMaiEntity khuyenMai);
+    void tru1Luot (String maGiamGia);
 }

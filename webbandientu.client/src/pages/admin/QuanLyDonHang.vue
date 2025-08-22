@@ -1,4 +1,3 @@
-
 <template>
   <div class="order-management">
     <div class="main-card">
@@ -22,16 +21,20 @@
               <label class="form-label">
                 <i class="fas fa-info-circle me-2"></i> Trạng thái
               </label>
-              <select v-model="filterTrangThai" class="form-select modern-input" @change="fetchDonHangList">
+              <select
+                v-model="filterTrangThai"
+                class="form-select modern-input"
+                @change="fetchDonHangList"
+              >
                 <option value="">Tất cả</option>
-                <option 
-                  v-for="option in trangThaiOptions" 
-                  :key="option.value" 
-                  :value="option.value">
+                <option
+                  v-for="option in trangThaiOptions"
+                  :key="option.value"
+                  :value="option.value"
+                >
                   {{ option.label }}
                 </option>
               </select>
-
             </div>
           </div>
           <div class="col-md-3">
@@ -39,7 +42,13 @@
               <label class="form-label">
                 <i class="fas fa-user me-2"></i> Tên người tạo
               </label>
-              <input v-model="filterTenNguoiTao" type="text" class="form-control modern-input" @input="fetchDonHangList" placeholder="Nhập tên người tạo..." />
+              <input
+                v-model="filterTenNguoiTao"
+                type="text"
+                class="form-control modern-input"
+                @input="fetchDonHangList"
+                placeholder="Nhập tên người tạo..."
+              />
             </div>
           </div>
           <div class="col-md-3">
@@ -47,17 +56,33 @@
               <label class="form-label">
                 <i class="fas fa-calendar-alt me-2"></i> Ngày tạo
               </label>
-              <input v-model="filterNgayTao" type="date" class="form-control modern-input" @change="fetchDonHangList" />
+              <input
+                v-model="filterNgayTao"
+                type="date"
+                class="form-control modern-input"
+                @change="fetchDonHangList"
+              />
             </div>
           </div>
           <div class="col-md-3">
             <div class="card p-3 bg-white rounded-lg shadow-sm">
               <label class="form-label">
-                <i class="fas fa-money-bill-wave me-2"></i> Khoảng giá (Tổng VNĐ)
+                <i class="fas fa-money-bill-wave me-2"></i> Khoảng giá (Tổng
+                VNĐ)
               </label>
-              <select v-model="filterGiaRange" class="form-select modern-input" @change="fetchDonHangList">
+              <select
+                v-model="filterGiaRange"
+                class="form-select modern-input"
+                @change="fetchDonHangList"
+              >
                 <option value="">Tất cả</option>
-                <option v-for="range in priceRanges" :key="range.value" :value="range.value">{{ range.label }}</option>
+                <option
+                  v-for="range in priceRanges"
+                  :key="range.value"
+                  :value="range.value"
+                >
+                  {{ range.label }}
+                </option>
               </select>
             </div>
           </div>
@@ -77,29 +102,50 @@
               <thead>
                 <tr>
                   <th><i class="fas fa-key me-2"></i> Mã Đơn Hàng</th>
-                  <th style="width: 150px !important;"><i class="fas fa-calendar-alt me-2"></i> Ngày Tạo</th>
-                  <th style="width: 150px !important;"><i class="fas fa-user me-2"></i> Người Tạo </th>
+                  <th style="width: 150px !important">
+                    <i class="fas fa-calendar-alt me-2"></i> Ngày Tạo
+                  </th>
+                  <th style="width: 150px !important">
+                    <i class="fas fa-user me-2"></i> Người Tạo
+                  </th>
                   <th><i class="fas fa-info-circle me-2"></i> Trạng Thái</th>
-                  <th><i class="fas fa-money-bill-wave me-2"></i> Tổng Giá Trị (VNĐ)</th>
+                  <th>
+                    <i class="fas fa-money-bill-wave me-2"></i> Tổng Giá Trị
+                    (VNĐ)
+                  </th>
                   <th><i class="fas fa-cog me-2"></i> Hành Động</th>
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="donHang in donHangList" :key="donHang.maDonHang" class="table-row">
+                <tr
+                  v-for="donHang in donHangList"
+                  :key="donHang.maDonHang"
+                  class="table-row"
+                >
                   <td class="fw-bold text-primary">{{ donHang.maDonHang }}</td>
-                  <td class="fw-medium" v-html="formatDateTime(donHang.ngayTao)"></td>
+                  <td
+                    class="fw-medium"
+                    v-html="formatDateTime(donHang.ngayTao)"
+                  ></td>
                   <td class="text-muted">
-                    {{ donHang.tenNguoiTao || 'Chưa có tên' }} 
-                    <span v-if="donHang.emailNguoiTao">({{ donHang.emailNguoiTao }})</span>
+                    <strong>{{ donHang.tenNguoiTao || 'N/A' }}</strong>
+                      <br />
+                    <small v-if="donHang.emailNguoiTao" class="text-secondary d-inline-flex align-items-center">
+                      <i class="fas fa-envelope me-1"></i>{{ donHang.emailNguoiTao }}
+                    </small>
                   </td>
-
-
+                  
                   <td class="position-relative">
                     <div class="dropdown-status">
                       <span
-                        :class="getStatusClass(donHang.trangThai) + ' status-badge'"
-                        @click="donHang.showStatusDropdown = !donHang.showStatusDropdown"
-                        style="cursor:pointer;"
+                        :class="
+                          getStatusClass(donHang.trangThai) + ' status-badge'
+                        "
+                        @click="
+                          donHang.showStatusDropdown =
+                            !donHang.showStatusDropdown
+                        "
+                        style="cursor: pointer"
                       >
                         {{ getTrangThaiLabel(donHang.trangThai) }}
                         <i class="fas fa-chevron-down ms-2"></i>
@@ -114,125 +160,193 @@
                           v-for="option in trangThaiOptions"
                           :key="option.value"
                           @click="changeStatusDropdown(donHang, option.value)"
-                          :class="['dropdown-item-status', {active: donHang.trangThai === option.value}]"
+                          :class="[
+                            'dropdown-item-status',
+                            { active: donHang.trangThai === option.value },
+                          ]"
                         >
                           {{ option.label }}
                         </li>
                       </ul>
                     </div>
                   </td>
-                  
-<td>{{ donHang.tongTienSauGiam?.toLocaleString('vi-VN') || '0' }} VNĐ</td>
+
                   <td>
-                    <button @click="showChiTiet(donHang.maDonHang)" class="btn btn-info btn-sm action-btn">
+                    {{
+                      donHang.tongTienSauGiam?.toLocaleString("vi-VN") || "0"
+                    }}
+                    VNĐ
+                  </td>
+                  <td>
+                    <button
+                      @click="showChiTiet(donHang.maDonHang)"
+                      class="btn btn-info btn-sm action-btn"
+                    >
                       <i class="fas fa-eye me-2"></i> Xem chi tiết
                     </button>
-                    <button @click="showVanChuyen(donHang.maDonHang)" class="btn btn-primary btn-sm action-btn">
+                    <button
+                      @click="showVanChuyen(donHang.maDonHang)"
+                      class="btn btn-primary btn-sm action-btn"
+                    >
                       <i class="fas fa-truck me-2"></i> Xem vận chuyển
                     </button>
                   </td>
                 </tr>
               </tbody>
             </table>
-            <p v-if="donHangList.length === 0" class="text-muted text-center py-3">Không có đơn hàng nào.</p>
+            <p
+              v-if="donHangList.length === 0"
+              class="text-muted text-center py-3"
+            >
+              Không có đơn hàng nào.
+            </p>
           </div>
         </div>
       </div>
 
       <!-- Modal Chi Tiết Đơn Hàng -->
       <!-- Modal Chi Tiết Đơn Hàng -->
-<div v-if="showModal"
-  class="position-fixed top-0 start-0 w-100 h-100 bg-dark bg-opacity-50 d-flex align-items-center justify-content-center"
-  style="z-index: 1050;"
-  @click.self="closeModal"
-  ref="invoiceContent"
->
-  <div class="bg-white rounded shadow p-4"
-       style="width: 90%; max-width: 800px; max-height: 93vh; animation: fadeIn 0.3s; position: relative; display: flex; flex-direction: column;">
-    
-    <!-- Nút đóng -->
-    <button type="button" class="btn-close position-absolute top-0 end-0 m-3" @click="closeModal"></button>
+      <div
+        v-if="showModal"
+        class="position-fixed top-0 start-0 w-100 h-100 bg-dark bg-opacity-50 d-flex align-items-center justify-content-center"
+        style="z-index: 1050"
+        @click.self="closeModal"
+        ref="invoiceContent"
+      >
+        <div
+          class="bg-white rounded shadow p-4"
+          style="
+            width: 90%;
+            max-width: 800px;
+            max-height: 93vh;
+            animation: fadeIn 0.3s;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+          "
+        >
+          <!-- Nút đóng -->
+          <button
+            type="button"
+            class="btn-close position-absolute top-0 end-0 m-3"
+            @click="closeModal"
+          ></button>
 
-    <!-- Header -->
-    <div class="d-flex justify-content-between align-items-center mb-2">
-      <h4 class="fw-bold">Đơn hàng #{{ selectedMaDonHang }}</h4>
-      <span :class="['badge px-3 py-2 rounded-pill', getStatusClass(selectedOrder.trangThai)]">
-        {{ getTrangThaiLabel(selectedOrder.trangThai) }}
-      </span>
-    </div>
+          <!-- Header -->
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h4 class="fw-bold">Đơn hàng #{{ selectedMaDonHang }}</h4>
+            <span
+              :class="[
+                'badge px-3 py-2 rounded-pill',
+                getStatusClass(selectedOrder.trangThai),
+              ]"
+            >
+              {{ getTrangThaiLabel(selectedOrder.trangThai) }}
+            </span>
+          </div>
 
-    <p class="text-muted mb-0">Đặt ngày {{ formatDate(selectedOrder.ngayTao) }}</p>
-    <div class="d-flex justify-content-between mt-2 pt-3 border-top border-bottom">
-  <!-- Cột bên trái -->
- <div class="pe-3 flex-grow-1">
-  <h6 class="fw-bold mb-1">Địa Chỉ Giao Hàng</h6>
-  <p class="mb-2">
-    <strong>SĐT:</strong> {{ phoneNumber }}<br>
-    <strong>Địa chỉ:</strong> {{ addressOnly }}
-  </p>
-</div>
+          <p class="text-muted mb-0">
+            Đặt ngày {{ formatDate(selectedOrder.ngayTao) }}
+          </p>
+          <div
+            class="d-flex justify-content-between mt-2 pt-3 border-top border-bottom"
+          >
+            <!-- Cột bên trái -->
+            <div class="pe-3 flex-grow-1">
+              <h6 class="fw-bold mb-1">Địa Chỉ Giao Hàng</h6>
+              <p class="mb-2">
+                <strong>SĐT:</strong> {{ phoneNumber }}<br />
+                <strong>Địa chỉ:</strong> {{ addressOnly }}
+              </p>
+            </div>
 
+            <!-- Cột bên phải -->
+            <div class="ps-3 border-start" style="min-width: 250px">
+              <h6 class="fw-bold mb-1">Phương Thức Thanh Toán</h6>
+              <p class="mb-0">
+                {{ selectedOrder.phuongThucThanhToan || "Không rõ" }}
+              </p>
+            </div>
+          </div>
 
-  <!-- Cột bên phải -->
-  <div class="ps-3 border-start" style="min-width: 250px;">
-    <h6 class="fw-bold mb-1">Phương Thức Thanh Toán</h6>
-    <p class="mb-0">
-      {{ selectedOrder.phuongThucThanhToan || 'Không rõ' }}
-    </p>
-  </div>
-</div>
+          <!-- Danh sách sản phẩm -->
+          <div class="flex-grow-1 overflow-y-auto" style="max-height: 300px">
+            <div
+              v-for="item in chiTietList"
+              :key="item.maChiTiet"
+              class="d-flex align-items-center border-bottom py-3"
+            >
+              <img
+                :src="getImageSrc(item.mediaChinhUrl)"
+                class="me-3 rounded"
+                style="width: 60px; height: 60px; object-fit: cover"
+              />
+              <div class="flex-grow-1">
+                <p class="fw-semibold mb-1">{{ item.tenSanPham }}</p>
+                <small class="text-muted d-block"
+                  >Số lượng: {{ item.soLuong }}</small
+                >
+              </div>
+              <div class="text-end fw-bold">
+                {{ item.giaBan.toLocaleString("vi-VN") }} ₫
+              </div>
+            </div>
+          </div>
 
-
-    <!-- Danh sách sản phẩm -->
-    <div class="flex-grow-1 overflow-y-auto" style="max-height: 300px;">
-      <div v-for="item in chiTietList" :key="item.maChiTiet"
-        class="d-flex align-items-center border-bottom py-3">
-        <img :src="getImageSrc(item.mediaChinhUrl)" class="me-3 rounded"
-          style="width: 60px; height: 60px; object-fit: cover;" />
-        <div class="flex-grow-1">
-          <p class="fw-semibold mb-1">{{ item.tenSanPham }}</p>
-          <small class="text-muted d-block">Số lượng: {{ item.soLuong }}</small>
+          <!-- Tổng cộng -->
+          <div class="mt-4 border-top pt-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span>Tổng tiền trước giảm</span>
+              <span class="fw-semibold">{{
+                formatCurrency(selectedOrder.tongTienTruocGiam)
+              }}</span>
+            </div>
+            <div
+              class="d-flex justify-content-between align-items-center mb-2 text-danger"
+            >
+              <span>Giảm giá</span>
+              <span>-{{ formatCurrency(selectedOrder.soTienGiam) }}</span>
+            </div>
+            <div
+              class="d-flex justify-content-between align-items-center border-top pt-2"
+            >
+              <span class="fw-semibold">Tổng cộng</span>
+              <span class="fw-bold text-primary fs-5">{{
+                formatCurrency(selectedOrder.tongTienSauGiam)
+              }}</span>
+            </div>
+          </div>
+          <div class="d-flex justify-content-between mt-3">
+            <button @click="printInvoice" class="btn btn-success">
+              <i class="fas fa-file-invoice me-2"></i> Xuất hóa đơn
+            </button>
+          </div>
         </div>
-        <div class="text-end fw-bold">{{ (item.giaBan).toLocaleString('vi-VN') }} ₫</div>
       </div>
-    </div>
-
-    <!-- Tổng cộng -->
-    <div class="mt-4 border-top pt-3">
-      <div class="d-flex justify-content-between align-items-center mb-2">
-        <span>Tổng tiền trước giảm</span>
-        <span class="fw-semibold">{{ formatCurrency(selectedOrder.tongTienTruocGiam) }}</span>
-      </div>
-      <div class="d-flex justify-content-between align-items-center mb-2 text-danger">
-        <span>Giảm giá</span>
-        <span>-{{ formatCurrency(selectedOrder.soTienGiam) }}</span>
-      </div>
-      <div class="d-flex justify-content-between align-items-center border-top pt-2">
-        <span class="fw-semibold">Tổng cộng</span>
-        <span class="fw-bold text-primary fs-5">{{ formatCurrency(selectedOrder.tongTienSauGiam) }}</span>
-      </div>
-      
-    </div>
-    <div class="d-flex justify-content-between mt-3">
-  <button @click="printInvoice" class="btn btn-success">
-    <i class="fas fa-file-invoice me-2"></i> Xuất hóa đơn
-  </button>
-</div>
-
-  </div>
-</div>
-
 
       <!-- Modal Thông Tin Vận Chuyển -->
-      <div v-if="showVanChuyenModal" class="modal fade show d-block" tabindex="-1" @click.self="closeVanChuyenModal">
+      <div
+        v-if="showVanChuyenModal"
+        class="modal fade show d-block"
+        tabindex="-1"
+        @click.self="closeVanChuyenModal"
+      >
         <div class="modal-overlay"></div>
         <div class="modal-dialog modal-dialog-centered modal-md">
-          <div class="modal-content modern-modal" style="z-index: 1051;">
-            <div class="modal-header" style="background-color: #10b981; padding: 1rem;">
-              <h5 class="modal-title" style="color: white;">
-                <i class="fas fa-truck me-2"></i> Thông Tin Vận Chuyển: {{ selectedMaDonHang }}
+          <div class="modal-content modern-modal" style="z-index: 1051">
+            <div
+              class="modal-header"
+              style="background-color: #10b981; padding: 1rem"
+            >
+              <h5 class="modal-title" style="color: white">
+                <i class="fas fa-truck me-2"></i> Thông Tin Vận Chuyển:
+                {{ selectedMaDonHang }}
               </h5>
-              <button type="button" class="btn-close btn-close-white" @click="closeVanChuyenModal"></button>
+              <button
+                type="button"
+                class="btn-close btn-close-white"
+                @click="closeVanChuyenModal"
+              ></button>
             </div>
             <div class="modal-body">
               <div v-if="!vanChuyen" class="text-muted text-center py-3">
@@ -250,21 +364,51 @@
                   </div>
                   <div class="col-md-6 mb-3">
                     <label class="form-label">Chi Phí Vận Chuyển</label>
-                    <p class="text-muted">{{ vanChuyen.chiPhiVanChuyen.toLocaleString('vi-VN') }} VNĐ</p>
+                    <p class="text-muted">
+                      {{
+                        vanChuyen.chiPhiVanChuyen.toLocaleString("vi-VN")
+                      }}
+                      VNĐ
+                    </p>
                   </div>
                   <div class="col-md-6 mb-3">
                     <label class="form-label">Thời Gian Giao Dự Kiến</label>
-                    <p class="text-muted">{{ formatDate(vanChuyen.thoiGianGiaoDuKien) }}</p>
+                    <p class="text-muted">
+                      {{ formatDate(vanChuyen.thoiGianGiaoDuKien) }}
+                    </p>
                   </div>
                   <div class="col-md-6 mb-3">
                     <label class="form-label">Trạng Thái Giao Hàng</label>
-                    <select v-model="vanChuyen.trangThaiGiaoHang" class="form-select modern-input" :class="getVanChuyenStatusClass(vanChuyen.trangThaiGiaoHang)" @change="updateVanChuyenTrangThai(vanChuyen.maVanChuyen, vanChuyen.trangThaiGiaoHang)">
-                      <option v-for="status in trangThaiVanChuyenOptions" :key="status" :value="status">{{ status }}</option>
+                    <select
+                      v-model="vanChuyen.trangThaiGiaoHang"
+                      class="form-select modern-input"
+                      :class="
+                        getVanChuyenStatusClass(vanChuyen.trangThaiGiaoHang)
+                      "
+                      @change="
+                        updateVanChuyenTrangThai(
+                          vanChuyen.maVanChuyen,
+                          vanChuyen.trangThaiGiaoHang
+                        )
+                      "
+                    >
+                      <option
+                        v-for="status in trangThaiVanChuyenOptions"
+                        :key="status"
+                        :value="status"
+                      >
+                        {{ status }}
+                      </option>
                     </select>
                   </div>
                   <div class="col-md-6 mb-3">
                     <label class="form-label">Địa Chỉ Nhận Hàng</label>
-                    <p class="text-muted text-truncate" :title="vanChuyen.diaChiNhanHang">{{ vanChuyen.diaChiNhanHang }}</p>
+                    <p
+                      class="text-muted text-truncate"
+                      :title="vanChuyen.diaChiNhanHang"
+                    >
+                      {{ vanChuyen.diaChiNhanHang }}
+                    </p>
                   </div>
                 </div>
               </div>
@@ -274,15 +418,28 @@
       </div>
 
       <!-- Modal Thêm Chi Tiết -->
-      <div v-if="showAddModal" class="modal fade show d-block" tabindex="-1" @click.self="closeAddModal">
+      <div
+        v-if="showAddModal"
+        class="modal fade show d-block"
+        tabindex="-1"
+        @click.self="closeAddModal"
+      >
         <div class="modal-overlay"></div>
         <div class="modal-dialog modal-dialog-centered modal-xl">
-          <div class="modal-content modern-modal" style="z-index: 1051;">
-            <div class="modal-header" style="background-color: #38a169; padding: 1rem;">
-              <h5 class="modal-title" style="color: white;">
-                <i class="fas fa-plus me-2"></i> Thêm Chi Tiết Đơn Hàng (Số sản phẩm: {{ filteredProductList.length }})
+          <div class="modal-content modern-modal" style="z-index: 1051">
+            <div
+              class="modal-header"
+              style="background-color: #38a169; padding: 1rem"
+            >
+              <h5 class="modal-title" style="color: white">
+                <i class="fas fa-plus me-2"></i> Thêm Chi Tiết Đơn Hàng (Số sản
+                phẩm: {{ filteredProductList.length }})
               </h5>
-              <button type="button" class="btn-close btn-close-white" @click="closeAddModal"></button>
+              <button
+                type="button"
+                class="btn-close btn-close-white"
+                @click="closeAddModal"
+              ></button>
             </div>
             <div class="modal-body">
               <!-- Bộ lọc sản phẩm -->
@@ -292,7 +449,13 @@
                     <label class="form-label">
                       <i class="fas fa-tag me-2"></i> Tên sản phẩm
                     </label>
-                    <input v-model="filterProductName" type="text" class="form-control modern-input" @input="filterProducts" placeholder="Nhập tên..." />
+                    <input
+                      v-model="filterProductName"
+                      type="text"
+                      class="form-control modern-input"
+                      @input="filterProducts"
+                      placeholder="Nhập tên..."
+                    />
                   </div>
                 </div>
                 <div class="col-md-3">
@@ -300,9 +463,19 @@
                     <label class="form-label">
                       <i class="fas fa-money-bill-wave me-2"></i> Khoảng giá
                     </label>
-                    <select v-model="filterProductPriceRange" class="form-select modern-input" @change="filterProducts">
+                    <select
+                      v-model="filterProductPriceRange"
+                      class="form-select modern-input"
+                      @change="filterProducts"
+                    >
                       <option value="">Tất cả</option>
-                      <option v-for="range in priceRanges" :key="range.value" :value="range.value">{{ range.label }}</option>
+                      <option
+                        v-for="range in priceRanges"
+                        :key="range.value"
+                        :value="range.value"
+                      >
+                        {{ range.label }}
+                      </option>
                     </select>
                   </div>
                 </div>
@@ -311,9 +484,19 @@
                     <label class="form-label">
                       <i class="fas fa-list me-2"></i> Danh mục
                     </label>
-                    <select v-model="filterProductCategory" class="form-select modern-input" @change="filterProducts">
+                    <select
+                      v-model="filterProductCategory"
+                      class="form-select modern-input"
+                      @change="filterProducts"
+                    >
                       <option value="">Tất cả</option>
-                      <option v-for="category in categories" :key="category.maDanhMuc" :value="category.tenDanhMuc">{{ category.tenDanhMuc }}</option>
+                      <option
+                        v-for="category in categories"
+                        :key="category.maDanhMuc"
+                        :value="category.tenDanhMuc"
+                      >
+                        {{ category.tenDanhMuc }}
+                      </option>
                     </select>
                   </div>
                 </div>
@@ -322,16 +505,39 @@
                     <label class="form-label">
                       <i class="fas fa-shield-alt me-2"></i> Thương hiệu
                     </label>
-                    <select v-model="filterProductBrand" class="form-select modern-input" @change="filterProducts">
+                    <select
+                      v-model="filterProductBrand"
+                      class="form-select modern-input"
+                      @change="filterProducts"
+                    >
                       <option value="">Tất cả</option>
-                      <option v-for="brand in brands" :key="brand.maThuongHieu" :value="brand.tenThuongHieu">{{ brand.tenThuongHieu }}</option>
+                      <option
+                        v-for="brand in brands"
+                        :key="brand.maThuongHieu"
+                        :value="brand.tenThuongHieu"
+                      >
+                        {{ brand.tenThuongHieu }}
+                      </option>
                     </select>
                   </div>
                 </div>
               </div>
 
               <div v-if="!chiTietForm.maSanPham" class="mb-4">
-                <label class="form-label section-title" style="background: linear-gradient(135deg, #2d3748 0%, #4a5568 100%); color: white; padding: 0.5rem 1rem; border-radius: 8px; display: inline-block;">
+                <label
+                  class="form-label section-title"
+                  style="
+                    background: linear-gradient(
+                      135deg,
+                      #2d3748 0%,
+                      #4a5568 100%
+                    );
+                    color: white;
+                    padding: 0.5rem 1rem;
+                    border-radius: 8px;
+                    display: inline-block;
+                  "
+                >
                   <i class="fas fa-list me-2"></i> Danh Sách Sản Phẩm
                 </label>
                 <div class="card p-3 bg-white rounded-lg shadow-sm">
@@ -341,65 +547,139 @@
                         <th><i class="fas fa-image me-2"></i> Hình ảnh</th>
                         <th><i class="fas fa-tag me-2"></i> Tên Sản Phẩm</th>
                         <th><i class="fas fa-money-bill-wave me-2"></i> Giá</th>
-                        <th><i class="fas fa-percent me-2"></i> Giá Khuyến Mãi</th>
+                        <th>
+                          <i class="fas fa-percent me-2"></i> Giá Khuyến Mãi
+                        </th>
                         <th><i class="fas fa-list me-2"></i> Danh mục</th>
-                        <th><i class="fas fa-shield-alt me-2"></i> Thương hiệu</th>
+                        <th>
+                          <i class="fas fa-shield-alt me-2"></i> Thương hiệu
+                        </th>
                       </tr>
                     </thead>
                     <tbody>
-                      <tr v-for="product in filteredProductList" :key="product.maSanPham" @click="selectProduct(product)" class="table-row cursor-pointer">
+                      <tr
+                        v-for="product in filteredProductList"
+                        :key="product.maSanPham"
+                        @click="selectProduct(product)"
+                        class="table-row cursor-pointer"
+                      >
                         <td>
-                          <img v-if="product.mediaChinhUrl" :src="'http://localhost:8080/'+product.mediaChinhUrl" alt="Hình ảnh sản phẩm" class="media-thumbnail" />
+                          <img
+                            v-if="product.mediaChinhUrl"
+                            :src="
+                              'http://localhost:8080/' + product.mediaChinhUrl
+                            "
+                            alt="Hình ảnh sản phẩm"
+                            class="media-thumbnail"
+                          />
                           <span v-else class="text-danger">Không có ảnh</span>
                         </td>
                         <td>{{ product.tenSanPham }}</td>
-                        <td>{{ product.gia ? product.gia.toLocaleString('vi-VN') + ' VNĐ' : 'N/A' }}</td>
-                        <td>{{ product.giaKhuyenMai ? product.giaKhuyenMai.toLocaleString('vi-VN') + ' VNĐ' : 'N/A' }}</td>
-                        <td>{{ product.category || 'Chưa có' }}</td>
-                        <td>{{ product.brand || 'Chưa có' }}</td>
+                        <td>
+                          {{
+                            product.gia
+                              ? product.gia.toLocaleString("vi-VN") + " VNĐ"
+                              : "N/A"
+                          }}
+                        </td>
+                        <td>
+                          {{
+                            product.giaKhuyenMai
+                              ? product.giaKhuyenMai.toLocaleString("vi-VN") +
+                                " VNĐ"
+                              : "N/A"
+                          }}
+                        </td>
+                        <td>{{ product.category || "Chưa có" }}</td>
+                        <td>{{ product.brand || "Chưa có" }}</td>
                       </tr>
                     </tbody>
                   </table>
-                  <p v-if="filteredProductList.length === 0" class="text-muted text-center py-3">Không có sản phẩm nào để thêm.</p>
+                  <p
+                    v-if="filteredProductList.length === 0"
+                    class="text-muted text-center py-3"
+                  >
+                    Không có sản phẩm nào để thêm.
+                  </p>
                 </div>
               </div>
               <div v-if="chiTietForm.maSanPham" class="text-center">
                 <div class="row justify-content-center">
                   <div class="col-md-4 mb-3">
                     <label class="form-label">Hình ảnh</label>
-                    <img :src="'http://localhost:8080/'+chiTietForm.mediaChinhUrl" alt="Hình ảnh sản phẩm" class="media-thumbnail mx-auto d-block" />
+                    <img
+                      :src="
+                        'http://localhost:8080/' + chiTietForm.mediaChinhUrl
+                      "
+                      alt="Hình ảnh sản phẩm"
+                      class="media-thumbnail mx-auto d-block"
+                    />
                   </div>
                   <div class="col-md-8">
                     <div class="row">
                       <div class="col-md-6 mb-3">
                         <label class="form-label">Mã Sản Phẩm</label>
-                        <p class="text-muted fw-bold">{{ chiTietForm.maSanPham }}</p>
+                        <p class="text-muted fw-bold">
+                          {{ chiTietForm.maSanPham }}
+                        </p>
                       </div>
                       <div class="col-md-6 mb-3">
                         <label class="form-label">Tên Sản Phẩm</label>
-                        <p class="text-muted fw-bold">{{ chiTietForm.tenSanPham }}</p>
+                        <p class="text-muted fw-bold">
+                          {{ chiTietForm.tenSanPham }}
+                        </p>
                       </div>
                       <div class="col-md-6 mb-3">
                         <label class="form-label">Giá Sản Phẩm</label>
-                        <p class="text-muted fw-bold">{{ chiTietForm.giaSanPham.toLocaleString('vi-VN') }} VNĐ</p>
+                        <p class="text-muted fw-bold">
+                          {{
+                            chiTietForm.giaSanPham.toLocaleString("vi-VN")
+                          }}
+                          VNĐ
+                        </p>
                       </div>
                       <div class="col-md-6 mb-3">
                         <label class="form-label">Số Lượng</label>
-                        <div class="input-group w-100 border rounded p-2 bg-white shadow-sm">
-                          <button type="button" class="btn btn-outline-primary" @click="decreaseQuantity">-</button>
-                          <span class="flex-grow-1 text-center fw-bold">{{ chiTietForm.soLuong }}</span>
-                          <button type="button" class="btn btn-outline-primary" @click="increaseQuantity">+</button>
+                        <div
+                          class="input-group w-100 border rounded p-2 bg-white shadow-sm"
+                        >
+                          <button
+                            type="button"
+                            class="btn btn-outline-primary"
+                            @click="decreaseQuantity"
+                          >
+                            -
+                          </button>
+                          <span class="flex-grow-1 text-center fw-bold">{{
+                            chiTietForm.soLuong
+                          }}</span>
+                          <button
+                            type="button"
+                            class="btn btn-outline-primary"
+                            @click="increaseQuantity"
+                          >
+                            +
+                          </button>
                         </div>
                       </div>
                       <div class="col-12 mb-4">
                         <label class="form-label">Thành tiền</label>
-                        <p class="text-muted fw-bold">{{ chiTietForm.giaBan.toLocaleString('vi-VN') }} VNĐ</p>
+                        <p class="text-muted fw-bold">
+                          {{ chiTietForm.giaBan.toLocaleString("vi-VN") }} VNĐ
+                        </p>
                       </div>
                       <div class="col-12 d-flex justify-content-center gap-2">
-                        <button @click="createChiTietDonHang" class="btn btn-primary modern-btn">
+                        <button
+                          @click="createChiTietDonHang"
+                          class="btn btn-primary modern-btn"
+                        >
                           <i class="fas fa-save me-2"></i> Lưu
                         </button>
-                        <button type="button" class="btn btn-secondary modern-btn" @click="resetForm">
+                        <button
+                          type="button"
+                          class="btn btn-secondary modern-btn"
+                          @click="resetForm"
+                        >
                           <i class="fas fa-times me-2"></i> Hủy
                         </button>
                       </div>
@@ -413,38 +693,69 @@
       </div>
 
       <!-- Modal Sửa Số Lượng -->
-      <div v-if="showEditModal" class="modal fade show d-block" tabindex="-1" @click.self="closeEditModal">
+      <div
+        v-if="showEditModal"
+        class="modal fade show d-block"
+        tabindex="-1"
+        @click.self="closeEditModal"
+      >
         <div class="modal-overlay"></div>
         <div class="modal-dialog modal-dialog-centered modal-md">
-          <div class="modal-content modern-modal" style="z-index: 1051;">
-            <div class="modal-header" style="background-color: #f59e0b; padding: 1rem;">
-              <h5 class="modal-title" style="color: white;">
-                <i class="fas fa-edit me-2"></i> Sửa Số Lượng - {{ chiTietForm.tenSanPham }}
+          <div class="modal-content modern-modal" style="z-index: 1051">
+            <div
+              class="modal-header"
+              style="background-color: #f59e0b; padding: 1rem"
+            >
+              <h5 class="modal-title" style="color: white">
+                <i class="fas fa-edit me-2"></i> Sửa Số Lượng -
+                {{ chiTietForm.tenSanPham }}
               </h5>
-              <button type="button" class="btn-close btn-close-white" @click="closeEditModal"></button>
+              <button
+                type="button"
+                class="btn-close btn-close-white"
+                @click="closeEditModal"
+              ></button>
             </div>
             <div class="modal-body">
-              <form @submit.prevent="updateChiTietDonHang" class="form-container">
+              <form
+                @submit.prevent="updateChiTietDonHang"
+                class="form-container"
+              >
                 <div class="row">
                   <div class="col-md-6 mb-3">
                     <label class="form-label">Mã Sản Phẩm</label>
-                    <p class="text-muted fw-bold">{{ chiTietForm.maSanPham }}</p>
+                    <p class="text-muted fw-bold">
+                      {{ chiTietForm.maSanPham }}
+                    </p>
                   </div>
                   <div class="col-md-6 mb-3">
                     <label class="form-label">Tên Sản Phẩm</label>
-                    <p class="text-muted fw-bold">{{ chiTietForm.tenSanPham }}</p>
+                    <p class="text-muted fw-bold">
+                      {{ chiTietForm.tenSanPham }}
+                    </p>
                   </div>
                   <div class="col-md-6 mb-3">
                     <label class="form-label">Giá Sản Phẩm</label>
-                    <p class="text-muted fw-bold">{{ chiTietForm.giaSanPham.toLocaleString('vi-VN') }} VNĐ</p>
+                    <p class="text-muted fw-bold">
+                      {{ chiTietForm.giaSanPham.toLocaleString("vi-VN") }} VNĐ
+                    </p>
                   </div>
                   <div class="col-md-6 mb-3">
                     <label class="form-label">Số Lượng</label>
-                    <input v-model.number="chiTietForm.soLuong" type="number" class="form-control modern-input" required min="1" @change="updateGiaBan" />
+                    <input
+                      v-model.number="chiTietForm.soLuong"
+                      type="number"
+                      class="form-control modern-input"
+                      required
+                      min="1"
+                      @change="updateGiaBan"
+                    />
                   </div>
                   <div class="col-12 mb-3">
                     <label class="form-label">Thành tiền</label>
-                    <p class="text-muted fw-bold">{{ chiTietForm.giaBan.toLocaleString('vi-VN') }} VNĐ</p>
+                    <p class="text-muted fw-bold">
+                      {{ chiTietForm.giaBan.toLocaleString("vi-VN") }} VNĐ
+                    </p>
                   </div>
                 </div>
                 <div class="d-flex justify-content-end gap-2">
@@ -459,24 +770,44 @@
       </div>
 
       <!-- Modal Xác Nhận Xóa -->
-      <div v-if="showDeleteModal" class="modal fade show d-block" tabindex="-1" @click.self="closeDeleteModal">
+      <div
+        v-if="showDeleteModal"
+        class="modal fade show d-block"
+        tabindex="-1"
+        @click.self="closeDeleteModal"
+      >
         <div class="modal-overlay"></div>
         <div class="modal-dialog modal-dialog-centered modal-md">
-          <div class="modal-content modern-modal" style="z-index: 1051;">
-            <div class="modal-header" style="background-color: #ef4444; padding: 1rem;">
-              <h5 class="modal-title" style="color: white;">
+          <div class="modal-content modern-modal" style="z-index: 1051">
+            <div
+              class="modal-header"
+              style="background-color: #ef4444; padding: 1rem"
+            >
+              <h5 class="modal-title" style="color: white">
                 <i class="fas fa-exclamation-triangle me-2"></i> Xác Nhận Xóa
               </h5>
-              <button type="button" class="btn-close btn-close-white" @click="closeDeleteModal"></button>
+              <button
+                type="button"
+                class="btn-close btn-close-white"
+                @click="closeDeleteModal"
+              ></button>
             </div>
             <div class="modal-body text-center">
               <p>Bạn có chắc muốn xóa chi tiết này?</p>
             </div>
             <div class="modal-footer">
-              <button type="button" class="btn btn-secondary modern-btn" @click="closeDeleteModal">
+              <button
+                type="button"
+                class="btn btn-secondary modern-btn"
+                @click="closeDeleteModal"
+              >
                 <i class="fas fa-times me-2"></i> Hủy
               </button>
-              <button type="button" class="btn btn-danger modern-btn" @click="deleteChiTietConfirmed">
+              <button
+                type="button"
+                class="btn btn-danger modern-btn"
+                @click="deleteChiTietConfirmed"
+              >
                 <i class="fas fa-trash me-2"></i> Xác Nhận
               </button>
             </div>
@@ -486,11 +817,29 @@
 
       <!-- Toast Notifications -->
       <div class="toast-container position-fixed bottom-0 end-0 p-3">
-        <div v-if="showNotification" :class="`toast show bg-${notificationMessage.includes('thành công') ? 'success' : 'error'} text-white`" role="alert">
+        <div
+          v-if="showNotification"
+          :class="`toast show bg-${
+            notificationMessage.includes('thành công') ? 'success' : 'error'
+          } text-white`"
+          role="alert"
+        >
           <div class="toast-header">
-            <i :class="`fas ${notificationMessage.includes('thành công') ? 'fa-check-circle' : 'fa-exclamation-circle'} me-2`"></i>
-            <strong class="me-auto">{{ notificationMessage.includes('thành công') ? 'Thành công' : 'Lỗi' }}</strong>
-            <button type="button" class="btn-close btn-close-white" @click="showNotification = false"></button>
+            <i
+              :class="`fas ${
+                notificationMessage.includes('thành công')
+                  ? 'fa-check-circle'
+                  : 'fa-exclamation-circle'
+              } me-2`"
+            ></i>
+            <strong class="me-auto">{{
+              notificationMessage.includes("thành công") ? "Thành công" : "Lỗi"
+            }}</strong>
+            <button
+              type="button"
+              class="btn-close btn-close-white"
+              @click="showNotification = false"
+            ></button>
           </div>
           <div class="toast-body">
             {{ notificationMessage }}
@@ -498,17 +847,14 @@
         </div>
       </div>
     </div>
- </div>
+  </div>
 </template>
 
-
-
 <script>
-import { api } from '../../services/api'; // Đường dẫn import tuỳ dự án của bạn
+import { api } from "../../services/api"; // Đường dẫn import tuỳ dự án của bạn
 
 export default {
-
-  name: 'QuanLyDonHang',
+  name: "QuanLyDonHang",
   data() {
     return {
       donHangList: [],
@@ -518,81 +864,79 @@ export default {
       categories: [],
       brands: [],
       vanChuyen: null,
-      filterTrangThai: '',
-      filterTenNguoiTao: '',
-      filterNgayTao: '',
-      filterGiaRange: '',
-      filterProductName: '',
-      filterProductPriceRange: '',
-      filterProductCategory: '',
-      filterProductBrand: '',
-      searchProduct: '',
-      selectedMaDonHang: '',
+      filterTrangThai: "",
+      filterTenNguoiTao: "",
+      filterNgayTao: "",
+      filterGiaRange: "",
+      filterProductName: "",
+      filterProductPriceRange: "",
+      filterProductCategory: "",
+      filterProductBrand: "",
+      searchProduct: "",
+      selectedMaDonHang: "",
       showModal: false,
       showAddModal: false,
       showEditModal: false,
       showDeleteModal: false,
       showVanChuyenModal: false,
       showNotification: false,
-      notificationMessage: '',
+      notificationMessage: "",
       chiTietForm: {
-        maSanPham: '',
-        tenSanPham: '',
+        maSanPham: "",
+        tenSanPham: "",
         giaSanPham: 0,
         soLuong: 1,
         giaBan: 0,
-        mediaChinhUrl: '',
-        maChiTiet: ''
+        mediaChinhUrl: "",
+        maChiTiet: "",
       },
       trangThaiOptions: [
-        { label: 'Chờ xử lý', value: 'ChoXuLy' },
-        { label: 'Chờ thanh toán', value: 'ChoThanhToan' },
-        { label: 'Đang vận chuyển', value: 'DangVanChuyen' },
-        { label: 'Đã giao', value: 'DaGiao' },
-        { label: 'Huỷ đơn', value: 'DaHuy' } // Hiển thị "Huỷ đơn", backend nhận "Đã hủy"
+        { label: "Chờ xử lý", value: "ChoXuLy" },
+        { label: "Chờ thanh toán", value: "ChoThanhToan" },
+        { label: "Đang vận chuyển", value: "DangVanChuyen" },
+        { label: "Đã giao", value: "DaGiao" },
+        { label: "Huỷ đơn", value: "DaHuy" }, // Hiển thị "Huỷ đơn", backend nhận "Đã hủy"
       ],
       selectedOrder: {
-  ngayTao: '',
-  tongTienTruocGiam: 0,
-  soTienGiam: 0,
-  tongTienSauGiam: 0,
-  trangThai: ''
-},
+        ngayTao: "",
+        tongTienTruocGiam: 0,
+        soTienGiam: 0,
+        tongTienSauGiam: 0,
+        trangThai: "",
+      },
 
-
-
-      trangThaiVanChuyenOptions: ['Chờ giao', 'Đang giao', 'DaGiao', 'Hủy'],
+      trangThaiVanChuyenOptions: ["Chờ giao", "Đang giao", "DaGiao", "Hủy"],
       priceRanges: [
-        { value: '0-99000', label: '0 - 99,000 VND' },
-        { value: '100000-199000', label: '100,000 - 199,000 VND' },
-        { value: '200000-299000', label: '200,000 - 299,000 VND' },
-        { value: '300000-399000', label: '300,000 - 399,000 VND' },
-        { value: '400000+', label: '400,000 VND trở lên' }
+        { value: "0-99000", label: "0 - 99,000 VND" },
+        { value: "100000-199000", label: "100,000 - 199,000 VND" },
+        { value: "200000-299000", label: "200,000 - 299,000 VND" },
+        { value: "300000-399000", label: "300,000 - 399,000 VND" },
+        { value: "400000+", label: "400,000 VND trở lên" },
       ],
       API_BASE: import.meta.env.VITE_IMAGE_BASE_URL || "http://localhost:8080",
     };
   },
   watch: {
-    'chiTietForm.soLuong': {
+    "chiTietForm.soLuong": {
       handler(newValue) {
         if (this.showEditModal || this.showAddModal) {
           this.updateGiaBan();
         }
       },
-      immediate: true
-    }
+      immediate: true,
+    },
   },
-   computed: {
+  computed: {
     phoneNumber() {
-      if (!this.selectedOrder || !this.selectedOrder.diaChiGiaoHang) return '';
-      const parts = this.selectedOrder.diaChiGiaoHang.split(',');
-      return parts.length > 0 ? parts[0].trim() : '';
+      if (!this.selectedOrder || !this.selectedOrder.diaChiGiaoHang) return "";
+      const parts = this.selectedOrder.diaChiGiaoHang.split(",");
+      return parts.length > 0 ? parts[0].trim() : "";
     },
     addressOnly() {
-      if (!this.selectedOrder || !this.selectedOrder.diaChiGiaoHang) return '';
-      const parts = this.selectedOrder.diaChiGiaoHang.split(',');
-      return parts.slice(1).join(',').trim();
-    }
+      if (!this.selectedOrder || !this.selectedOrder.diaChiGiaoHang) return "";
+      const parts = this.selectedOrder.diaChiGiaoHang.split(",");
+      return parts.slice(1).join(",").trim();
+    },
   },
   mounted() {
     this.fetchDonHangList();
@@ -608,118 +952,150 @@ export default {
     },
 
     formatDateTime(datetime) {
-      if (!datetime) return '';
-      return String(datetime).replace('T', '<br/>');
+      if (!datetime) return "";
+      return String(datetime).replace("T", "<br/>");
     },
 
     async fetchDonHangList() {
       try {
         const params = {};
         if (this.filterTrangThai) params.trangThai = this.filterTrangThai;
-        if (this.filterTenNguoiTao) params.tenNguoiTao = this.filterTenNguoiTao.trim();
+        if (this.filterTenNguoiTao)
+          params.tenNguoiTao = this.filterTenNguoiTao.trim();
         if (this.filterNgayTao) params.ngayTao = this.filterNgayTao;
         if (this.filterGiaRange) {
-          const [min, max] = this.filterGiaRange.split('-');
+          const [min, max] = this.filterGiaRange.split("-");
           if (min) params.giaTu = parseInt(min);
-          if (max) params.giaDen = max === '+' ? Infinity : parseInt(max);
+          if (max) params.giaDen = max === "+" ? Infinity : parseInt(max);
         }
         const response = await api.get(`/admin/don-hang`, { params });
-        this.donHangList = await Promise.all(response.map(async (donHang) => {
-          let tongGiaTri = 0;
-          let chiPhiVanChuyen = 0;
-          if (donHang.nguoiTao) {
-            const taiKhoan = await this.fetchTaiKhoanInfo(donHang.nguoiTao);
-            const chiTietResponse = await api.get(`/admin/don-hang/${donHang.maDonHang}/chi-tiet`);
-            const uniqueChiTiet = Array.from(new Map(chiTietResponse.map(item => [item.maChiTiet, item])).values());
-            tongGiaTri = uniqueChiTiet.reduce((sum, item) => sum + item.giaBan, 0);
-            try {
-              const vanChuyenResponse = await api.get(`/admin/van-chuyen/don-hang/${donHang.maDonHang}`);
-              chiPhiVanChuyen = vanChuyenResponse[0]?.chiPhiVanChuyen || 0;
-            } catch (error) {
-              console.warn(`Không tìm thấy vận chuyển cho đơn hàng ${donHang.maDonHang}:`, error);
+        this.donHangList = await Promise.all(
+          response.map(async (donHang) => {
+            let tongGiaTri = 0;
+            let chiPhiVanChuyen = 0;
+            if (donHang.nguoiTao) {
+              const taiKhoan = await this.fetchTaiKhoanInfo(donHang.nguoiTao);
+              const chiTietResponse = await api.get(
+                `/admin/don-hang/${donHang.maDonHang}/chi-tiet`
+              );
+              const uniqueChiTiet = Array.from(
+                new Map(
+                  chiTietResponse.map((item) => [item.maChiTiet, item])
+                ).values()
+              );
+              tongGiaTri = uniqueChiTiet.reduce(
+                (sum, item) => sum + item.giaBan,
+                0
+              );
+              try {
+                const vanChuyenResponse = await api.get(
+                  `/admin/van-chuyen/don-hang/${donHang.maDonHang}`
+                );
+                chiPhiVanChuyen = vanChuyenResponse[0]?.chiPhiVanChuyen || 0;
+              } catch (error) {
+                console.warn(
+                  `Không tìm thấy vận chuyển cho đơn hàng ${donHang.maDonHang}:`,
+                  error
+                );
+              }
+              tongGiaTri += chiPhiVanChuyen;
+              return {
+                ...donHang,
+                tenNguoiTao: taiKhoan.hoTen || "Chưa có tên",
+                emailNguoiTao: taiKhoan.email || "",
+                tongGiaTri,
+                chiPhiVanChuyen,
+              };
             }
-            tongGiaTri += chiPhiVanChuyen;
-            return { 
-              ...donHang, 
-              tenNguoiTao: taiKhoan.hoTen || 'Chưa có tên',
-              emailNguoiTao: taiKhoan.email || '',
-              tongGiaTri,
-              chiPhiVanChuyen
-            };
-
-          }
-          return { ...donHang, tongGiaTri, chiPhiVanChuyen };
-        }));
+            return { ...donHang, tongGiaTri, chiPhiVanChuyen };
+          })
+        );
       } catch (error) {
-        console.error('Lỗi khi tải đơn hàng:', error);
-        this.showNotificationFunc('Đã xảy ra lỗi khi tải danh sách đơn hàng.');
+        console.error("Lỗi khi tải đơn hàng:", error);
+        this.showNotificationFunc("Đã xảy ra lỗi khi tải danh sách đơn hàng.");
       }
     },
     async fetchTaiKhoanInfo(maTaiKhoan) {
       try {
-        const responsethongtin = await api.get(`/admin/taikhoan/${maTaiKhoan}/thongtin`);
+        const responsethongtin = await api.get(
+          `/admin/taikhoan/${maTaiKhoan}/thongtin`
+        );
         const response = await api.get(`/admin/taikhoan/${maTaiKhoan}`);
         return {
-          hoTen: responsethongtin?.hoTen || 'Chưa có tên',
-          email: response?.email || ''
+          hoTen: responsethongtin?.hoTen || "Chưa có tên",
+          email: response?.email || "",
         };
-
       } catch (error) {
-        console.error('Lỗi tải tài khoản:', error);
-        return { hoTen: 'Chưa có tên' };
+        console.error("Lỗi tải tài khoản:", error);
+        return { hoTen: "Chưa có tên" };
       }
     },
     async showChiTiet(maDonHang) {
       this.selectedMaDonHang = maDonHang;
       try {
         const response = await api.get(`/admin/don-hang/${maDonHang}/chi-tiet`);
-        const uniqueChiTiet = Array.from(new Map(response.map(item => [item.maChiTiet, item])).values());
-        this.chiTietList = await Promise.all(uniqueChiTiet.map(async (item) => {
-          const sanPham = await this.fetchSanPhamInfo(item.maSanPham);
-          const mediaChinhUrl = await this.fetchMediaChinhUrl(item.maSanPham);
-          return {
-            ...item,
-            tenSanPham: sanPham.tenSanPham || 'Chưa có tên',
-            giaSanPham: sanPham.gia || item.giaBan || 0,
-            mediaChinhUrl: mediaChinhUrl || ''
-          };
-        }));
-        this.selectedOrder = this.donHangList.find(d => d.maDonHang === maDonHang) || {};
+        const uniqueChiTiet = Array.from(
+          new Map(response.map((item) => [item.maChiTiet, item])).values()
+        );
+        this.chiTietList = await Promise.all(
+          uniqueChiTiet.map(async (item) => {
+            const sanPham = await this.fetchSanPhamInfo(item.maSanPham);
+            const mediaChinhUrl = await this.fetchMediaChinhUrl(item.maSanPham);
+            return {
+              ...item,
+              tenSanPham: sanPham.tenSanPham || "Chưa có tên",
+              giaSanPham: sanPham.gia || item.giaBan || 0,
+              mediaChinhUrl: mediaChinhUrl || "",
+            };
+          })
+        );
+        this.selectedOrder =
+          this.donHangList.find((d) => d.maDonHang === maDonHang) || {};
 
         this.showModal = true;
       } catch (error) {
-        console.error('Lỗi chi tiết:', error);
-        this.showNotificationFunc('Đã xảy ra lỗi khi tải chi tiết đơn hàng.');
+        console.error("Lỗi chi tiết:", error);
+        this.showNotificationFunc("Đã xảy ra lỗi khi tải chi tiết đơn hàng.");
       }
     },
     async showVanChuyen(maDonHang) {
       this.selectedMaDonHang = maDonHang;
       try {
-        const response = await api.get(`/admin/van-chuyen/don-hang/${maDonHang}`);
+        const response = await api.get(
+          `/admin/van-chuyen/don-hang/${maDonHang}`
+        );
         this.vanChuyen = response[0] || null;
         this.showVanChuyenModal = true;
       } catch (error) {
-        console.error('Lỗi vận chuyển:', error);
-        this.showNotificationFunc('Đã xảy ra lỗi khi tải thông tin vận chuyển.');
+        console.error("Lỗi vận chuyển:", error);
+        this.showNotificationFunc(
+          "Đã xảy ra lỗi khi tải thông tin vận chuyển."
+        );
       }
     },
     async updateVanChuyenTrangThai(maVanChuyen, newStatus) {
       try {
-        await api.put(`/admin/van-chuyen/${maVanChuyen}/status`, { trangThaiGiaoHang: newStatus });
-        this.showNotificationFunc('Cập nhật trạng thái vận chuyển thành công!');
+        await api.put(`/admin/van-chuyen/${maVanChuyen}/status`, {
+          trangThaiGiaoHang: newStatus,
+        });
+        this.showNotificationFunc("Cập nhật trạng thái vận chuyển thành công!");
       } catch (error) {
-        console.error('Lỗi:', error);
-        this.showNotificationFunc('Đã xảy ra lỗi khi cập nhật trạng thái vận chuyển.');
+        console.error("Lỗi:", error);
+        this.showNotificationFunc(
+          "Đã xảy ra lỗi khi cập nhật trạng thái vận chuyển."
+        );
       }
     },
     async updateTrangThai(donHang) {
       try {
-        await api.put(`/admin/don-hang/${donHang.maDonHang}/trang-thai`, { trangThai: donHang.trangThai });
-        this.showNotificationFunc('Cập nhật trạng thái thành công!');
+        await api.put(`/admin/don-hang/${donHang.maDonHang}/trang-thai`, {
+          trangThai: donHang.trangThai,
+        });
+        this.showNotificationFunc("Cập nhật trạng thái thành công!");
         await this.fetchDonHangList();
       } catch (error) {
-        console.error('Lỗi:', error);
-        this.showNotificationFunc('Đã xảy ra lỗi khi cập nhật trạng thái.');
+        console.error("Lỗi:", error);
+        this.showNotificationFunc("Đã xảy ra lỗi khi cập nhật trạng thái.");
       }
     },
     closeVanChuyenModal() {
@@ -727,47 +1103,65 @@ export default {
       this.vanChuyen = null;
     },
     formatDate(dateString) {
-      if (!dateString) return 'N/A';
+      if (!dateString) return "N/A";
       const date = new Date(dateString);
-      return date.toLocaleString('vi-VN', {
-        year: 'numeric', month: '2-digit', day: '2-digit',
-        hour: '2-digit', minute: '2-digit'
+      return date.toLocaleString("vi-VN", {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
       });
     },
     formatCurrency(value) {
-  if (!value) return "0 ₫";
-  return new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(value);
-},
+      if (!value) return "0 ₫";
+      return new Intl.NumberFormat("vi-VN", {
+        style: "currency",
+        currency: "VND",
+      }).format(value);
+    },
     getStatusClass(status) {
       switch (status) {
-        case 'ChoXuLy': return 'badge bg-warning';
-        case 'ChoThanhToan': return 'badge bg-info';
-        case 'DangVanChuyen': return 'badge bg-primary';
-        case 'DaGiao': return 'badge bg-success';
-        case 'DaHuy': return 'badge bg-danger';
-        case 'Đã Thanh Toán - DangVanChuyen': return 'badge bg-primary';
-        default: return '';
+        case "ChoXuLy":
+          return "badge bg-warning";
+        case "ChoThanhToan":
+          return "badge bg-info";
+        case "DangVanChuyen":
+          return "badge bg-primary";
+        case "DaGiao":
+          return "badge bg-success";
+        case "DaHuy":
+          return "badge bg-danger";
+        case "Đã Thanh Toán - DangVanChuyen":
+          return "badge bg-primary";
+        default:
+          return "";
       }
     },
 
     getTrangThaiLabel(statusCode) {
-  const map = {
-    ChoXuLy: 'Chờ xử lý',
-    ChoThanhToan: 'Chờ thanh toán',
-    DangVanChuyen: 'Đang vận chuyển',
-    DaGiao: 'Đã giao',
-    DaHuy: 'Huỷ đơn'
-  };
-  return map[statusCode] || statusCode;
-},
+      const map = {
+        ChoXuLy: "Chờ xử lý",
+        ChoThanhToan: "Chờ thanh toán",
+        DangVanChuyen: "Đang vận chuyển",
+        DaGiao: "Đã giao",
+        DaHuy: "Huỷ đơn",
+      };
+      return map[statusCode] || statusCode;
+    },
 
     getVanChuyenStatusClass(status) {
       switch (status) {
-        case 'Chờ giao': return 'badge bg-warning';
-        case 'Đang giao': return 'badge bg-primary';
-        case 'DaGiao': return 'badge bg-success';
-        case 'Hủy': return 'badge bg-danger';
-        default: return '';
+        case "Chờ giao":
+          return "badge bg-warning";
+        case "Đang giao":
+          return "badge bg-primary";
+        case "DaGiao":
+          return "badge bg-success";
+        case "Hủy":
+          return "badge bg-danger";
+        default:
+          return "";
       }
     },
     showNotificationFunc(message) {
@@ -775,72 +1169,83 @@ export default {
       this.showNotification = true;
       setTimeout(() => {
         this.showNotification = false;
-        this.notificationMessage = '';
+        this.notificationMessage = "";
       }, 3000);
     },
-async fetchSanPhamInfo(maSanPham) {
-  try {
-    // Ghi log maSanPham để kiểm tra
-    console.log('fetchSanPhamInfo called with maSanPham:', maSanPham);
+    async fetchSanPhamInfo(maSanPham) {
+      try {
+        // Ghi log maSanPham để kiểm tra
+        console.log("fetchSanPhamInfo called with maSanPham:", maSanPham);
 
-    // Gọi API để lấy thông tin sản phẩm
-    const response = await api.get(`/admin/san-pham/${maSanPham}`);
-    console.log('API response:', response);
+        // Gọi API để lấy thông tin sản phẩm
+        const response = await api.get(`/admin/san-pham/${maSanPham}`);
+        console.log("API response:", response);
 
-    // Kiểm tra dữ liệu response
-    if (!response || !response.maDanhMuc || !response.maThuongHieu) {
-      console.warn('Phản hồi API thiếu maDanhMuc hoặc maThuongHieu:', response);
-      return {
-        tenSanPham: response?.tenSanPham || 'Chưa có tên',
-        gia: response?.gia || 0,
-        giaKhuyenMai: response?.giaKhuyenMai || null,
-        category: 'Chưa có',
-        brand: 'Chưa có'
-      };
-    }
+        // Kiểm tra dữ liệu response
+        if (!response || !response.maDanhMuc || !response.maThuongHieu) {
+          console.warn(
+            "Phản hồi API thiếu maDanhMuc hoặc maThuongHieu:",
+            response
+          );
+          return {
+            tenSanPham: response?.tenSanPham || "Chưa có tên",
+            gia: response?.gia || 0,
+            giaKhuyenMai: response?.giaKhuyenMai || null,
+            category: "Chưa có",
+            brand: "Chưa có",
+          };
+        }
 
-    // Ghi log dữ liệu categories và brands để kiểm tra
-    console.log('this.categories:', this.categories);
-    console.log('this.brands:', this.brands);
+        // Ghi log dữ liệu categories và brands để kiểm tra
+        console.log("this.categories:", this.categories);
+        console.log("this.brands:", this.brands);
 
-    // Tìm danh mục và thương hiệu
-    const category = this.categories.find(c => {
-      const match = c.maDanhMuc === response.maDanhMuc;
-      console.log(`So sánh maDanhMuc: ${c.maDanhMuc} === ${response.maDanhMuc} -> ${match}`);
-      return match;
-    })?.tenDanhMuc || 'Chưa có';
+        // Tìm danh mục và thương hiệu
+        const category =
+          this.categories.find((c) => {
+            const match = c.maDanhMuc === response.maDanhMuc;
+            console.log(
+              `So sánh maDanhMuc: ${c.maDanhMuc} === ${response.maDanhMuc} -> ${match}`
+            );
+            return match;
+          })?.tenDanhMuc || "Chưa có";
 
-    const brand = this.brands.find(b => {
-      const match = b.maThuongHieu === response.maThuongHieu;
-      console.log(`So sánh maThuongHieu: ${b.maThuongHieu} === ${response.maThuongHieu} -> ${match}`);
-      return match;
-    })?.tenThuongHieu || 'Chưa có';
+        const brand =
+          this.brands.find((b) => {
+            const match = b.maThuongHieu === response.maThuongHieu;
+            console.log(
+              `So sánh maThuongHieu: ${b.maThuongHieu} === ${response.maThuongHieu} -> ${match}`
+            );
+            return match;
+          })?.tenThuongHieu || "Chưa có";
 
-    return {
-      tenSanPham: response.tenSanPham || 'Chưa có tên',
-      gia: response.gia || 0,
-      giaKhuyenMai: response.giaKhuyenMai || null,
-      category,
-      brand
-    };
-  } catch (error) {
-    console.error('Lỗi sản phẩm:', error);
-    return {
-      tenSanPham: 'Chưa có tên',
-      gia: 0,
-      giaKhuyenMai: null,
-      category: 'Chưa có',
-      brand: 'Chưa có'
-    };
-  }
-},
+        return {
+          tenSanPham: response.tenSanPham || "Chưa có tên",
+          gia: response.gia || 0,
+          giaKhuyenMai: response.giaKhuyenMai || null,
+          category,
+          brand,
+        };
+      } catch (error) {
+        console.error("Lỗi sản phẩm:", error);
+        return {
+          tenSanPham: "Chưa có tên",
+          gia: 0,
+          giaKhuyenMai: null,
+          category: "Chưa có",
+          brand: "Chưa có",
+        };
+      }
+    },
     async fetchMediaChinhUrl(maSanPham) {
       try {
-        const response = await api.get(`/admin/media-san-pham/chinh/${maSanPham}`);
-        return  response.duongDan ? response.duongDan : '';
+        const response = await api.get(
+          `/admin/media-san-pham/chinh/${maSanPham}`
+        );
+        return response.duongDan ? response.duongDan : "";
       } catch (error) {
-        console.error('Lỗi media:', error);
-        return '';
+        console.error("Lỗi media:", error);
+        return "";
       }
     },
     async fetchCategories() {
@@ -848,7 +1253,7 @@ async fetchSanPhamInfo(maSanPham) {
         const response = await api.get(`/admin/danh-muc`);
         this.categories = response;
       } catch (error) {
-        console.error('Lỗi danh mục:', error);
+        console.error("Lỗi danh mục:", error);
         this.categories = [];
       }
     },
@@ -857,67 +1262,86 @@ async fetchSanPhamInfo(maSanPham) {
         const response = await api.get(`/admin/thuong-hieu`);
         this.brands = response;
       } catch (error) {
-        console.error('Lỗi thương hiệu:', error);
+        console.error("Lỗi thương hiệu:", error);
         this.brands = [];
       }
     },
     async fetchProductList() {
       try {
         // Prepare params, use empty string if searchProduct is invalid
-        const searchTerm = typeof this.searchProduct === 'string' && this.searchProduct.trim() !== ''
-          ? this.searchProduct
-          : '';
-        console.log('searchProduct value:', searchTerm);
+        const searchTerm =
+          typeof this.searchProduct === "string" &&
+          this.searchProduct.trim() !== ""
+            ? this.searchProduct
+            : "";
+        console.log("searchProduct value:", searchTerm);
 
         const params = searchTerm ? { tenSanPham: searchTerm } : {};
         const response = await api.get(`/admin/san-pham`, { params });
-        console.log('response:', response);
+        console.log("response:", response);
 
         // Check if response is an array
         if (!response || !Array.isArray(response)) {
-          console.warn('Dữ liệu API không phải mảng hoặc undefined:', response);
+          console.warn("Dữ liệu API không phải mảng hoặc undefined:", response);
           this.productList = [];
           this.filteredProductList = [];
           return;
         }
 
         // Process product data
-        this.productList = await Promise.all(response.map(async (product) => {
-          const mediaChinhUrl = await this.fetchMediaChinhUrl(product.maSanPham);
-          return { ...product, mediaChinhUrl };
-        }));
+        this.productList = await Promise.all(
+          response.map(async (product) => {
+            const mediaChinhUrl = await this.fetchMediaChinhUrl(
+              product.maSanPham
+            );
+            return { ...product, mediaChinhUrl };
+          })
+        );
 
         // Call filterProducts to filter the list
         this.filterProducts();
       } catch (error) {
-        console.error('Lỗi khi tải danh sách sản phẩm:', error);
+        console.error("Lỗi khi tải danh sách sản phẩm:", error);
         this.productList = [];
         this.filteredProductList = [];
         // Optional: Show user notification
-        this.$message?.error('Không thể tải danh sách sản phẩm');
+        this.$message?.error("Không thể tải danh sách sản phẩm");
       }
     },
     filterProducts() {
       let list = [...this.productList];
-      const existingProductIds = this.chiTietList.map(item => item.maSanPham);
-      list = list.filter(product => !existingProductIds.includes(product.maSanPham));
+      const existingProductIds = this.chiTietList.map((item) => item.maSanPham);
+      list = list.filter(
+        (product) => !existingProductIds.includes(product.maSanPham)
+      );
 
       if (this.filterProductName) {
-        list = list.filter(product => product.tenSanPham.toLowerCase().includes(this.filterProductName.toLowerCase()));
+        list = list.filter((product) =>
+          product.tenSanPham
+            .toLowerCase()
+            .includes(this.filterProductName.toLowerCase())
+        );
       }
       if (this.filterProductPriceRange) {
-        const [min, max] = this.filterProductPriceRange.split('-');
-        const gia = product => product.giaKhuyenMai || product.gia || 0;
-        list = list.filter(product => {
+        const [min, max] = this.filterProductPriceRange.split("-");
+        const gia = (product) => product.giaKhuyenMai || product.gia || 0;
+        list = list.filter((product) => {
           const price = gia(product);
-          return (!min || price >= parseInt(min)) && (!max || max === '+' || price <= parseInt(max));
+          return (
+            (!min || price >= parseInt(min)) &&
+            (!max || max === "+" || price <= parseInt(max))
+          );
         });
       }
       if (this.filterProductCategory) {
-        list = list.filter(product => product.category === this.filterProductCategory);
+        list = list.filter(
+          (product) => product.category === this.filterProductCategory
+        );
       }
       if (this.filterProductBrand) {
-        list = list.filter(product => product.brand === this.filterProductBrand);
+        list = list.filter(
+          (product) => product.brand === this.filterProductBrand
+        );
       }
       this.filteredProductList = list;
     },
@@ -925,8 +1349,9 @@ async fetchSanPhamInfo(maSanPham) {
       this.chiTietForm.maSanPham = product.maSanPham;
       this.chiTietForm.tenSanPham = product.tenSanPham;
       this.chiTietForm.giaSanPham = product.giaKhuyenMai || product.gia || 0;
-      this.chiTietForm.mediaChinhUrl = product.mediaChinhUrl || '';
-      this.chiTietForm.giaBan = this.chiTietForm.giaSanPham * this.chiTietForm.soLuong;
+      this.chiTietForm.mediaChinhUrl = product.mediaChinhUrl || "";
+      this.chiTietForm.giaBan =
+        this.chiTietForm.giaSanPham * this.chiTietForm.soLuong;
       this.$forceUpdate();
     },
     increaseQuantity() {
@@ -940,58 +1365,84 @@ async fetchSanPhamInfo(maSanPham) {
       }
     },
     updateGiaBan() {
-      this.chiTietForm.giaBan = (this.chiTietForm.giaSanPham || 0) * this.chiTietForm.soLuong;
+      this.chiTietForm.giaBan =
+        (this.chiTietForm.giaSanPham || 0) * this.chiTietForm.soLuong;
     },
     resetForm() {
-      this.chiTietForm = { maSanPham: '', tenSanPham: '', giaSanPham: 0, soLuong: 1, giaBan: 0, mediaChinhUrl: '', maChiTiet: '' };
+      this.chiTietForm = {
+        maSanPham: "",
+        tenSanPham: "",
+        giaSanPham: 0,
+        soLuong: 1,
+        giaBan: 0,
+        mediaChinhUrl: "",
+        maChiTiet: "",
+      };
       this.fetchProductList();
     },
     openAddChiTietModal() {
-      this.chiTietForm = { maSanPham: '', tenSanPham: '', giaSanPham: 0, soLuong: 1, giaBan: 0, mediaChinhUrl: '', maChiTiet: '' };
-      this.filterProductName = '';
-      this.filterProductPriceRange = '';
-      this.filterProductCategory = '';
-      this.filterProductBrand = '';
+      this.chiTietForm = {
+        maSanPham: "",
+        tenSanPham: "",
+        giaSanPham: 0,
+        soLuong: 1,
+        giaBan: 0,
+        mediaChinhUrl: "",
+        maChiTiet: "",
+      };
+      this.filterProductName = "";
+      this.filterProductPriceRange = "";
+      this.filterProductCategory = "";
+      this.filterProductBrand = "";
       this.fetchProductList();
       this.showAddModal = true;
     },
-   
+
     changeStatusDropdown(donHang, newStatus) {
       if (donHang.trangThai !== newStatus) {
         donHang.trangThai = newStatus;
         this.updateTrangThai(donHang);
       }
-      this.$set(donHang, 'showStatusDropdown', false);
+      this.$set(donHang, "showStatusDropdown", false);
     },
-  
+
     closeAddModal() {
       this.showAddModal = false;
       this.productList = [];
       this.filteredProductList = [];
     },
     async createChiTietDonHang() {
-      if (!this.selectedMaDonHang || !this.chiTietForm.maSanPham || !this.chiTietForm.soLuong) {
-        this.showNotificationFunc('Vui lòng chọn sản phẩm và nhập số lượng!');
+      if (
+        !this.selectedMaDonHang ||
+        !this.chiTietForm.maSanPham ||
+        !this.chiTietForm.soLuong
+      ) {
+        this.showNotificationFunc("Vui lòng chọn sản phẩm và nhập số lượng!");
         return;
       }
       try {
         const dataToSend = {
           maSanPham: this.chiTietForm.maSanPham,
           soLuong: this.chiTietForm.soLuong,
-          giaBan: this.chiTietForm.giaBan
+          giaBan: this.chiTietForm.giaBan,
         };
-        await api.post(`/admin/don-hang/${this.selectedMaDonHang}/chi-tiet`, dataToSend);
+        await api.post(
+          `/admin/don-hang/${this.selectedMaDonHang}/chi-tiet`,
+          dataToSend
+        );
         this.closeAddModal();
         this.showChiTiet(this.selectedMaDonHang);
         this.fetchDonHangList();
-        this.showNotificationFunc('Thêm chi tiết đơn hàng thành công!');
+        this.showNotificationFunc("Thêm chi tiết đơn hàng thành công!");
       } catch (error) {
-        console.error('Lỗi khi thêm chi tiết:', error);
-        this.showNotificationFunc('Đã xảy ra lỗi khi thêm chi tiết đơn hàng.');
+        console.error("Lỗi khi thêm chi tiết:", error);
+        this.showNotificationFunc("Đã xảy ra lỗi khi thêm chi tiết đơn hàng.");
       }
     },
     openEditChiTietModal(maChiTiet) {
-      const chiTiet = this.chiTietList.find(item => item.maChiTiet === maChiTiet);
+      const chiTiet = this.chiTietList.find(
+        (item) => item.maChiTiet === maChiTiet
+      );
       this.chiTietForm = {
         maChiTiet: maChiTiet,
         maSanPham: chiTiet.maSanPham,
@@ -999,7 +1450,7 @@ async fetchSanPhamInfo(maSanPham) {
         giaSanPham: chiTiet.giaSanPham,
         soLuong: chiTiet.soLuong,
         giaBan: chiTiet.giaBan,
-        mediaChinhUrl: chiTiet.mediaChinhUrl
+        mediaChinhUrl: chiTiet.mediaChinhUrl,
       };
       this.showEditModal = true;
     },
@@ -1010,16 +1461,19 @@ async fetchSanPhamInfo(maSanPham) {
       try {
         const dataToSend = {
           soLuong: this.chiTietForm.soLuong,
-          giaBan: this.chiTietForm.giaBan
+          giaBan: this.chiTietForm.giaBan,
         };
-        await api.put(`/admin/don-hang/chi-tiet/${this.chiTietForm.maChiTiet}`, dataToSend);
+        await api.put(
+          `/admin/don-hang/chi-tiet/${this.chiTietForm.maChiTiet}`,
+          dataToSend
+        );
         this.closeEditModal();
         this.showChiTiet(this.selectedMaDonHang);
         this.fetchDonHangList();
-        this.showNotificationFunc('Cập nhật chi tiết đơn hàng thành công!');
+        this.showNotificationFunc("Cập nhật chi tiết đơn hàng thành công!");
       } catch (error) {
-        console.error('Lỗi khi sửa chi tiết:', error);
-        this.showNotificationFunc('Đã xảy ra lỗi khi sửa chi tiết đơn hàng.');
+        console.error("Lỗi khi sửa chi tiết:", error);
+        this.showNotificationFunc("Đã xảy ra lỗi khi sửa chi tiết đơn hàng.");
       }
     },
     confirmDeleteChiTiet(maChiTiet) {
@@ -1028,39 +1482,41 @@ async fetchSanPhamInfo(maSanPham) {
     },
     closeDeleteModal() {
       this.showDeleteModal = false;
-      this.chiTietForm.maChiTiet = '';
+      this.chiTietForm.maChiTiet = "";
     },
 
     async deleteChiTietConfirmed() {
       try {
-        await api.delete(`/admin/don-hang/chi-tiet/${this.chiTietForm.maChiTiet}`);
+        await api.delete(
+          `/admin/don-hang/chi-tiet/${this.chiTietForm.maChiTiet}`
+        );
         this.closeDeleteModal();
         this.showChiTiet(this.selectedMaDonHang);
         this.fetchDonHangList();
-        this.showNotificationFunc('Xóa chi tiết đơn hàng thành công!');
+        this.showNotificationFunc("Xóa chi tiết đơn hàng thành công!");
       } catch (error) {
-        console.error('Lỗi khi xóa chi tiết:', error);
-        this.showNotificationFunc('Đã xảy ra lỗi khi xóa chi tiết đơn hàng.');
+        console.error("Lỗi khi xóa chi tiết:", error);
+        this.showNotificationFunc("Đã xảy ra lỗi khi xóa chi tiết đơn hàng.");
       }
     },
     closeModal() {
       this.showModal = false;
     },
-    
-printInvoice() {
-  const order = this.selectedOrder;
-  const items = this.chiTietList;
 
-  const orderDate = this.formatDate(order.ngayTao);
-  const address = this.addressOnly || '';
-  const phone = this.phoneNumber;
-  const totalBefore = this.formatCurrency(order.tongTienTruocGiam);
-  const discount = this.formatCurrency(order.soTienGiam);
-  const totalAfter = this.formatCurrency(order.tongTienSauGiam);
-const logoUrl = window.location.origin + "/logo.png";
+    printInvoice() {
+      const order = this.selectedOrder;
+      const items = this.chiTietList;
 
-  const printWindow = window.open('', '', 'width=900,height=700');
-  printWindow.document.write(`
+      const orderDate = this.formatDate(order.ngayTao);
+      const address = this.addressOnly || "";
+      const phone = this.phoneNumber;
+      const totalBefore = this.formatCurrency(order.tongTienTruocGiam);
+      const discount = this.formatCurrency(order.soTienGiam);
+      const totalAfter = this.formatCurrency(order.tongTienSauGiam);
+      const logoUrl = window.location.origin + "/logo.png";
+
+      const printWindow = window.open("", "", "width=900,height=700");
+      printWindow.document.write(`
     <html>
       <head>
         <meta charset="UTF-8">
@@ -1102,15 +1558,23 @@ const logoUrl = window.location.origin + "/logo.png";
             <h2 style="margin-top: 2px;">HÓA ĐƠN BÁN HÀNG</h2>
           </div>
 
-          <p class="subtitle">Đơn hàng #${this.selectedMaDonHang} - Ngày đặt: ${orderDate}</p>
+          <p class="subtitle">Đơn hàng #${
+            this.selectedMaDonHang
+          } - Ngày đặt: ${orderDate}</p>
 
           <div class="info-section">
-            <p><strong>Người mua:</strong> ${order.tenNguoiTao || 'Khách hàng'}</p>
-            <p><strong>Email:</strong> ${order.emailNguoiTao || ''}</p>
+            <p><strong>Người mua:</strong> ${
+              order.tenNguoiTao || "Khách hàng"
+            }</p>
+            <p><strong>Email:</strong> ${order.emailNguoiTao || ""}</p>
             <p><strong>SĐT:</strong> ${phone}</p>
             <p><strong>Địa chỉ:</strong> ${address}</p>
-            <p><strong>Phương thức thanh toán:</strong> ${order.phuongThucThanhToan || 'Không rõ'}</p>
-            <p><strong>Trạng thái:</strong> ${this.getTrangThaiLabel(order.trangThai)}</p>
+            <p><strong>Phương thức thanh toán:</strong> ${
+              order.phuongThucThanhToan || "Không rõ"
+            }</p>
+            <p><strong>Trạng thái:</strong> ${this.getTrangThaiLabel(
+              order.trangThai
+            )}</p>
           </div>
 
           <table class="table">
@@ -1123,14 +1587,20 @@ const logoUrl = window.location.origin + "/logo.png";
               </tr>
             </thead>
             <tbody>
-              ${items.map(item => `
+              ${items
+                .map(
+                  (item) => `
                 <tr>
                   <td>${item.tenSanPham}</td>
                   <td>${item.soLuong}</td>
-                  <td>${(item.giaBan).toLocaleString('vi-VN')} ₫</td>
-                  <td>${(item.giaBan * item.soLuong).toLocaleString('vi-VN')} ₫</td>
+                  <td>${item.giaBan.toLocaleString("vi-VN")} ₫</td>
+                  <td>${(item.giaBan * item.soLuong).toLocaleString(
+                    "vi-VN"
+                  )} ₫</td>
                 </tr>
-              `).join('')}
+              `
+                )
+                .join("")}
             </tbody>
           </table>
 
@@ -1149,24 +1619,16 @@ const logoUrl = window.location.origin + "/logo.png";
     </html>
   `);
 
-  printWindow.document.close();
-  printWindow.focus();
-  printWindow.print();
-}
-
-    
-
-    
-  }
-  
-  
+      printWindow.document.close();
+      printWindow.focus();
+      printWindow.print();
+    },
+  },
 };
-
 </script>
 
-
 <style scoped>
-@import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css');
+@import url("https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css");
 
 /* Main container */
 .order-management {
@@ -1192,14 +1654,14 @@ const logoUrl = window.location.origin + "/logo.png";
 }
 
 .title {
-  font-family: 'Roboto', sans-serif;
+  font-family: "Roboto", sans-serif;
   font-size: 1.75rem;
   font-weight: 700;
   margin-bottom: 0.5rem;
 }
 
 .header-subtitle {
-  font-family: 'Roboto', sans-serif;
+  font-family: "Roboto", sans-serif;
   font-size: 1rem;
   color: #e2e8f0;
 }
@@ -1216,7 +1678,7 @@ const logoUrl = window.location.origin + "/logo.png";
 }
 
 .section-title {
-  font-family: 'Roboto', sans-serif;
+  font-family: "Roboto", sans-serif;
   font-size: 1.3rem;
   font-weight: 600;
   color: #2d3748;
@@ -1230,7 +1692,7 @@ const logoUrl = window.location.origin + "/logo.png";
 }
 
 .modern-table {
-  font-family: 'Roboto', sans-serif;
+  font-family: "Roboto", sans-serif;
   background: #ffffff;
 }
 
@@ -1282,7 +1744,7 @@ const logoUrl = window.location.origin + "/logo.png";
 
 /* Buttons */
 .action-btn {
-  font-family: 'Roboto', sans-serif;
+  font-family: "Roboto", sans-serif;
   font-size: 0.9rem;
   padding: 0.6rem 1rem;
   border-radius: 10px;
@@ -1296,7 +1758,7 @@ const logoUrl = window.location.origin + "/logo.png";
 }
 
 .modern-btn {
-  font-family: 'Roboto', sans-serif;
+  font-family: "Roboto", sans-serif;
   font-size: 1rem;
   font-weight: 500;
   padding: 0.75rem 1.5rem;
@@ -1348,7 +1810,7 @@ const logoUrl = window.location.origin + "/logo.png";
 
 /* Badges */
 .badge {
-  font-family: 'Roboto', sans-serif;
+  font-family: "Roboto", sans-serif;
   font-size: 0.9rem;
   padding: 0.5rem 1rem;
   border-radius: 10px;
@@ -1381,7 +1843,7 @@ const logoUrl = window.location.origin + "/logo.png";
 }
 
 .modal-title {
-  font-family: 'Roboto', sans-serif;
+  font-family: "Roboto", sans-serif;
   font-size: 1.2rem;
   font-weight: 600;
   color: white;
@@ -1400,7 +1862,7 @@ const logoUrl = window.location.origin + "/logo.png";
 }
 
 .form-label {
-  font-family: 'Roboto', sans-serif;
+  font-family: "Roboto", sans-serif;
   font-size: 1rem;
   font-weight: 500;
   color: #2d3748;
@@ -1408,7 +1870,7 @@ const logoUrl = window.location.origin + "/logo.png";
 }
 
 .modern-input {
-  font-family: 'Roboto', sans-serif;
+  font-family: "Roboto", sans-serif;
   font-size: 1rem;
   border: 2px solid #e2e8f0;
   border-radius: 10px;
@@ -1436,7 +1898,7 @@ const logoUrl = window.location.origin + "/logo.png";
 }
 
 .toast {
-  font-family: 'Roboto', sans-serif;
+  font-family: "Roboto", sans-serif;
   background: #2d3748;
   border: 2px solid #4a5568;
   border-radius: 12px;
@@ -1521,13 +1983,12 @@ const logoUrl = window.location.origin + "/logo.png";
 }
 .status-badge {
   transition: box-shadow 0.2s;
-  box-shadow: 0 2px 8px rgba(59,130,246,0.08);
+  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.08);
   padding-right: 1.5rem;
   user-select: none;
-  
 }
 .status-badge:hover {
-  box-shadow: 0 4px 16px rgba(59,130,246,0.15);
+  box-shadow: 0 4px 16px rgba(59, 130, 246, 0.15);
   opacity: 0.95;
 }
 .dropdown-menu-status {
@@ -1543,7 +2004,7 @@ const logoUrl = window.location.origin + "/logo.png";
   margin: 0;
   list-style: none;
   border: 1px solid #e2e8f0;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
 
 .dropdown-item-status {
@@ -1552,7 +2013,6 @@ const logoUrl = window.location.origin + "/logo.png";
   font-size: 1rem;
   color: #2d3748;
   transition: background 0.2s, color 0.2s;
-  
 }
 .dropdown-item-status:hover,
 .dropdown-item-status.active {
@@ -1561,10 +2021,15 @@ const logoUrl = window.location.origin + "/logo.png";
   font-weight: 600;
 }
 
-
 /* Animations */
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 </style>

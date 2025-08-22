@@ -42,15 +42,24 @@ public class SecurityConfig {
         .csrf().disable()
         .sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)
         .and()
-//        .authorizeHttpRequests(auth -> auth
-//            .requestMatchers("/api/auth/**").permitAll()
-//            .requestMatchers("/api/public/**").permitAll()
-//            .requestMatchers("/uploads/**").permitAll()
-//            .requestMatchers("/api/don-hang/callback-thanh-toan").permitAll()
-//            .requestMatchers("/api/admin/**").hasRole("QuanTri")
-//            .requestMatchers("/api/admin/**").hasRole("NhanVien")
-//            .anyRequest().authenticated()
-//        )
+        .authorizeHttpRequests(auth -> auth
+            .requestMatchers("/api/auth/**").permitAll()
+            .requestMatchers("/api/public/**").permitAll()
+//            .requestMatchers("/**").permitAll()
+            .requestMatchers("/uploads/**").permitAll()
+            .requestMatchers("/api/don-hang/callback-thanh-toan").permitAll()
+            
+            // ✅ Thêm phần này để frontend không cần token
+            .requestMatchers("/", "/index.html", "/favicon.ico", "/logo.png").permitAll()
+            .requestMatchers("/assets/**").permitAll()
+
+            // ✅ Cho phép frontend load các file Vue SPA tĩnh
+            .requestMatchers("/*.js", "/*.css", "/*.woff2", "/*.ttf").permitAll()
+            
+            .requestMatchers("/api/admin/**").hasRole("QuanTri")
+            .requestMatchers("/api/admin/**").hasRole("NhanVien")
+            .anyRequest().authenticated()
+        )
         .exceptionHandling(exception -> exception
             .authenticationEntryPoint(authenticationEntryPoint)
             .accessDeniedHandler(accessDeniedHandler)

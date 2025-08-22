@@ -83,4 +83,27 @@ router.afterEach((to) => {
 }
 
 
+/* Ảnh bay */
+.fly-clone {
+  box-shadow: 0 8px 24px rgba(0,0,0,.18);
+  background: #fff;
+}
+
+/* Ripple ở icon giỏ */
+.cart-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0; height: 0;
+  border: 2px solid #0d6efd;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  animation: cartRipple .6s ease-out forwards;
+  pointer-events: none;
+}
+@keyframes cartRipple {
+  to { width: 42px; height: 42px; opacity: 0; }
+}
+
+
 </style>

@@ -3,6 +3,7 @@ package com.webbandientu.server.DTO;
 import lombok.Data;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
 public class DonHangResponseDTO {
@@ -27,6 +28,14 @@ public class DonHangResponseDTO {
     private Long tongTienSauGiam;
     private String phuongThucThanhToan;
     private String noiDungChuyenKhoan;
+    
+    
+
+    
+    private List<SanPhamDonHangDTO> danhSachSanPham;
+    public List<SanPhamDonHangDTO> getDanhSachSanPham() { return danhSachSanPham; }
+    public void setDanhSachSanPham(List<SanPhamDonHangDTO> danhSachSanPham) { this.danhSachSanPham = danhSachSanPham; }
+    
 	public String getMaDonHang() {
 		return maDonHang;
 	}

@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.webbandientu.server.DTO.DonHangChiTietKhachHangDTO;
 import com.webbandientu.server.DTO.DonHangResponseDTO;
 import com.webbandientu.server.DTO.KiemTraTonKhoDTO;
+import com.webbandientu.server.DTO.SanPhamDonHangDTO;
 import com.webbandientu.server.DTO.TaoDonHangRequestDTO;
 import com.webbandientu.server.Entity.ChiTietDonHangEntity;
 import com.webbandientu.server.Entity.ChiTietGioHangEntity;
@@ -79,9 +80,9 @@ public class DonHangServiceImpl implements DonHangService {
                 .filter(ct -> maSanPhamDuocChon.contains(ct.getSanPham().getMaSanPham()))
                 .toList();
 
-        if (chiTietChon.isEmpty()) {
-            throw new RuntimeException("Không có sản phẩm nào được chọn");
-        }
+//        if (chiTietChon.isEmpty()) {
+//            throw new RuntimeException("Không có sản phẩm nào được chọn");
+//        }
 
         Long truocGiam = request.getTongTienTruocGiam() != null ? request.getTongTienTruocGiam() : 0L;
         Long sauGiam = request.getTongTienSauGiam() != null ? request.getTongTienSauGiam() : 0L;
@@ -316,6 +317,52 @@ public class DonHangServiceImpl implements DonHangService {
     
     @Autowired
     private MediaSanPhamService mediaSanPhamService;
+    
+    
+    /**
+     * Cập nhật địa chỉ giao hàng cho KH.
+     * - Chỉ cho phép khi trạng thái là ChoXuLy
+     * - Chỉ chủ đơn mới được sửa
+     */
+    @Transactional
+    public DonHangEntity capNhatDiaChiGiaoHangChoKhach(String maDonHang, TaiKhoanEntity user, String newAddress) {
+        DonHangEntity donHang = getDonHangById(maDonHang)
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy đơn hàng"));
+
+        // Kiểm tra quyền sở hữu (tuỳ entity của bạn, check cả 2 khả năng)
+        boolean isOwner = false;
+        try {
+            // Nếu có quan hệ tới tài khoản
+        	if (!isOwner && donHang.getNguoiTao() != null && donHang.getNguoiTao().getMaTaiKhoan() != null) {
+        	    isOwner = donHang.getNguoiTao().getMaTaiKhoan().equals(user.getMaTaiKhoan());
+        	}
+        } catch (Exception ignored) {}
+
+        try {
+            // Nếu lưu id người tạo dạng String
+            if (!isOwner && donHang.getNguoiTao() != null) {
+                isOwner = donHang.getNguoiTao().equals(user.getMaTaiKhoan());
+            }
+        } catch (Exception ignored) {}
+
+        if (!isOwner) {
+            throw new IllegalStateException("Bạn không có quyền sửa địa chỉ của đơn này");
+        }
+
+        // Chỉ cho sửa khi đang Chờ xử lý
+        if (!"ChoXuLy".equalsIgnoreCase(donHang.getTrangThai())) {
+            throw new IllegalStateException("Chỉ được thay đổi địa chỉ khi đơn đang ở trạng thái 'Chờ xử lý'");
+        }
+
+        if (newAddress == null || newAddress.isBlank()) {
+            throw new IllegalArgumentException("Địa chỉ mới không hợp lệ");
+        }
+
+        // Cập nhật
+        donHang.setDiaChiGiaoHang(newAddress);
+        donHang.setNgayCapNhat(LocalDateTime.now());
+        return updateDonHang(maDonHang, donHang);
+    }
 
 
     /**
@@ -351,6 +398,9 @@ public class DonHangServiceImpl implements DonHangService {
 
             return spDto;
         }).toList();
+        
+        
+        
 
         dto.setDanhSachSanPham(spList);
         return dto;
@@ -380,6 +430,32 @@ public class DonHangServiceImpl implements DonHangService {
         dto.setTongTienSauGiam(entity.getTongTienSauGiam());
         dto.setPhuongThucThanhToan(entity.getPhuongThucThanhToan());
         dto.setNoiDungChuyenKhoan(entity.getNoiDungChuyenKhoan());
+     // Lấy chi tiết đơn hàng qua repository
+        List<ChiTietDonHangEntity> cts = chiTietDonHangRepository.findByDonHang_MaDonHang(entity.getMaDonHang());
+
+        List<SanPhamDonHangDTO> items = cts.stream().map(ct -> {
+            SanPhamDonHangDTO i = new SanPhamDonHangDTO();
+            i.setTenSanPham(ct.getSanPham() != null ? ct.getSanPham().getTenSanPham() : "Sản phẩm");
+            i.setSoLuong(ct.getSoLuong()); // int => auto box thành Integer
+
+            long donGia = (ct.getGiaBan() != null) ? ct.getGiaBan().longValue() : 0L;
+            i.setGiaBan(donGia);
+
+            // Lấy ảnh chính (dùng service bạn đang dùng ở chỗ khác)
+            String anh = null;
+            try {
+                MediaSanPhamEntity main = mediaSanPhamService.getMainImageBySanPhamId(ct.getSanPham().getMaSanPham());
+                if (main != null) anh = main.getDuongDan();
+            } catch (Exception ignore) {}
+            i.setDuongDanHinhAnh(anh);
+
+            return i;
+        }).toList();
+
+        dto.setDanhSachSanPham(items);
+        
+    
+
         return dto;
     }
 }

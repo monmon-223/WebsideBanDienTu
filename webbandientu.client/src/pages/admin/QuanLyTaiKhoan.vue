@@ -84,7 +84,12 @@
                   <tbody>
                     <tr v-for="tk in filteredNhanVienList" :key="tk.maTaiKhoan" class="table-row">
                       <td class="fw-bold text-primary">{{ tk.maTaiKhoan }}</td>
-                      <td>{{ tk.email || 'Chưa nhập' }}</td>
+                      <td>
+                        <strong>{{ tk.hoTen || 'Chưa có tên' }}</strong><br />
+                        <small class="text-muted d-inline-flex align-items-center">
+                          <i class="fas fa-envelope me-1"></i> {{ tk.email || 'Chưa nhập' }}
+                        </small>
+                      </td>
                       <td>
                         {{
                           tk.vaiTro === 'QuanTri' ? 'Quản Trị' :
@@ -107,7 +112,11 @@
                           <button v-if="!tk.daXoa" @click="editTaiKhoan(tk)" class="btn btn-warning btn-sm me-1">
                             <i class="fas fa-edit"></i>
                           </button>
-                          <button v-if="!tk.daXoa" @click="deleteTaiKhoan(tk.maTaiKhoan)" class="btn btn-danger btn-sm me-1">
+                          <button
+                            v-if="!tk.daXoa && tk.maTaiKhoan !== currentUserId"
+                            @click="deleteTaiKhoan(tk.maTaiKhoan)"
+                            class="btn btn-danger btn-sm me-1"
+                          >
                             <i class="fas fa-trash"></i>
                           </button>
                           <button v-if="tk.daXoa" @click="activateTaiKhoan(tk.maTaiKhoan)" class="btn btn-success btn-sm">
@@ -164,7 +173,12 @@
                   <tbody>
                     <tr v-for="tk in filteredKhachHangList" :key="tk.maTaiKhoan" class="table-row">
                       <td class="fw-bold text-primary">{{ tk.maTaiKhoan }}</td>
-                      <td>{{ tk.email || 'Chưa nhập' }}</td>
+                      <td>
+                        <strong>{{ tk.hoTen || 'Chưa có tên' }}</strong><br />
+                        <small class="text-muted d-inline-flex align-items-center">
+                          <i class="fas fa-envelope me-1"></i> {{ tk.email || 'Chưa nhập' }}
+                        </small>
+                      </td>
                       <td>
                           {{
                             tk.vaiTro === 'QuanTri' ? 'Quản Trị' :
@@ -187,7 +201,11 @@
                           <button v-if="!tk.daXoa" @click="editTaiKhoan(tk)" class="btn btn-warning btn-sm me-1">
                             <i class="fas fa-edit"></i>
                           </button>
-                          <button v-if="!tk.daXoa" @click="deleteTaiKhoan(tk.maTaiKhoan)" class="btn btn-danger btn-sm me-1">
+                          <button
+                            v-if="!tk.daXoa && tk.maTaiKhoan !== currentUserId"
+                            @click="deleteTaiKhoan(tk.maTaiKhoan)"
+                            class="btn btn-danger btn-sm me-1"
+                          >
                             <i class="fas fa-trash"></i>
                           </button>
                           <button v-if="tk.daXoa" @click="activateTaiKhoan(tk.maTaiKhoan)" class="btn btn-success btn-sm">
@@ -374,6 +392,7 @@ import { api } from '@/services/api';
 
 const API_BASE = import.meta.env.VITE_IMAGE_BASE_URL || 'http://localhost:8080';
 
+
 export default {
   data() {
     return {
@@ -398,41 +417,41 @@ export default {
     };
   },
   mounted() {
+    const currentUser = JSON.parse(localStorage.getItem("user"));
+    this.currentUserId = currentUser?.maTaiKhoan || null;
     this.fetchTaiKhoanList();
   },
   methods: {
     async fetchTaiKhoanList() {
-      try {
-        const response = await api.get('/admin/taikhoan');
-        let rawData = response;
-        let processedData = Array.isArray(rawData) ? rawData : [];
-        this.taiKhoanList = processedData.map(tk => ({
-          maTaiKhoan: tk.maTaiKhoan,
-          email: tk.email || 'N/A',
-          matKhau: tk.matKhau || '',
-          vaiTro: tk.vaiTro || '',
-          token: tk.token || '',
-          ngayTao: tk.ngayTao || null,
-          nguoiTao: tk.nguoiTao || null,
-          ngayCapNhat: tk.ngayCapNhat || null,
-          nguoiCapNhat: tk.nguoiCapNhat || null,
-          daXoa: tk.daXoa || false,
-          ngayXoa: tk.ngayXoa || null,
-          nguoiXoa: tk.nguoiXoa || null,
-          otpCode: tk.otpCode || tk.otp_code || null,
-          otpExpiration: tk.otpExpiration || tk.otp_expiration || null,
-          otpVerified: tk.otpVerified || tk.otp_verified || false,
-        }));
-        this.filteredNhanVienList = this.taiKhoanList.filter(tk =>
-          tk.vaiTro === 'QuanTri' || tk.vaiTro === 'NhanVien'
-        );
+  try {
+    const response = await api.get('/admin/taikhoan');
+    const rawList = Array.isArray(response) ? response : [];
 
-        this.filteredKhachHangList = this.taiKhoanList.filter(tk => tk.vaiTro === 'KhachHang');
-      } catch (error) {
-        console.error('Lỗi khi tải danh sách tài khoản:', error);
-        this.showNotification('error', 'Lỗi', 'Không thể tải danh sách tài khoản');
+    // Lấy thêm thông tin chi tiết từng tài khoản
+    const withFullInfo = await Promise.all(rawList.map(async (tk) => {
+      let hoTen = '';
+      try {
+        const res = await api.get(`/admin/taikhoan/${tk.maTaiKhoan}/thongtin`);
+        hoTen = res?.hoTen || '';
+      } catch (e) {
+        console.warn(`Không lấy được hoTen cho ${tk.maTaiKhoan}`);
       }
-    },
+      return { ...tk, hoTen };
+    }));
+
+    this.taiKhoanList = withFullInfo;
+
+    this.filteredNhanVienList = withFullInfo.filter(tk => 
+      tk.vaiTro === 'QuanTri' || tk.vaiTro === 'NhanVien'
+    );
+    this.filteredKhachHangList = withFullInfo.filter(tk => 
+      tk.vaiTro === 'KhachHang'
+    );
+  } catch (error) {
+    console.error('Lỗi khi tải danh sách tài khoản:', error);
+    this.showNotification('error', 'Lỗi', 'Không thể tải danh sách tài khoản');
+  }
+},
     filterNhanVien() {
       this.filteredNhanVienList = this.taiKhoanList
         .filter(tk => tk.vaiTro === 'QuanTri' || tk.vaiTro === 'NhanVien')

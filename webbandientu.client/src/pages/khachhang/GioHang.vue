@@ -100,33 +100,68 @@
       <!-- Tổng kết -->
       <div class="col-lg-4">
         <div class="bg-white rounded-3 shadow-sm p-4 sticky-top" style="top: 100px; z-index: 999;">
+          <!-- ... trong card Tóm tắt đơn hàng -->
           <h5 class="fw-bold mb-3 text-dark">Tóm tắt đơn hàng</h5>
 
-            <div class="d-flex justify-content-between mb-2">
-              <span class="text-muted">Tạm tính</span>
-              <span class="fw-medium">{{ selectedTotal.toLocaleString() }} ₫</span>
-            </div>
-            <div class="d-flex justify-content-between mb-2">
-              <span class="text-muted">Vận chuyển</span>
-              <span class="fw-medium">Miễn phí</span>
-            </div>
-            <div class="d-flex justify-content-between mb-3">
-              <span class="text-muted">Thuế</span>
-              <span class="fw-medium">0 ₫</span>
-            </div>
-            <div class="border-top pt-3 d-flex justify-content-between">
-              <span class="fw-semibold text-dark">Tổng cộng</span>
-              <span class="fw-bold text-primary fs-5">{{ selectedTotal.toLocaleString() }} ₫</span>
-            </div>
+          <div class="d-flex justify-content-between mb-2">
+            <span class="text-muted">Tạm tính</span>
+            <span class="fw-medium">{{ selectedTotal.toLocaleString() }} ₫</span>
+          </div>
+          <div class="d-flex justify-content-between mb-2">
+            <span class="text-muted">Vận chuyển</span>
+            <span class="fw-medium">Miễn phí</span>
+          </div>
+          <div class="d-flex justify-content-between mb-2" v-if="discountAmount > 0">
+            <span class="text-success">Giảm giá</span>
+            <span class="fw-medium text-success">-{{ discountAmount.toLocaleString() }} ₫</span>
+          </div>
+          <div class="d-flex justify-content-between mb-3">
+            <span class="text-muted">Thuế</span>
+            <span class="fw-medium">0 ₫</span>
+          </div>
 
+          <div class="border-top pt-3 d-flex justify-content-between">
+            <span class="fw-semibold text-dark">Tổng cộng</span>
+            <span class="fw-bold text-primary fs-5">{{ totalAfterDiscount.toLocaleString() }} ₫</span>
+          </div>
+
+          <!-- Mã giảm giá -->
           <div class="mb-3 mt-3">
             <label class="form-label text-muted">Mã giảm giá</label>
             <div class="input-group">
-              <input type="text" class="form-control" placeholder="Nhập mã" disabled />
-              <button class="btn btn-dark" type="button" disabled>Áp dụng</button>
+              <input
+                type="text"
+                class="form-control"
+                placeholder="Nhập mã"
+                v-model="discountCode"
+                :disabled="selectedItems.length === 0"
+              />
+              <button
+                class="btn btn-dark"
+                type="button"
+                @click="applyDiscount"
+                :disabled="!discountCode?.trim() || selectedItems.length === 0"
+              >
+                Áp dụng
+              </button>
+              <button
+                v-if="appliedDiscount"
+                class="btn btn-outline-secondary"
+                type="button"
+                @click="clearDiscount"
+              >
+                Hủy
+              </button>
+            </div>
+
+            <div v-if="appliedDiscount" class="text-success mt-2 fw-medium">
+              Ưu đãi đã kích hoạt –
+              <span v-if="isPercentDiscount">{{ appliedDiscount?.phanTramGiam }}%</span>
+              <span v-else>{{ discountAmount.toLocaleString() }}₫</span>
             </div>
           </div>
 
+          <!-- Nút thanh toán: dùng totalAfterDiscount -->
           <router-link
             :to="selectedItems.length > 0 ? '/thanh-toan' : '#'"
             class="btn btn-primary w-100 mb-2 d-flex align-items-center justify-content-center pulse"
@@ -135,6 +170,7 @@
           >
             <i class="fas fa-lock me-2"></i> Tiến hành thanh toán
           </router-link>
+
 
 
 
@@ -157,6 +193,9 @@
       </div>
     </div>
   </div>
+  <!-- HEADER STEP -->
+
+
 </template>
 
 <script setup>
@@ -316,6 +355,7 @@ const getImageSrc = (anhChinh) => {
 };
 
 onMounted(() => {
+  resetDiscount();  
   getCart();
   
   const savedSelected = JSON.parse(localStorage.getItem("selectedItems"));
@@ -323,6 +363,102 @@ onMounted(() => {
     selectedItems.value = savedSelected;
   }
 });
+
+// === Discount state ===
+const discountCode = ref("");
+const appliedDiscount = ref(null);
+
+const resetDiscount = () => {
+  appliedDiscount.value = null;
+  discountCode.value = "";
+  localStorage.removeItem("appliedDiscount");
+  localStorage.removeItem("discountCode");
+};
+
+
+// Có phải giảm theo %
+const isPercentDiscount = computed(() => {
+  const km = appliedDiscount.value;
+  return !!(km && km.phanTramGiam && km.phanTramGiam > 0);
+});
+
+// Số tiền giảm động theo selectedTotal
+const discountAmount = computed(() => {
+  const km = appliedDiscount.value;
+  if (!km) return 0;
+  let amount = 0;
+
+  if (km.phanTramGiam && km.phanTramGiam > 0) {
+    amount = Math.round((selectedTotal.value * km.phanTramGiam) / 100);
+  } else if (km.soTienGiam && km.soTienGiam > 0) {
+    amount = km.soTienGiam;
+  }
+
+  // Không vượt quá tạm tính
+  amount = Math.min(amount, selectedTotal.value);
+  return amount > 0 ? amount : 0;
+});
+
+// Tổng sau giảm
+const totalAfterDiscount = computed(() => {
+  return Math.max(0, selectedTotal.value - discountAmount.value);
+});
+
+// Áp dụng mã
+const applyDiscount = async () => {
+  const code = (discountCode.value || "").trim();
+  if (!code) {
+    return Swal.fire("Lỗi", "Vui lòng nhập mã giảm giá!", "warning");
+  }
+  if (selectedItems.value.length === 0) {
+    return Swal.fire("Lỗi", "Vui lòng chọn sản phẩm trước khi áp mã!", "warning");
+  }
+
+  try {
+    const res = await api.get("/don-hang/khuyen-mai/apply", { params: { maGiamGia: code } });
+    const km = res?.data ?? res;
+
+    if (!km || (!km.phanTramGiam && !km.soTienGiam)) {
+      appliedDiscount.value = null;
+      localStorage.removeItem("appliedDiscount");
+      return Swal.fire("Lưu ý", "Mã giảm giá không có giá trị.", "info");
+    }
+
+    appliedDiscount.value = km;
+    localStorage.setItem("discountCode", code);
+    localStorage.setItem("appliedDiscount", JSON.stringify(km));
+
+    Swal.fire("Thành công", "Áp dụng mã giảm giá thành công!", "success");
+
+
+  } catch (err) {
+    appliedDiscount.value = null;
+    localStorage.removeItem("appliedDiscount");
+    Swal.fire("Lỗi", err?.response?.data?.message || "Không thể áp dụng mã!", "error");
+  }
+};
+
+// Hủy mã
+const clearDiscount = () => {
+  appliedDiscount.value = null;
+  discountCode.value = "";
+  localStorage.removeItem("appliedDiscount");
+  localStorage.removeItem("discountCode");
+};
+
+
+// Khi thay đổi lựa chọn sản phẩm, tự cập nhật/huỷ giảm giá nếu không còn item
+watch(selectedItems, (newVal) => {
+  const availableItems = cart.value.filter(i => i.soLuongConLai > 0 && !i.spDaXoa);
+  selectAll.value = newVal.length === availableItems.length;
+
+  // Lưu selectedItems
+  localStorage.setItem("selectedItems", JSON.stringify(newVal));
+
+  // Không có gì để thanh toán thì hủy ưu đãi (tránh hiển thị sai)
+  if (newVal.length === 0) clearDiscount();
+});
+
 
 
 </script>

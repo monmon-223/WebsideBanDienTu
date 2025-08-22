@@ -43,13 +43,14 @@ export function useAuth() {
     return parseJwt(token.value);
   });
   const decoded = parseJwt(token.value);
-  console.log("🎯 Payload từ token:", decoded);
+  // console.log("🎯 Payload từ token:", decoded);
 
 
   const userRole = computed(() => decodedToken.value?.role || null);
 
   return {
     user,
+    role: userRole,
     token,
     isLoggedIn,
     userRole,

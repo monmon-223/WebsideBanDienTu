@@ -14,6 +14,7 @@ public class SanPhamResponseDTO {
     private BigDecimal giaKhuyenMai;
     private Integer soLuong;
     private String maThuongHieu; // Chỉ lấy maThuongHieu thay vì toàn bộ ThuongHieuSanPhamEntity
+    private String tenThuongHieu;
     private String maDanhMuc;    // Chỉ lấy maDanhMuc thay vì toàn bộ DanhMucSanPhamEntity
     private String anhChinh;     // ✅ Thêm trường ảnh chính
     private LocalDateTime ngayTao;

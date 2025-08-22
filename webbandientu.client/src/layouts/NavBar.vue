@@ -88,7 +88,7 @@
             <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg">
               <li><RouterLink class="dropdown-item" to="/tai-khoan"><i class="fas fa-user-cog me-2"></i>Quản lý tài khoản</RouterLink></li>
               <li><RouterLink class="dropdown-item" to="/khach-hang/don-hang"><i class="fas fa-history me-2"></i>Lịch sử đơn hàng</RouterLink></li>
-              <li v-if="user.role === 'QuanTri' || user.role === 'NhanVien'"><RouterLink class="dropdown-item" to="/admin"><i class="fas fa-user-shield me-2"></i>Trang quản trị</RouterLink></li>
+              <li v-if="role === 'QuanTri' || role === 'NhanVien'"><RouterLink class="dropdown-item" to="/admin"><i class="fas fa-user-shield me-2"></i>Trang quản trị</RouterLink></li>
               <li><hr class="dropdown-divider" /></li>
               <li><a @click="handleLogout" class="dropdown-item text-danger" style="cursor: pointer;"><i class="fas fa-sign-out-alt me-2"></i>Đăng xuất</a></li>
             </ul>
@@ -117,11 +117,22 @@
           </div>
 
           <!-- Cart -->
-          <RouterLink to="/gio-hang" class="btn btn-outline-primary position-relative">
-            <i class="fas fa-shopping-cart"></i>
+         
+          <RouterLink
+            to="/gio-hang"
+            class="btn btn-outline-primary position-relative"
+            data-cart-target="desktop"
+            :class="{ 'cart-bump': cartJustAdded }"
+          >
+            <i class="fas fa-shopping-cart" :class="{ 'cart-shake': cartJustAdded }"></i>
             <span class="ms-1">Giỏ hàng</span>
-            <span v-if="cartCount > 0" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">{{ cartCount }}</span>
+            <span
+              v-if="cartCount > 0"
+              class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+              :class="{ 'badge-pop': cartJustAdded }"
+            >{{ cartCount }}</span>
           </RouterLink>
+
         </div>
       </div>
     </nav>
@@ -204,6 +215,7 @@ const handleScroll = () => {
 
 onMounted(() => {
   window.addEventListener('scroll', handleScroll)
+
 })
 
 onBeforeUnmount(() => {
@@ -211,7 +223,7 @@ onBeforeUnmount(() => {
 })
 
 const categories = ref([])
-const { user, logout } = useAuth()
+const { role, user, logout } = useAuth()
 const router = useRouter()
 const route = useRoute()
 const cartCount = inject('cartCount')
@@ -224,6 +236,29 @@ const handleLogout = () => {
   window.location.href = '/auth?tab=login'; // Reload luôn và đi tới trang login
 
 };
+
+const cartJustAdded = ref(false)
+let cartTimer
+
+const onCartAdded = () => {
+  cartJustAdded.value = false
+  // force reflow để có thể lặp animation khi add liên tục
+  void document.body.offsetWidth
+  cartJustAdded.value = true
+  clearTimeout(cartTimer)
+  cartTimer = setTimeout(() => (cartJustAdded.value = false), 700)
+}
+
+onMounted(() => {
+  window.addEventListener('cart:add', onCartAdded)
+  window.addEventListener('cart:add-fail', () => {
+    // có thể làm hiệu ứng khác nếu fail (tuỳ bạn)
+  })
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('cart:add', onCartAdded)
+})
+
 
 
 
@@ -262,7 +297,7 @@ nav.sticky {
   top: 0;
   left: 0;
   width: 100%;
-  z-index: 1000;
+  z-index: 999999;
   background: #ffffff;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
   transition: all 0.3s ease;
@@ -271,6 +306,7 @@ nav.sticky {
 nav {
   background-color: #dbe5f1;
   box-shadow: 0 4px 12px #dbe5f1;
+   z-index: 1000;
 }
 
 .top-bar {
@@ -286,7 +322,7 @@ nav {
   top: 0;
   left: 0;
   width: 100%;
-  z-index: 1000;
+  z-index: 9999;
   background: #2e81f5;
   box-shadow: 0 2px 10px #2a96f5;
   transition: all 0.3s ease;
@@ -446,6 +482,38 @@ a.text-dark.text-decoration-none.fw-medium:hover {
 }
 
 
+/* Nút giỏ nhún nhẹ + glow */
+.cart-bump {
+
+  animation: cart-bump 0.6s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes cart-bump {
+  0%   { transform: translateY(0) scale(1); box-shadow: 0 0 0 0 rgba(13,110,253,.35); }
+  35%  { transform: translateY(-2px) scale(1.05); box-shadow: 0 0 0 6px rgba(13,110,253,0); }
+  100% { transform: translateY(0) scale(1); box-shadow: none; }
+}
+
+/* Badge nảy */
+.badge-pop {
+  animation: badge-pop 0.6s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes badge-pop {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+
+/* Icon cart lắc nhẹ */
+.cart-shake {
+  animation: cart-shake .5s ease;
+}
+@keyframes cart-shake {
+  0% { transform: rotate(0); }
+  25% { transform: rotate(-10deg); }
+  50% { transform: rotate(8deg); }
+  75% { transform: rotate(-5deg); }
+  100% { transform: rotate(0); }
+}
 
 
 </style>

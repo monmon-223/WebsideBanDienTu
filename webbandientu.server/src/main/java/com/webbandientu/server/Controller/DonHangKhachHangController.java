@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.webbandientu.server.DTO.CapNhatDiaChiRequestDTO;
 import com.webbandientu.server.DTO.DonHangChiTietKhachHangDTO;
 import com.webbandientu.server.DTO.DonHangResponseDTO;
 import com.webbandientu.server.DTO.KhuyenMaiDTO;
@@ -37,10 +38,12 @@ import com.webbandientu.server.Repository.TaiKhoanRepository;
 import com.webbandientu.server.Request.ApiResponse;
 import com.webbandientu.server.Service.DonHangService;
 import com.webbandientu.server.Service.KhuyenMaiService;
+import com.webbandientu.server.Service.OrderMailService;
 import com.webbandientu.server.Service.PayOSService;
 import com.webbandientu.server.Service.VnPayService;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -68,6 +71,9 @@ public class DonHangKhachHangController {
     
     @Autowired
     private VnPayService vnPayService;
+    
+    @Autowired
+    private OrderMailService orderMailService;
 
 
     // ✅ API lấy tất cả đơn hàng của khách hàng
@@ -88,8 +94,10 @@ public class DonHangKhachHangController {
     @GetMapping("/tong-tien")
     public ResponseEntity<?> getThongTinThanhToanTamThoi() {
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
+        
         TaiKhoanEntity user = taiKhoanRepository.findByEmailAndDaXoaFalse(username)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy tài khoản"));
+
 
         GioHangEntity gioHang = gioHangRepository.findByTaiKhoan(user)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy giỏ hàng"));
@@ -131,6 +139,12 @@ public class DonHangKhachHangController {
             DonHangEntity donHang = donHangService.taoDonHang(request);
             donHangService.xoaChiTietGioHangTheoDanhSach(request.getItems());
             DonHangResponseDTO response = donHangService.convertToResponseDTO(donHang);
+            khuyenMaiService.tru1Luot(request.getMaGiamGia());
+ 
+            String email = request.getUserInfo().getEmail();
+
+            // Gửi mail: đặt COD => chưa thanh toán
+            orderMailService.sendOrderPlacedEmail(email, response, false, null);
             return ResponseEntity.ok(response);
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -179,6 +193,11 @@ public class DonHangKhachHangController {
 
             Map<String, String> result = new HashMap<>();
             result.put("paymentUrl", paymentUrl);
+            khuyenMaiService.tru1Luot(request.getMaGiamGia());
+            
+            DonHangResponseDTO response = donHangService.convertToResponseDTO(donHang);
+            String email = request.getUserInfo().getEmail();
+            orderMailService.sendOrderPlacedEmail(email, response, false, paymentUrl);
 
             return ResponseEntity.ok(result);
         } catch (Exception ex) {
@@ -213,6 +232,11 @@ public class DonHangKhachHangController {
 
             Map<String, String> result = new HashMap<>();
             result.put("paymentUrl", paymentUrl);
+            khuyenMaiService.tru1Luot(request.getMaGiamGia());
+            
+            DonHangResponseDTO response = donHangService.convertToResponseDTO(donHang);
+            String email = request.getUserInfo().getEmail();
+            orderMailService.sendOrderPlacedEmail(email, response, false, paymentUrl);
 
             return ResponseEntity.ok(result);
         } catch (Exception ex) {
@@ -340,6 +364,50 @@ public class DonHangKhachHangController {
         return ResponseEntity
                 .ok(new ApiResponse<>(200, "Áp dụng mã giảm giá thành công.", dto));
     }
+    
+    
+ // ✅ Cập nhật địa chỉ giao hàng cho KH (chỉ khi đơn Chờ xử lý)
+    @PutMapping("/{maDonHang}/dia-chi")
+    public ResponseEntity<?> capNhatDiaChiGiaoHang(
+            @PathVariable String maDonHang,
+            @Valid @RequestBody CapNhatDiaChiRequestDTO req
+    ) {
+        // Lấy user hiện tại theo email 
+        
+        Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        String email;
+
+        if (principal instanceof org.springframework.security.core.userdetails.User u) {
+            email = u.getUsername();
+        } else if (principal instanceof TaiKhoanEntity tk) {
+            email = tk.getEmail();
+        } else if (principal instanceof String s) {
+            email = s; // có thể đã là email
+        } else {
+            email = SecurityContextHolder.getContext().getAuthentication().getName();
+        }
+
+        System.out.println("Email----------" + email);
+
+        
+ 
+        TaiKhoanEntity user = taiKhoanRepository.findByEmailAndDaXoaFalse(email)
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy tài khoản"+ email));
+
+        try {
+            DonHangEntity updated = donHangService.capNhatDiaChiGiaoHangChoKhach(maDonHang, user, req.getDiaChiGiaoHang().trim());
+            return ResponseEntity.ok("Cập nhật địa chỉ giao hàng thành công");
+        } catch (IllegalArgumentException ex) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
+        } catch (IllegalStateException ex) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(ex.getMessage());
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Có lỗi khi cập nhật địa chỉ: " + ex.getMessage());
+        }
+    }
+
 
 
 

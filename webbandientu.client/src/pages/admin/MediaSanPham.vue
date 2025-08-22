@@ -123,6 +123,13 @@
                 <i class="fas fa-images me-2"></i> Danh Sách Media
                 <span v-if="selectedNhomMa" class="text-primary">- Nhóm {{ selectedNhomMa }}</span>
               </h5>
+              <button
+                v-if="selectedNhomMa"
+                @click="openAddMediaModal"
+                class="btn btn-primary modern-btn ms-3"
+              >
+                <i class="fas fa-plus me-2"></i> Thêm Media
+              </button>
             </div>
 
             <div v-if="selectedNhomMa">
@@ -177,7 +184,6 @@
                               :alt="media.tenMedia"
                               :key="`img-${media.maMedia}-${imageRefreshKey}`"
                               class="media-thumbnail"
-                              
                               @load="onImageLoad"
                               @click="openImagePreview(getImageUrl(media.maMedia, media.duongDan))"
                             />
@@ -197,7 +203,6 @@
                             >
                           </div>
                         </td>
-
                         <td>
                           <span :class="media.daXoa ? 'badge bg-danger' : 'badge bg-success'">
                             <i :class="media.daXoa ? 'fas fa-times' : 'fas fa-check'" class="me-1"></i>
@@ -272,6 +277,61 @@
         </div>
       </div>
 
+      <!-- Modal Thêm Media -->
+      <div v-if="showAddMediaModal" class="modal fade show d-block" tabindex="-1" @click.self="closeAddMediaModal">
+        <div class="modal-overlay"></div>
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+          <div class="modal-content modern-modal" style="z-index: 1051;">
+            <div class="modal-header" style="background-color: #22c55e; padding: 1rem;">
+              <h5 class="modal-title" style="color: white;">
+                <i class="fas fa-plus me-2"></i> Thêm Media
+              </h5>
+              <button type="button" class="btn-close btn-close-white" @click="closeAddMediaModal"></button>
+            </div>
+            <div class="modal-body">
+              <form @submit.prevent="addMedia" class="form-container">
+                <div class="mb-3">
+                  <label class="form-label">Tên Media</label>
+                  <input v-model="addMediaForm.tenMedia" type="text" class="form-control modern-input" required placeholder="Nhập tên media..." />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Mô Tả</label>
+                  <textarea v-model="addMediaForm.moTa" class="form-control modern-input" rows="2" placeholder="Nhập mô tả..."></textarea>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Chọn File</label>
+                  <input
+                    type="file"
+                    class="form-control modern-input"
+                    accept="image/*"
+                    @change="handleAddFileChange"
+                    required
+                  />
+                </div>
+                <!-- Preview Image -->
+                <div v-if="addPreviewImage" class="mb-3">
+                  <label class="form-label">Xem trước ảnh</label>
+                  <div class="preview-container">
+                    <img :src="addPreviewImage" alt="Preview" class="preview-image" />
+                    <button type="button" class="btn btn-sm btn-outline-danger remove-preview" @click="removeAddPreview">
+                      <i class="fas fa-times"></i>
+                    </button>
+                  </div>
+                </div>
+                <div class="d-flex justify-content-end gap-2">
+                  <button type="button" class="btn btn-secondary modern-btn" @click="closeAddMediaModal">
+                    <i class="fas fa-times me-2"></i>Hủy
+                  </button>
+                  <button type="submit" class="btn btn-primary modern-btn" :disabled="isProcessing">
+                    <i class="fas fa-save me-2"></i>{{ isProcessing ? 'Đang thêm...' : 'Thêm' }}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- Modal Cập nhật Media -->
       <div v-if="showUpdateMediaModal" class="modal fade show d-block" tabindex="-1" @click.self="closeUpdateMediaModal">
         <div class="modal-overlay"></div>
@@ -298,7 +358,6 @@
                     @change="handleFileChange"
                   />
                 </div>
-
                 <!-- Current Image Display -->
                 <div v-if="!previewImage && updateMediaForm.duongDan" class="mb-3">
                   <label class="form-label">Ảnh hiện tại</label>
@@ -309,9 +368,7 @@
                       class="current-image"
                     />
                   </div>
-
                 </div>
-
                 <!-- Preview Image -->
                 <div v-if="previewImage" class="mb-3">
                   <label class="form-label">Xem trước ảnh mới</label>
@@ -322,7 +379,6 @@
                     </button>
                   </div>
                 </div>
-
                 <div class="d-flex justify-content-end gap-2">
                   <button type="button" class="btn btn-secondary modern-btn" @click="closeUpdateMediaModal">
                     <i class="fas fa-times me-2"></i>Hủy
@@ -381,15 +437,14 @@
         </div>
       </div>
     </div>
-  </div>
 
-  <div v-if="showImagePreview" class="image-preview-overlay" @click.self="closeImagePreview">
-  <div class="image-preview-container">
-    <img :src="previewImageUrl" alt="Preview" />
-    <button type="button" class="btn-close btn-close-white preview-close-btn" @click="closeImagePreview"></button>
+    <div v-if="showImagePreview" class="image-preview-overlay" @click.self="closeImagePreview">
+      <div class="image-preview-container">
+        <img :src="previewImageUrl" alt="Preview" />
+        <button type="button" class="btn-close btn-close-white preview-close-btn" @click="closeImagePreview"></button>
+      </div>
+    </div>
   </div>
-</div>
-
 </template>
 
 <script>
@@ -407,12 +462,16 @@ export default {
       filterNhomText: '',
       filterMediaText: '',
       showEditNhomModal: false,
+      showAddMediaModal: false,
       showUpdateMediaModal: false,
       showDeleteMediaModal: false,
       editNhomForm: { maNhomMedia: '', tenNhom: '', moTa: '' },
+      addMediaForm: { maSanPham: '', tenMedia: '', moTa: '' },
       updateMediaForm: { maMedia: '', tenMedia: '', moTa: '', duongDan: '' },
       selectedFile: null,
       previewImage: null,
+      addSelectedFile: null,
+      addPreviewImage: null,
       selectedNhomMa: '',
       deleteMediaId: null,
       isProcessing: false,
@@ -424,8 +483,6 @@ export default {
       toastMessage: '',
       previewImageUrl: '',
       showImagePreview: false,
-
-
     };
   },
   mounted() {
@@ -447,11 +504,9 @@ export default {
       try {
         const data = await api.get(`admin/media-san-pham/nhom/${maNhomMedia}`);
         this.mediaList = Array.isArray(data) ? data.map(media => ({
-            ...media,
-            duongDan: media.duongDan && media.duongDan.trim() !== '' ? media.duongDan : null
-          })) : [];
-
-        
+          ...media,
+          duongDan: media.duongDan && media.duongDan.trim() !== '' ? media.duongDan : null
+        })) : [];
         this.filteredMediaList = [...this.mediaList];
         this.refreshImages();
       } catch (error) {
@@ -479,6 +534,25 @@ export default {
       this.showEditNhomModal = false;
       this.editNhomForm = { maNhomMedia: '', tenNhom: '', moTa: '' };
     },
+    openAddMediaModal() {
+      const selectedNhom = this.nhomMediaList.find(nhom => nhom.maNhomMedia === this.selectedNhomMa);
+      this.addMediaForm = { 
+        maSanPham: selectedNhom ? selectedNhom.maSanPham || '' : '', 
+        tenMedia: '', 
+        moTa: '' 
+      };
+      this.addSelectedFile = null;
+      this.addPreviewImage = null;
+      this.showAddMediaModal = true;
+    },
+    closeAddMediaModal() {
+      this.showAddMediaModal = false;
+      this.addMediaForm = { maSanPham: '', tenMedia: '', moTa: '' };
+      this.addSelectedFile = null;
+      this.addPreviewImage = null;
+      const fileInput = document.querySelector('input[type="file"]');
+      if (fileInput) fileInput.value = '';
+    },
     openUpdateMediaModal(media) {
       this.updateMediaForm = { ...media };
       this.showUpdateMediaModal = true;
@@ -499,7 +573,6 @@ export default {
       this.showDeleteMediaModal = false;
       this.deleteMediaId = null;
     },
-
     openImagePreview(url) {
       this.previewImageUrl = url;
       this.showImagePreview = true;
@@ -508,7 +581,6 @@ export default {
       this.showImagePreview = false;
       this.previewImageUrl = '';
     },
-
     async saveNhomMedia() {
       if (this.isProcessing) return;
       this.isProcessing = true;
@@ -525,6 +597,43 @@ export default {
       } catch (error) {
         console.error('Lỗi khi cập nhật nhóm media:', error);
         this.showNotification('error', 'Lỗi', 'Không thể cập nhật nhóm media');
+      } finally {
+        this.isProcessing = false;
+      }
+    },
+    async addMedia() {
+      if (this.isProcessing) return;
+      if (!this.addMediaForm.maSanPham) {
+        this.showNotification('error', 'Lỗi', 'Mã sản phẩm không hợp lệ hoặc không tồn tại');
+        return;
+      }
+      if (!this.addMediaForm.tenMedia) {
+        this.showNotification('error', 'Lỗi', 'Vui lòng nhập tên media');
+        return;
+      }
+      if (!this.addSelectedFile) {
+        this.showNotification('error', 'Lỗi', 'Vui lòng chọn file ảnh');
+        return;
+      }
+      this.isProcessing = true;
+      try {
+        const formData = new FormData();
+        formData.append('maSanPham', this.addMediaForm.maSanPham);
+        formData.append('tenMedia', this.addMediaForm.tenMedia);
+        formData.append('moTa', this.addMediaForm.moTa || '');
+        formData.append('file', this.addSelectedFile);
+        await api.post(`admin/media-san-pham/upload`, formData, {
+          headers: { 'Content-Type': 'multipart/form-data' }
+        });
+        this.closeAddMediaModal();
+        this.showNotification('success', 'Thành công', 'Thêm media thành công');
+        setTimeout(async () => {
+          await this.fetchMediaList(this.selectedNhomMa);
+          await this.fetchNhomMediaList(); // Cập nhật số media trong nhóm
+        }, 1000);
+      } catch (error) {
+        console.error('Lỗi khi thêm media:', error);
+        this.showNotification('error', 'Lỗi', error.response?.data?.message || 'Không thể thêm media');
       } finally {
         this.isProcessing = false;
       }
@@ -571,6 +680,7 @@ export default {
         this.closeDeleteMediaModal();
         await this.fetchMediaList(this.selectedNhomMa);
         this.showNotification('success', 'Thành công', 'Xóa media thành công');
+        await this.fetchNhomMediaList(); // Cập nhật số media trong nhóm
       } catch (error) {
         console.error('Lỗi khi xóa media:', error);
         this.showNotification('error', 'Lỗi', 'Không thể xóa media');
@@ -583,6 +693,7 @@ export default {
         await api.put(`admin/media-san-pham/activate/${maMedia}`);
         await this.fetchMediaList(this.selectedNhomMa);
         this.showNotification('success', 'Thành công', 'Kích hoạt media thành công');
+        await this.fetchNhomMediaList(); // Cập nhật số media trong nhóm
       } catch (error) {
         console.error('Lỗi khi kích hoạt media:', error);
         this.showNotification('error', 'Lỗi', error.response?.data?.message || 'Không thể kích hoạt media');
@@ -590,20 +701,16 @@ export default {
     },
     async toggleLaChinh(media) {
       try {
-        // Gửi yêu cầu API cập nhật trạng thái
         await api.put(`admin/media-san-pham/set-la-chinh/${media.maMedia}`, {
           laChinh: !media.laChinh
         });
         this.showNotification('success', 'Thành công', `Cập nhật trạng thái "Là chính" thành công`);
-
-        // Cập nhật lại danh sách (để đồng bộ)
         await this.fetchMediaList(this.selectedNhomMa);
       } catch (error) {
         console.error('Lỗi khi cập nhật laChinh:', error);
         this.showNotification('error', 'Lỗi', 'Không thể cập nhật trạng thái "Là chính"');
       }
     },
-
     viewMedia(maNhomMedia) {
       this.selectedNhomMa = maNhomMedia;
       this.fetchMediaList(maNhomMedia);
@@ -634,9 +741,38 @@ export default {
         this.previewImage = null;
       }
     },
+    handleAddFileChange(event) {
+      const file = event.target.files[0];
+      this.addSelectedFile = file;
+      if (file) {
+        if (!file.type.startsWith('image/')) {
+          this.showNotification('error', 'Lỗi', 'Vui lòng chọn file ảnh hợp lệ');
+          this.addSelectedFile = null;
+          return;
+        }
+        if (file.size > 5 * 1024 * 1024) {
+          this.showNotification('error', 'Lỗi', 'Kích thước file không được vượt quá 5MB');
+          this.addSelectedFile = null;
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          this.addPreviewImage = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      } else {
+        this.addPreviewImage = null;
+      }
+    },
     removePreview() {
       this.previewImage = null;
       this.selectedFile = null;
+      const fileInput = document.querySelector('input[type="file"]');
+      if (fileInput) fileInput.value = '';
+    },
+    removeAddPreview() {
+      this.addPreviewImage = null;
+      this.addSelectedFile = null;
       const fileInput = document.querySelector('input[type="file"]');
       if (fileInput) fileInput.value = '';
     },
@@ -648,18 +784,10 @@ export default {
       if (isLink) {
         return duongDan;
       }
-      // Gắn base URL từ biến
       return `${API_BASE}/${duongDan}`;
     },
-
-
-
     refreshImages() {
       this.imageRefreshKey = Date.now();
-    },
-    onImageError(event) {
-      console.error('Lỗi tải ảnh:', event.target.src);
-      event.target.src = '';
     },
     onImageLoad(event) {
       console.log('Ảnh đã tải thành công:', event.target.src);
@@ -679,7 +807,6 @@ export default {
   }
 };
 </script>
-
 
 <style scoped>
 @import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css');
@@ -757,6 +884,9 @@ export default {
   margin-bottom: 1rem;
   border-bottom: 2px solid #e2e8f0;
   padding-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .section-title {
@@ -1247,5 +1377,4 @@ export default {
   top: 10px;
   right: 10px;
 }
-
 </style>

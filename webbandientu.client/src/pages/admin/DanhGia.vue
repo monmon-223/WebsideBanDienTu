@@ -35,46 +35,73 @@
               </div>
               <div class="table-container">
                 <div class="table-responsive">
-                  <table class="table table-hover modern-table">
+                  <table class="table table-hover modern-table align-middle text-center">
                     <thead>
                       <tr>
-                        <th>Mã Đánh giá</th>
-                        <th>Sản phẩm</th>
-                        <th>Người dùng</th>
-                        <th>Điểm</th>
-                        <th>Nội dung</th>
-                        <th>Trạng thái</th>
-                        <th>Phản hồi</th>
-                        <th>Hành động</th>
+                        <th><i class="fas fa-box me-1"></i> Sản phẩm</th>
+                        <th><i class="fas fa-user me-1"></i> Người dùng</th>
+                        <th><i class="fas fa-star me-1 text-warning"></i> Điểm</th>
+                        <th><i class="fas fa-comment-dots me-1"></i> Nội dung</th>
+                        <th><i class="fas fa-toggle-on me-1"></i> Trạng thái</th>
+                        <th><i class="fas fa-reply me-1"></i> Phản hồi</th>
+                        <th><i class="fas fa-tools me-1"></i> Hành động</th>
                       </tr>
                     </thead>
                     <tbody>
                       <tr v-for="item in danhGiaList" :key="item.maDanhGia">
-                        <td>{{ item.maDanhGia }}</td>
                         <td>{{ item.tenSanPham || 'N/A' }}</td>
-                        <td>{{ item.hoTenNguoiDanhGia || 'N/A' }}</td>
-                        <td>{{ item.diemDanhGia }}</td>
-                        <td>{{ item.noiDung }}</td>
+
+                        <td class="text-muted">
+                          <strong>{{ item.tenNguoiTao || 'N/A' }}</strong>
+                          <br />
+                          <small v-if="item.emailNguoiTao" class="text-secondary d-inline-flex align-items-center">
+                            <i class="fas fa-envelope me-1"></i>{{ item.emailNguoiTao }}
+                          </small>
+                        </td>
+
+                        <td>
+                          <span class="badge bg-warning text-dark">
+                            <i class="fas fa-star me-1"></i> {{ item.diemDanhGia }}
+                          </span>
+                        </td>
+
+                        <td class="text-start">
+                          <div class="truncate-3-lines">
+                            {{ item.noiDung }}
+                          </div>
+                        </td>
+
                         <td>
                           <span :class="{ 'badge bg-success': !item.daXoa, 'badge bg-danger': item.daXoa }">
+                            <i :class="item.daXoa ? 'fas fa-times-circle me-1' : 'fas fa-check-circle me-1'"></i>
                             {{ item.daXoa ? 'Đã xóa' : 'Hoạt động' }}
                           </span>
                         </td>
-                        <td>{{ item.reply }}</td>
-                        <td>
-                          <div v-if="item.reply">
-                            <button class="btn btn-warning btn-sm modern-btn" @click="openReplyModal(item, true)">
-                              <i class="fas fa-edit me-1"></i>
-                            </button>
-                          </div>
 
-                          <button v-else @click="openReplyModal(item, false)"
-                            class="btn btn-primary btn-sm modern-btn me-2">
-                            <i class="fas fa-reply me-1"></i> Phản hồi
+                        <td>
+                          <div v-if="item.reply" class="truncate-3-lines">
+                            <i class="fas fa-check-circle text-success me-1"></i>
+                            <small>{{ item.reply }}</small>
+                          </div>
+                          <div v-else class="text-muted truncate-3-lines">
+                            <i class="fas fa-minus-circle"></i>
+                          </div>
+                        </td>
+
+                        <td>
+                          <button
+                            :class="['btn btn-sm modern-btn me-2', item.reply ? 'btn-warning' : 'btn-primary']"
+                            @click="openReplyModal(item, !!item.reply)"
+                          >
+                            <i :class="item.reply ? 'fas fa-edit me-1' : 'fas fa-reply me-1'"></i>
+                            {{ item.reply ? '' : 'Phản hồi' }}
                           </button>
 
-                          <button v-if="!item.daXoa" @click="openDeleteModal(item.maDanhGia)"
-                            class="btn btn-danger btn-sm modern-btn">
+                          <button
+                            v-if="!item.daXoa"
+                            @click="openDeleteModal(item.maDanhGia)"
+                            class="btn btn-danger btn-sm modern-btn"
+                          >
                             <i class="fas fa-trash me-1"></i>
                           </button>
                         </td>
@@ -83,6 +110,7 @@
                   </table>
                 </div>
               </div>
+
             </div>
           </div>
         </div>
@@ -151,7 +179,10 @@
             </div>
             <div class="modal-body">
               <p><strong>Mã đánh giá:</strong> {{ replyItem.maDanhGia }}</p>
-              <p><strong>Người đánh giá:</strong> {{ replyItem.hoTenNguoiDanhGia || 'N/A' }}</p>
+              <p>
+                <strong>Người đánh giá: </strong> {{ replyItem.tenNguoiTao || 'N/A'}} 
+                          <span v-if="replyItem.emailNguoiTao">({{ replyItem.emailNguoiTao }})</span>
+              </p>
               <p><strong>Nội dung đánh giá:</strong> {{ replyItem.noiDung }}</p>
 
               <div class="form-group mt-3">
@@ -222,13 +253,37 @@ export default {
     async fetchDanhGiaList() {
       try {
         const res = await api.get('admin/danh-gia');
-        console.log(res)
-        this.danhGiaList = res;
+        const danhSach = await Promise.all(
+          res.map(async item => {
+            const taiKhoan = await this.fetchTaiKhoanInfo(item.maTaiKhoan);
+            return {
+              ...item,
+              tenNguoiTao: taiKhoan.hoTen,
+              emailNguoiTao: taiKhoan.email
+            };
+          })
+        );
+        this.danhGiaList = danhSach;
       } catch (error) {
         console.log(error)
         this.showNotification('error', 'Lỗi', 'Không thể tải danh sách đánh giá.');
       }
     },
+
+    async fetchTaiKhoanInfo(maTaiKhoan) {
+      try {
+        const thongTin = await api.get(`/admin/taikhoan/${maTaiKhoan}/thongtin`);
+        const taiKhoan = await api.get(`/admin/taikhoan/${maTaiKhoan}`);
+        return {
+          hoTen: thongTin?.hoTen || 'Chưa có tên',
+          email: taiKhoan?.email || ''
+        };
+      } catch (error) {
+        console.error('Lỗi lấy thông tin tài khoản:', error);
+        return { hoTen: 'Chưa có tên', email: '' };
+      }
+    },
+
     openDeleteModal(maDanhGia) {
       const item = this.danhGiaList.find(dg => dg.maDanhGia === maDanhGia);
       this.deleteItem = { ...item };
@@ -297,6 +352,17 @@ export default {
 
 <style scoped>
 @import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css');
+
+.truncate-3-lines {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.5rem;
+  max-height: 4.5rem;
+}
+
 
 .container-fluid {
   background: linear-gradient(135deg, #f0f4f8 0%, #d9e2ec 100%);

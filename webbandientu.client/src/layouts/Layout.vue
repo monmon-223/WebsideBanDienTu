@@ -7,17 +7,28 @@
         <slot />
       </div>
       
+      
     </main>
 
     <!-- <Footer /> -->
     <Footer />
-
+    <div v-if="role == 'QuanTri' || role == 'NhanVien'">
+      
+    </div>
+    <div v-else>
+      <TawkWidget /> 
+    </div>
+    
   </div>
 </template>
 
 <script setup>
 import Navbar from './NavBar.vue';
 import Footer from './Footer.vue';
+import TawkWidget from '@/components/TawkWidget.vue'
+import { useAuth } from '@/context/useAuth'
+
+const { role, user, logout } = useAuth()
 
 import './layout.css';
 </script>

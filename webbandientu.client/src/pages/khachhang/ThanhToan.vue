@@ -4,7 +4,10 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
       <h1 class="fw-bold">Thanh toán</h1>
       <div class="d-none d-md-flex align-items-center text-muted">
-        <span>Giỏ hàng</span>
+        <router-link to="/gio-hang" class="text-decoration-none text-muted">
+          <i class="fas fa-shopping-cart me-1"></i><span>Giỏ hàng</span>
+        </router-link>
+        
         <i class="fas fa-chevron-right mx-2"></i>
         <span class="text-primary fw-medium">Thông tin</span>
         <i class="fas fa-chevron-right mx-2"></i>
@@ -17,7 +20,15 @@
     <div class="row">
       <!-- Form -->
       <div class="col-lg-8 mb-4">
-        <form @submit.prevent="submitOrder">
+        <form @submit.prevent="submitOrder" class="position-relative">
+          <div v-if="isSubmitting"
+              class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-white bg-opacity-75"
+              style="z-index: 10;">
+            <div class="text-center">
+              <div class="spinner-border mb-2" role="status" aria-hidden="true"></div>
+              <div class="fw-semibold">Đang xử lý đơn hàng...</div>
+            </div>
+          </div>
           <!-- Thông tin giao hàng -->
           <div class="card mb-4">
             <div class="card-body">
@@ -163,20 +174,31 @@
 
               <div class="form-check mb-2">
                 <input class="form-check-input" type="radio" value="bank" v-model="form.phuongThucThanhToan" id="bank" />
-                <label class="form-check-label" for="bank">Chuyển khoản ngân hàng</label>
+                <label class="form-check-label" for="bank">Chuyển khoản ngân hàng (PayOS)</label>
               </div>
 
-              <div class="form-check mb-2">
+              <!-- <div class="form-check mb-2">
                 <input class="form-check-input" type="radio" value="ewallet" v-model="form.phuongThucThanhToan" id="ewallet" />
                 <label class="form-check-label" for="ewallet">Ví điện tử VnPay</label>
-              </div>
+              </div> -->
             </div>
           </div>
 
-          <div class="d-flex gap-3">
-            <button type="submit" class="btn btn-primary w-100">Đặt hàng</button>
-            <button type="button" class="btn btn-outline-secondary w-100" @click="goBack">Quay lại giỏ hàng</button>
-          </div>
+          <fieldset :disabled="isSubmitting">
+            <!-- (toàn bộ các card/inputs hiện có của bạn đặt nguyên như cũ trong fieldset) -->
+            <!-- ... Thông tin giao hàng / Vận chuyển / Thanh toán ... -->
+
+            <div class="d-flex gap-3">
+              <button type="submit" class="btn btn-primary w-100" :disabled="isSubmitting" :aria-busy="isSubmitting">
+                <span v-if="isSubmitting" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                {{ isSubmitting ? 'Đang xử lý...' : 'Đặt hàng' }}
+              </button>
+              <button type="button" class="btn btn-outline-secondary w-100"
+                      @click="goBack" :disabled="isSubmitting">
+                Quay lại giỏ hàng
+              </button>
+            </div>
+          </fieldset>
         </form>
       </div>
 
@@ -217,7 +239,10 @@
 
             <div class="mt-3 mb-3">
               <input type="text" class="form-control mb-2" placeholder="Mã giảm giá" v-model="discountCode" />
-              <button type="button" class="btn btn-outline-primary w-100" @click="applyDiscount">Áp dụng</button>
+              <button type="button" class="btn btn-outline-primary w-100"
+                      @click="applyDiscount" :disabled="isSubmitting">
+                Áp dụng
+              </button>
 
               <div v-if="discountAmount > 0" class="text-success mt-2 fw-medium text-center">
                 Ưu đãi được kích hoạt – Bạn được giảm 
@@ -285,10 +310,14 @@ const discountAmount = ref(0);
 const submitAttempted = ref(false);
 const appliedDiscount = ref(null);
 const isPercentDiscount = ref(false);
+const isSubmitting = ref(false);
 
 const addressInputMethod = ref("structured");
 
 const API_BASE = import.meta.env.VITE_IMAGE_BASE_URL || "http://localhost:8080";
+
+
+
 
 // --- Lấy ảnh ---
 const getImageSrc = (anhChinh) => {
@@ -361,6 +390,7 @@ const getFullAddress = () => {
 
 // --- Gọi API đặt hàng ---
 const submitOrder = async () => {
+  if (isSubmitting.value) return;              // ⛔ chặn click khi đang xử lý
   submitAttempted.value = true;
 
   if (!form.value.province || !form.value.district || !form.value.ward) {
@@ -369,6 +399,7 @@ const submitOrder = async () => {
   }
 
   try {
+    isSubmitting.value = true;                 // 🔒 khóa form + nút
     const checkData = selectedItems.value.map(item => ({
       maSanPham: item.maSanPham,
       soLuong: item.soLuong
@@ -379,15 +410,13 @@ const submitOrder = async () => {
     const fullAddress = `${form.value.phone}, ${getFullAddress()}${form.value.note ? `, Ghi chú: ${form.value.note}` : ""}`;
 
     const requestPayload = {
-      userInfo: {
-        ...form.value,
-        diaChiGiaoHang: fullAddress
-      },
+      userInfo: { ...form.value, diaChiGiaoHang: fullAddress },
       items: checkData,
       tongTienTruocGiam: subtotal.value,
       soTienGiam: discountAmount.value,
       tongTienSauGiam: total.value,
-      phuongThucThanhToan: form.value.phuongThucThanhToan
+      phuongThucThanhToan: form.value.phuongThucThanhToan,
+      maGiamGia: (discountCode.value || "").trim() || null 
     };
 
     if (form.value.phuongThucThanhToan === "cod") {
@@ -397,9 +426,8 @@ const submitOrder = async () => {
       window.location.href = "/khach-hang/don-hang";
     } else {
       let endpoint = "/don-hang/tao-don-hang-payos";
-      if (form.value.phuongThucThanhToan === "ewallet") {
-        endpoint = "/don-hang/tao-don-hang-vnpay";
-      }
+      if (form.value.phuongThucThanhToan === "ewallet") endpoint = "/don-hang/tao-don-hang-vnpay";
+
       const res = await api.post(endpoint, requestPayload);
       if (res && res.paymentUrl) {
         localStorage.removeItem("selectedItems");
@@ -410,21 +438,25 @@ const submitOrder = async () => {
     }
   } catch (error) {
     Swal.fire("Lỗi", error?.response?.data?.message || "Không thể đặt hàng!", "error");
+  } finally {
+    // Nếu đã redirect thì đoạn này không chạy nữa; nếu lỗi thì mở khóa để user thử lại
+    isSubmitting.value = false;                // 🔓 mở khóa
   }
 };
+
 
 // --- Address kit ---
 const goToAddressKit = () => {
   Swal.fire({
     title: 'Bạn có chắc muốn mở trang chuẩn hóa địa chỉ?',
-    text: 'Bạn sẽ được chuyển hướng đến website addresskit.cas.so.',
+    text: 'Bạn sẽ được chuyển hướng đến website tracuusapnhap.vn',
     icon: 'info',
     showCancelButton: true,
     confirmButtonText: 'Mở trang',
     cancelButtonText: 'Hủy'
   }).then((result) => {
     if (result.isConfirmed) {
-      window.open('https://addresskit.cas.so/demo-convert', '_blank');
+      window.open('https://tracuusapnhap.vn/chuyen-doi-dia-chi/#tab_chuyen-doi-hang-loat', '_blank');
     }
   });
 };
@@ -505,6 +537,32 @@ watch(() => form.value.district, async (newVal) => {
     form.value.ward = "";
   }
 });
+
+onMounted(() => {
+  const savedKM = JSON.parse(localStorage.getItem("appliedDiscount") || "null");
+  if (savedKM) {
+    appliedDiscount.value = savedKM;
+    discountCode.value = localStorage.getItem("discountCode") || "";
+
+    // Nếu discountAmount là ref (không phải computed), tính lại ở đây:
+    const raw = savedKM.phanTramGiam && savedKM.phanTramGiam > 0
+      ? Math.round(subtotal.value * savedKM.phanTramGiam / 100)
+      : (savedKM.soTienGiam || 0);
+
+    discountAmount.value = Math.min(raw, subtotal.value);
+  }
+});
+
+// (tuỳ chọn) tự cập nhật khi subtotal đổi
+watch(subtotal, (v) => {
+  if (!appliedDiscount.value) return;
+  const km = appliedDiscount.value;
+  const raw = km.phanTramGiam && km.phanTramGiam > 0
+    ? Math.round(v * km.phanTramGiam / 100)
+    : (km.soTienGiam || 0);
+  discountAmount.value = Math.min(raw, v);
+});
+
 </script>
 
 <style scoped>

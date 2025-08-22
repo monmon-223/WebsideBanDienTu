@@ -48,17 +48,16 @@
     </div>
 
     <!-- Social -->
-    <div class="d-flex gap-2">
+    <div class="text-center">
       <!-- Sửa lại không dùng slot nữa -->
 
       <GoogleSignInButton @success="loginWithGoogle" @error="loginWithGoogleError" />
 
-      
-
+<!--       
       <button type="button" class="btn btn-gg-fb flex-fill d-flex align-items-center justify-content-center" @click="loginWithFacebook">
         <img src="https://www.facebook.com/favicon.ico" alt="Facebook" style="height: 20px; margin-right: 8px;" />
         Facebook
-      </button>
+      </button> -->
     </div>
 
     <!-- Lỗi -->

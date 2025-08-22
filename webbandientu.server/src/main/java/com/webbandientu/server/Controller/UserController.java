@@ -39,6 +39,9 @@ public class UserController {
 
         ThongTinNguoiDungDTO dto = new ThongTinNguoiDungDTO();
         dto.setEmail(tk.getEmail());
+		dto.setRole(tk.getVaiTro());
+        dto.setEmail(tk.getEmail());    
+        dto.setRole(tk.getVaiTro());
 
         if (info != null) {
             dto.setMaThongTin(info.getMaThongTin());
