@@ -88,7 +88,7 @@
             <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg">
               <li><RouterLink class="dropdown-item" to="/tai-khoan"><i class="fas fa-user-cog me-2"></i>Quản lý tài khoản</RouterLink></li>
               <li><RouterLink class="dropdown-item" to="/khach-hang/don-hang"><i class="fas fa-history me-2"></i>Lịch sử đơn hàng</RouterLink></li>
-              <li v-if="user.role === 'QuanTri' || user.role === 'NhanVien'"><RouterLink class="dropdown-item" to="/admin"><i class="fas fa-user-shield me-2"></i>Trang quản trị</RouterLink></li>
+              <li v-if="role === 'QuanTri' || role === 'NhanVien'"><RouterLink class="dropdown-item" to="/admin"><i class="fas fa-user-shield me-2"></i>Trang quản trị</RouterLink></li>
               <li><hr class="dropdown-divider" /></li>
               <li><a @click="handleLogout" class="dropdown-item text-danger" style="cursor: pointer;"><i class="fas fa-sign-out-alt me-2"></i>Đăng xuất</a></li>
             </ul>
@@ -215,6 +215,7 @@ const handleScroll = () => {
 
 onMounted(() => {
   window.addEventListener('scroll', handleScroll)
+
 })
 
 onBeforeUnmount(() => {
@@ -222,7 +223,7 @@ onBeforeUnmount(() => {
 })
 
 const categories = ref([])
-const { user, logout } = useAuth()
+const { role, user, logout } = useAuth()
 const router = useRouter()
 const route = useRoute()
 const cartCount = inject('cartCount')
@@ -305,7 +306,7 @@ nav.sticky {
 nav {
   background-color: #dbe5f1;
   box-shadow: 0 4px 12px #dbe5f1;
-   z-index: 999999;
+   z-index: 1000;
 }
 
 .top-bar {

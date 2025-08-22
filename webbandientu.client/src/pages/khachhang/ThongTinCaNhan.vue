@@ -144,7 +144,7 @@
     </div>
 
     <!-- Modal Cập nhật thông tin -->
-    <div class="modal fade" id="editInfoModal" tabindex="-1" aria-hidden="true">
+    <div class="modal fade" id="editInfoModal" tabindex="-1" style="z-index: 999999999;" aria-hidden="true">
       <div class="modal-dialog modal-lg">
         <div class="modal-content">
           <div class="modal-header">

@@ -5,6 +5,7 @@ import com.webbandientu.server.DTO.DonHangResponseDTO;
 import com.webbandientu.server.DTO.KiemTraTonKhoDTO;
 import com.webbandientu.server.DTO.TaoDonHangRequestDTO;
 import com.webbandientu.server.Entity.DonHangEntity;
+import com.webbandientu.server.Entity.TaiKhoanEntity;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -45,6 +46,9 @@ public interface DonHangService {
     List<DonHangChiTietKhachHangDTO> layDonHangTheoTrangThaiKhachHang(String trangThai, HttpServletRequest request);
     
     Optional<DonHangEntity> findByOrderCode(Long orderCode);
+    
+    
+    DonHangEntity capNhatDiaChiGiaoHangChoKhach(String maDonHang, TaiKhoanEntity user, String newAddress);
 
 
     

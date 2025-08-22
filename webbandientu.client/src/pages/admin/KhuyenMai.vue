@@ -59,6 +59,10 @@
                 <label class="form-label">Ngày Kết Thúc</label>
                 <input v-model="formData.ngayKetThuc" type="date" class="form-control" required />
               </div>
+              <div class="form-check form-switch mb-3">
+                <input class="form-check-input" type="checkbox" id="formActive" v-model="formData.laHoatDong">
+                <label class="form-check-label" for="formActive">Đang hoạt động</label>
+              </div>
               <div class="mb-3">
                 <label class="form-label">Giới Hạn Sử Dụng (lần)</label>
                 <input v-model.number="formData.gioiHanSuDung" type="number" class="form-control" />
@@ -86,6 +90,7 @@
               <th>Số Tiền Giảm (VNĐ)</th>
               <th>Ngày Bắt Đầu</th>
               <th>Ngày Kết Thúc</th>
+              <th>Trạng Thái</th>
               <th>Giới Hạn Sử Dụng</th>
               <th>Hành Động</th>
             </tr>
@@ -99,6 +104,22 @@
               <td>{{ item.soTienGiam ? item.soTienGiam.toLocaleString() + ' ₫' : '—' }}</td>
               <td>{{ formatDate(item.ngayBatDau) }}</td>
               <td>{{ formatDate(item.ngayKetThuc) }}</td>
+              <td>
+               
+
+                <div class="form-check form-switch mt-2">
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    :id="'active-'+item.maKhuyenMai"
+                    :checked="item.laHoatDong"
+                    :disabled="item.daXoa"       
+                    @change="onToggleActive(item)"
+                  />
+                  <label class="form-check-label" :for="'active-'+item.maKhuyenMai"></label>
+                </div>
+              </td>
+
               <td>{{ item.gioiHanSuDung || 'N/A' }}</td>
               <td>
                 <div v-if="!item.daXoa">
@@ -187,7 +208,8 @@ export default {
       modalTitle: '',
       modalMessage: '',
       showDeleteModal: false,
-      deleteItem: null
+      deleteItem: null,
+      laHoatDong: true,
     };
   },
   mounted() {
@@ -222,7 +244,8 @@ export default {
         soTienGiam: this.formData.soTienGiam,
         ngayBatDau: this.formData.ngayBatDau ? new Date(this.formData.ngayBatDau + 'T00:00:00') : null,
         ngayKetThuc: this.formData.ngayKetThuc ? new Date(this.formData.ngayKetThuc + 'T23:59:59') : null,
-        gioiHanSuDung: this.formData.gioiHanSuDung
+        gioiHanSuDung: this.formData.gioiHanSuDung,
+        laHoatDong: this.formData.laHoatDong,
       };
 
       try {
@@ -249,11 +272,13 @@ export default {
         soTienGiam: item.soTienGiam || null,
         ngayBatDau: this.formatDate(item.ngayBatDau),
         ngayKetThuc: this.formatDate(item.ngayKetThuc),
-        gioiHanSuDung: item.gioiHanSuDung || null
+        gioiHanSuDung: item.gioiHanSuDung || null,
+        laHoatDong: item.laHoatDong ?? true, // ✅
       };
       const tab = new bootstrap.Tab(document.querySelector('#form-tab'));
       tab.show();
     },
+
     openDeleteModal(maKhuyenMai) {
       const item = this.khuyenMaiList.find(km => km.maKhuyenMai === maKhuyenMai);
       this.deleteItem = { ...item };
@@ -281,17 +306,38 @@ export default {
         console.error('Lỗi khi kích hoạt lại:', error);
       }
     },
+    async onToggleActive(item) {
+      const old = item.laHoatDong;
+      const nextState = !old;
+
+      // Optimistic update
+      item.laHoatDong = nextState;
+
+      try {
+        await api.put(`admin/khuyen-mai/${item.maKhuyenMai}/status?active=${nextState}`);
+        this.showNotification('Thành công', nextState ? 'Đã bật hoạt động.' : 'Đã tắt hoạt động.');
+      } catch (error) {
+        // Revert khi lỗi
+        item.laHoatDong = old;
+        this.showNotification('Lỗi', 'Không thể cập nhật trạng thái.');
+        console.error('Toggle active error:', error);
+      }
+    },
+
     resetForm() {
       this.formData = {
         tenKhuyenMai: '',
         maGiamGia: '',
         phanTramGiam: null,
+        soTienGiam: null,
         ngayBatDau: '',
         ngayKetThuc: '',
-        gioiHanSuDung: null
+        gioiHanSuDung: null,
+        laHoatDong: true, // ✅ mặc định bật
       };
       this.editingItem = null;
     },
+
     showNotification(title, message) {
       this.modalTitle = title;
       this.modalMessage = message;

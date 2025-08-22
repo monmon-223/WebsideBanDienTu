@@ -2,12 +2,20 @@ package com.webbandientu.server.AdminController;
 
 import com.webbandientu.server.DTO.KhuyenMaiDTO;
 import com.webbandientu.server.Entity.KhuyenMaiEntity;
+import com.webbandientu.server.Repository.KhuyenMaiRepository;
 import com.webbandientu.server.Service.KhuyenMaiService;
+
+import jakarta.transaction.Transactional;
+
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -15,7 +23,7 @@ import java.util.stream.Collectors;
 @RequestMapping("/api/admin/khuyen-mai")
 public class KhuyenMaiController {
 
-    @Autowired
+	@Autowired
     private KhuyenMaiService khuyenMaiService;
     
     @GetMapping("/kiem-tra/{maGiamGia}")
@@ -71,6 +79,47 @@ public class KhuyenMaiController {
     public ResponseEntity<Void> activateKhuyenMai(@PathVariable String maKhuyenMai) {
         khuyenMaiService.activateKhuyenMai(maKhuyenMai);
         return ResponseEntity.ok().build();
+    }
+    
+    
+    @Autowired
+    private KhuyenMaiRepository repo;
+    
+ // PUT /api/admin/khuyen-mai/{id}/status?active=true|false
+    @PutMapping("/{id}/status")
+    @Transactional
+    public ResponseEntity<?> updateStatus(@PathVariable String id,
+                                          @RequestParam boolean active) {
+        KhuyenMaiEntity km = repo.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy khuyến mãi."));
+        if (km.isDaXoa()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Khuyến mãi đã bị xoá (soft-delete).");
+        }
+        km.setLaHoatDong(active);
+        km.setNgayCapNhat(LocalDateTime.now());
+        repo.save(km);
+        return ResponseEntity.ok(Map.of(
+                "maKhuyenMai", km.getMaKhuyenMai(),
+                "laHoatDong", km.isLaHoatDong()
+        ));
+    }
+
+    // Tuỳ chọn: PUT /api/admin/khuyen-mai/toggle/{id} để flip nhanh
+    @PutMapping("/toggle/{id}")
+    @Transactional
+    public ResponseEntity<?> toggle(@PathVariable String id) {
+        KhuyenMaiEntity km = repo.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy khuyến mãi."));
+        if (km.isDaXoa()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Khuyến mãi đã bị xoá (soft-delete).");
+        }
+        km.setLaHoatDong(!km.isLaHoatDong());
+        km.setNgayCapNhat(LocalDateTime.now());
+        repo.save(km);
+        return ResponseEntity.ok(Map.of(
+                "maKhuyenMai", km.getMaKhuyenMai(),
+                "laHoatDong", km.isLaHoatDong()
+        ));
     }
 
     private KhuyenMaiDTO convertToKhuyenMaiDTO(KhuyenMaiEntity entity) {

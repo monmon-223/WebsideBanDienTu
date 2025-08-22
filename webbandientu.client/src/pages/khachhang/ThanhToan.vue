@@ -4,7 +4,10 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
       <h1 class="fw-bold">Thanh toán</h1>
       <div class="d-none d-md-flex align-items-center text-muted">
-        <span>Giỏ hàng</span>
+        <router-link to="/gio-hang" class="text-decoration-none text-muted">
+          <i class="fas fa-shopping-cart me-1"></i><span>Giỏ hàng</span>
+        </router-link>
+        
         <i class="fas fa-chevron-right mx-2"></i>
         <span class="text-primary fw-medium">Thông tin</span>
         <i class="fas fa-chevron-right mx-2"></i>
@@ -163,13 +166,13 @@
 
               <div class="form-check mb-2">
                 <input class="form-check-input" type="radio" value="bank" v-model="form.phuongThucThanhToan" id="bank" />
-                <label class="form-check-label" for="bank">Chuyển khoản ngân hàng</label>
+                <label class="form-check-label" for="bank">Chuyển khoản ngân hàng (PayOS)</label>
               </div>
 
-              <div class="form-check mb-2">
+              <!-- <div class="form-check mb-2">
                 <input class="form-check-input" type="radio" value="ewallet" v-model="form.phuongThucThanhToan" id="ewallet" />
                 <label class="form-check-label" for="ewallet">Ví điện tử VnPay</label>
-              </div>
+              </div> -->
             </div>
           </div>
 
@@ -290,6 +293,9 @@ const addressInputMethod = ref("structured");
 
 const API_BASE = import.meta.env.VITE_IMAGE_BASE_URL || "http://localhost:8080";
 
+
+
+
 // --- Lấy ảnh ---
 const getImageSrc = (anhChinh) => {
   if (!anhChinh) {
@@ -387,7 +393,8 @@ const submitOrder = async () => {
       tongTienTruocGiam: subtotal.value,
       soTienGiam: discountAmount.value,
       tongTienSauGiam: total.value,
-      phuongThucThanhToan: form.value.phuongThucThanhToan
+      phuongThucThanhToan: form.value.phuongThucThanhToan,
+      maGiamGia: (discountCode.value || "").trim() || null 
     };
 
     if (form.value.phuongThucThanhToan === "cod") {
@@ -505,6 +512,32 @@ watch(() => form.value.district, async (newVal) => {
     form.value.ward = "";
   }
 });
+
+onMounted(() => {
+  const savedKM = JSON.parse(localStorage.getItem("appliedDiscount") || "null");
+  if (savedKM) {
+    appliedDiscount.value = savedKM;
+    discountCode.value = localStorage.getItem("discountCode") || "";
+
+    // Nếu discountAmount là ref (không phải computed), tính lại ở đây:
+    const raw = savedKM.phanTramGiam && savedKM.phanTramGiam > 0
+      ? Math.round(subtotal.value * savedKM.phanTramGiam / 100)
+      : (savedKM.soTienGiam || 0);
+
+    discountAmount.value = Math.min(raw, subtotal.value);
+  }
+});
+
+// (tuỳ chọn) tự cập nhật khi subtotal đổi
+watch(subtotal, (v) => {
+  if (!appliedDiscount.value) return;
+  const km = appliedDiscount.value;
+  const raw = km.phanTramGiam && km.phanTramGiam > 0
+    ? Math.round(v * km.phanTramGiam / 100)
+    : (km.soTienGiam || 0);
+  discountAmount.value = Math.min(raw, v);
+});
+
 </script>
 
 <style scoped>

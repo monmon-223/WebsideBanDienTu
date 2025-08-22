@@ -10,6 +10,7 @@ public class TaoDonHangRequestDTO {
     private Long tongTienTruocGiam;
     private Long soTienGiam;
     private Long tongTienSauGiam;
+    private String maGiamGia;
 
     private String phuongThucThanhToan; // "cod", "bank", "ewallet", "card"
 	public UserInfoDTO getUserInfo() {

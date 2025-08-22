@@ -4,6 +4,9 @@ import com.webbandientu.server.Entity.KhuyenMaiEntity;
 import com.webbandientu.server.Entity.TaiKhoanEntity;
 import com.webbandientu.server.Repository.KhuyenMaiRepository;
 import com.webbandientu.server.Service.KhuyenMaiService;
+
+import jakarta.transaction.Transactional;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -117,6 +120,24 @@ public class KhuyenMaiServiceImpl implements KhuyenMaiService {
         }
         return null;
     }
+    
+    
+    
+    @Override
+    @Transactional
+    public void tru1Luot(String maGiamGia) {
+        // Bỏ qua nếu không có mã
+        if (maGiamGia == null) return;
+        String code = maGiamGia.trim();
+        if (code.isEmpty()) return;
+
+        int rows = khuyenMaiRepository.consumeOneIfValid(code, LocalDateTime.now());
+        if (rows == 0) {
+            // Không hợp lệ: hết hạn, đã xoá, không hoạt động hoặc hết lượt
+            throw new IllegalStateException("Mã khuyến mãi không còn hiệu lực hoặc đã hết lượt dùng.");
+        }
+    }
+
     
     
     

@@ -50,6 +50,7 @@ export function useAuth() {
 
   return {
     user,
+    role: userRole,
     token,
     isLoggedIn,
     userRole,

@@ -53,4 +53,22 @@ public class JwtTokenUtil {
             return false;
         }
     }
+    
+    public Claims getAllClaims(String token) {
+        return Jwts.parserBuilder()
+                .setSigningKey(getSigningKey())
+                .build()
+                .parseClaimsJws(token)
+                .getBody();
+    }
+
+    public String getEmailFromToken(String token) {
+        Claims claims = getAllClaims(token);
+        return claims.get("email", String.class);
+    }
+
+    public String getRoleFromToken(String token) {
+        Claims claims = getAllClaims(token);
+        return claims.get("role", String.class);
+    }
 }

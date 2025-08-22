@@ -38,8 +38,13 @@ public class UserController {
         ThongTinNguoiDungEntity info = taiKhoanService.getThongTinByTaiKhoanId(tk.getMaTaiKhoan()).orElse(null);
 
         ThongTinNguoiDungDTO dto = new ThongTinNguoiDungDTO();
+<<<<<<< HEAD
         dto.setEmail(tk.getEmail());
 		dto.setRole(tk.getVaiTro());
+=======
+        dto.setEmail(tk.getEmail());    
+        dto.setRole(tk.getVaiTro());
+>>>>>>> a0f025d (udate)
 
         if (info != null) {
             dto.setMaThongTin(info.getMaThongTin());
