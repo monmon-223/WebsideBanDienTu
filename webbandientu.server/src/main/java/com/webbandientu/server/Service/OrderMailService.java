@@ -26,14 +26,14 @@ public class OrderMailService {
     private String defaultFrom;
 
     // Dùng để tạo link “Theo dõi đơn hàng” & “Tiếp tục mua sắm”
-    @Value("${app.frontend.url:http://localhost:5173/khach-hang/don-hang}")
+    @Value("${app.frontend.url:http://localhost:5173}")
     private String frontendBaseUrl;
 
     @Async
     public void sendOrderPlacedEmail(String to, DonHangResponseDTO order, boolean isPaid, String paymentUrlIfAny) {
         String subject = isPaid
-                ? "Thanh toán thành công – Đơn hàng #" + order.getMaDonHang()
-                : "Đặt hàng thành công – Đơn hàng #" + order.getMaDonHang();
+                ? "Thanh toán thành công (Tech Store) – Đơn hàng #" + order.getMaDonHang()
+                : "Đặt hàng thành công (Tech Store) – Đơn hàng #" + order.getMaDonHang();
         String html = buildOrderPlacedHtml(order, to, isPaid, paymentUrlIfAny);
         sendHtml(to, subject, html);
     }
@@ -98,7 +98,7 @@ public class OrderMailService {
             etaRange = df.format(d3) + " - " + df.format(d5);
         }
 
-        String trackingUrl = frontendBaseUrl.replaceAll("/+$", "") + "/khach-hang/don-hang/";
+        String trackingUrl = frontendBaseUrl.replaceAll("/+$", "") + "/khach-hang/don-hang";
         String shopHomeUrl = frontendBaseUrl.replaceAll("/+$", "");
         String supportUrl = frontendBaseUrl.replaceAll("/+$", "") + "/support";
 
@@ -125,144 +125,253 @@ public class OrderMailService {
         String headerTitle = isPaid ? "Thanh toán thành công!" : "Đặt hàng thành công!";
 
         return """
-<!DOCTYPE html>
-<html lang="vi">
-  <head>
-    <meta charset="UTF-8">
-    <title>Đặt hàng thành công</title>
-  </head>
-  <body style="margin:0;padding:0;background:#f3f4f6">
-    <div style="max-width:600px;margin:0 auto;padding:40px 20px;
-                background:linear-gradient(135deg,#667eea 0%%,#764ba2 100%%);">
-      <div style="background:#ffffff;border-radius:16px;overflow:hidden;
-                  box-shadow:0 20px 40px rgba(0,0,0,0.1);">
+        		<!DOCTYPE html>
+        		<html lang="vi">
+        		  <head>
+        		    <meta charset="UTF-8">
+        		    <title>Đặt hàng thành công</title>
+        		    <meta name="x-apple-disable-message-reformatting">
+        		    <meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
+        		    <style>
+        		      /* Mobile tweak (được nhiều client hỗ trợ) */
+        		      @media only screen and (max-width: 620px) {
+        		        .container { width: 100%% !important; }
+        		        .p-24 { padding:16px !important; }
+        		        .btn { display:block !important; width:100%% !important; }
+        		      }
+        		      /* Dark-mode hint (một số client hỗ trợ) */
+        		      @media (prefers-color-scheme: dark) {
+        		        .bg-body { background:#0b0f15 !important; }
+        		        .card { background:#111827 !important; color:#e5e7eb !important; }
+        		        .muted { color:#9ca3af !important; }
+        		        .hr { border-color:#1f2937 !important; }
+        		      }
+        		    </style>
+        		  </head>
+        		  <body class="bg-body" style="margin:0;background:#f3f4f6;">
+        		    <center role="article" aria-roledescription="email" lang="vi" style="width:100%%;background:#f3f4f6;">
+        		      <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%%">
+        		        <tr>
+        		          <td align="center" style="padding:16px;">
+        		            <!-- Container -->
+        		            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="600" class="container" style="width:600px;max-width:600px;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 20px 40px rgba(0,0,0,0.08);">
+        		              <!-- Header -->
+        		              <tr>
+        		                <td align="center" style="background:#10b981;color:#ffffff;padding:28px 20px;">
+        		                  <div style="font-size:42px;line-height:1.2;margin-bottom:8px;">✅</div>
+        		                  <h1 style="margin:0 0 4px 0;font-size:22px;line-height:1.3;font-weight:700;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;">%s</h1>
+        		                  <p style="margin:0;font-size:14px;line-height:1.5;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;color:#f0fdf4;">
+        		                    Cảm ơn bạn đã mua sắm tại TechStore
+        		                  </p>
+        		                </td>
+        		              </tr>
 
-        <!-- Header -->
-        <div style="background:linear-gradient(90deg,#34d399,#059669);color:#fff;text-align:center;padding:32px 24px">
-          <div style="font-size:48px;line-height:1.2;margin-bottom:12px">✅</div>
-          <h1 style="margin:0 0 6px 0;font-size:24px;font-weight:700">%s</h1>
-          <p style="margin:0;color:rgba(255,255,255,0.9);font-size:15px">Cảm ơn bạn đã mua sắm tại TechStore</p>
-        </div>
+        		              <tr>
+        		                <td class="p-24" style="padding:24px;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;color:#111827;">
+        		                  <!-- Order Info -->
+        		                  <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%%" style="margin-bottom:20px;">
+        		                    <tr>
+        		                      <td style="background:#eff6ff;border-left:4px solid #60a5fa;padding:16px;border-radius:12px;">
+        		                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%%">
+        		                          <tr>
+        		                            <td valign="top" width="24" style="font-size:18px;">📦</td>
+        		                            <td>
+        		                              <div style="font-size:16px;font-weight:700;margin-bottom:4px;">Thông tin đơn hàng</div>
+        		                              <div style="font-size:14px;color:#374151;">
+        		                                Mã đơn hàng:
+        		                                <span style="font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;color:#2563eb">#%s</span>
+        		                              </div>
+        		                            </td>
+        		                          </tr>
+        		                        </table>
 
-        <div style="padding:24px">
+        		                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%%" style="margin-top:10px;font-size:13px;color:#374151;">
+        		                          <tr>
+        		                            <td style="padding:4px 0;">
+        		                              <span style="color:#6b7280;">Ngày đặt:</span>
+        		                              <span style="font-weight:600;margin-left:6px;">%s</span>
+        		                            </td>
+        		                            <td style="padding:4px 0;" align="right">
+        		                              <span style="color:#6b7280;">Trạng thái:</span>
+        		                              <span style="margin-left:6px;display:inline-block;padding:4px 10px;border-radius:999px;background:#dcfce7;color:#166534;font-weight:700;font-size:12px;">%s</span>
+        		                            </td>
+        		                          </tr>
+        		                        </table>
+        		                      </td>
+        		                    </tr>
+        		                  </table>
 
-          <!-- Order Info -->
-          <div style="background:#eff6ff;border-left:4px solid #60a5fa;padding:16px;border-radius:12px;margin-bottom:24px">
-            <div style="display:flex;align-items:center;margin-bottom:8px">
-              <div style="font-size:20px;margin-right:10px">📦</div>
-              <div>
-                <div style="font-size:16px;font-weight:600;color:#111827">Thông tin đơn hàng</div>
-                <div style="color:#374151;font-size:14px">
-                  Mã đơn hàng:
-                  <span style="font-family:ui-monospace,monospace;font-weight:700;color:#2563eb">#%s</span>
-                </div>
-              </div>
-            </div>
-            <div style="display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:#374151">
-              <div><span style="color:#6b7280">Ngày đặt:</span>
-                   <span style="font-weight:600;margin-left:6px">%s</span></div>
-              <div><span style="color:#6b7280">Trạng thái:</span>
-                   <span style="margin-left:6px;display:inline-block;padding:4px 10px;border-radius:999px;
-                                background:#dcfce7;color:#166534;font-weight:700;font-size:12px">%s</span></div>
-            </div>
-          </div>
+        		                  <!-- Customer Info -->
+        		                  <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%%" style="margin-bottom:20px;">
+        		                    <tr>
+        		                      <td style="padding-bottom:8px;">
+        		                        <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+        		                          <tr>
+        		                            <td width="24" style="font-size:18px;">👤</td>
+        		                            <td><div style="font-size:16px;font-weight:700;">Thông tin khách hàng</div></td>
+        		                          </tr>
+        		                        </table>
+        		                      </td>
+        		                    </tr>
+        		                    <tr>
+        		                      <td style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:12px;padding:12px;">
+        		                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%%" style="font-size:14px;color:#374151;">
+        		                          <tr>
+        		                            <td valign="top" style="padding:4px 0;">
+        		                              Email:
+        		                              <span style="font-weight:600;color:#111827;">%s</span>
+        		                            </td>
+        		                          </tr>
+        		                          <tr>
+        		                            <td valign="top" style="padding:4px 0;">
+        		                              Địa chỉ:
+        		                              <span style="font-weight:600;color:#111827;">%s</span>
+        		                            </td>
+        		                          </tr>
+        		                        </table>
+        		                      </td>
+        		                    </tr>
+        		                  </table>
 
-          <!-- Customer Info -->
-          <div style="margin-bottom:24px">
-            <div style="display:flex;align-items:center;margin-bottom:10px">
-              <div style="font-size:20px;margin-right:10px">👤</div>
-              <div style="font-size:16px;font-weight:600;color:#111827">Thông tin khách hàng</div>
-            </div>
-            <div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:12px;padding:12px">
-              <div style="display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:#374151">
-                <div>
-                  <div>Email: <span style="font-weight:600;color:#111827">%s</span></div>
-                </div>
-                <div style="flex:1;min-width:240px">
-                  <div>Địa chỉ: <span style="font-weight:600;color:#111827">%s</span></div>
-                </div>
-              </div>
-            </div>
-          </div>
+        		                  <!-- Order Items -->
+        		                  <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%%" style="margin-bottom:20px;">
+        		                    <tr>
+        		                      <td style="padding-bottom:8px;">
+        		                        <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+        		                          <tr>
+        		                            <td width="24" style="font-size:18px;">🛍️</td>
+        		                            <td><div style="font-size:16px;font-weight:700;">Sản phẩm đã đặt</div></td>
+        		                          </tr>
+        		                        </table>
+        		                      </td>
+        		                    </tr>
+        		                    <tr>
+        		                      <td>
+        		                        %s
+        		                        <!-- Gợi ý: itemsBlock là <table> các dòng sản phẩm, tránh dùng flex -->
+        		                      </td>
+        		                    </tr>
+        		                  </table>
 
-          <!-- Order Items -->
-          <div style="margin-bottom:24px">
-            <div style="display:flex;align-items:center;margin-bottom:10px">
-              <div style="font-size:20px;margin-right:10px">🛍️</div>
-              <div style="font-size:16px;font-weight:600;color:#111827">Sản phẩm đã đặt</div>
-            </div>
-            %s
-          </div>
+        		                  <!-- Delivery Info -->
+        		                  <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%%" style="margin-bottom:20px;">
+        		                    <tr>
+        		                      <td style="padding-bottom:8px;">
+        		                        <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+        		                          <tr>
+        		                            <td width="24" style="font-size:18px;">🚚</td>
+        		                            <td><div style="font-size:16px;font-weight:700;">Thông tin giao hàng</div></td>
+        		                          </tr>
+        		                        </table>
+        		                      </td>
+        		                    </tr>
+        		                    <tr>
+        		                      <td style="background:#fffbeb;border:1px solid #fef3c7;padding:12px;border-radius:12px;font-size:14px;color:#374151;">
+        		                        <div style="margin-bottom:6px;">
+        		                          <span style="color:#92400e;font-weight:700;">Dự kiến giao hàng:</span>
+        		                          <span style="margin-left:8px;font-weight:700;color:#111827;">%s</span>
+        		                        </div>
+        		                        <div class="muted" style="color:#6b7280;font-size:13px;">
+        		                          Đơn hàng sẽ được giao trong 3–5 ngày làm việc. Bạn sẽ nhận thông báo khi đơn được vận chuyển.
+        		                        </div>
+        		                      </td>
+        		                    </tr>
+        		                  </table>
 
-          <!-- Delivery Info -->
-          <div style="margin-bottom:24px">
-            <div style="display:flex;align-items:center;margin-bottom:10px">
-              <div style="font-size:20px;margin-right:10px">🚚</div>
-              <div style="font-size:16px;font-weight:600;color:#111827">Thông tin giao hàng</div>
-            </div>
-            <div style="background:#fffbeb;border:1px solid #fef3c7;padding:12px;border-radius:12px">
-              <div style="display:flex;align-items:center;margin-bottom:6px">
-                <span style="color:#92400e;font-weight:600">Dự kiến giao hàng:</span>
-                <span style="margin-left:8px;font-weight:700;color:#111827">%s</span>
-              </div>
-              <div style="color:#6b7280;font-size:13px">Đơn hàng sẽ được giao trong 3–5 ngày làm việc. Bạn sẽ nhận thông báo khi đơn được vận chuyển.</div>
-            </div>
-          </div>
+        		                  <!-- Pay Block (optional) -->
+        		                  %s
 
-          <!-- Pay Block (optional) -->
-          %s
+        		                  <!-- Actions -->
+        		                  <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%%">
+        		                    <tr>
+        		                      <td align="center" style="padding-top:4px;">
+        		                        <!-- Bulletproof button (Theo dõi đơn hàng) -->
+        		                        <!--[if mso]>
+        		                        <v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word"
+        		                          href="%s" style="height:48px;v-text-anchor:middle;width:320px;" arcsize="18%%" stroke="f" fillcolor="#6366f1">
+        		                          <w:anchorlock/>
+        		                          <center style="color:#ffffff;font-family:Segoe UI,Arial,sans-serif;font-size:16px;font-weight:bold;">
+        		                            📍 Theo dõi đơn hàng
+        		                          </center>
+        		                        </v:roundrect>
+        		                        <![endif]-->
+        		                        <!--[if !mso]><!-- -->
+        		                        <a class="btn" href="%s" target="_blank"
+        		                           style="display:inline-block;max-width:320px;padding:14px 18px;border-radius:12px;background:#6366f1;color:#ffffff;text-decoration:none;font-weight:700;font-size:16px;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;text-align:center;">
+        		                          📍 Theo dõi đơn hàng
+        		                        </a>
+        		                        <!--<![endif]-->
+        		                      </td>
+        		                    </tr>
+        		                    <tr>
+        		                      <td align="center" style="padding:12px 0;">
+        		                        <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+        		                          <tr>
+        		                            <td style="padding:6px;">
+        		                              <a href="%s" target="_blank"
+        		                                 style="display:inline-block;padding:10px 16px;border:2px solid #e5e7eb;border-radius:12px;color:#374151;text-decoration:none;font-weight:700;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;">
+        		                                📞 Liên hệ hỗ trợ
+        		                              </a>
+        		                            </td>
+        		                            <td style="padding:6px;">
+        		                              <a href="%s" target="_blank"
+        		                                 style="display:inline-block;padding:10px 16px;border:2px solid #e5e7eb;border-radius:12px;color:#374151;text-decoration:none;font-weight:700;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;">
+        		                                🛍️ Tiếp tục mua sắm
+        		                              </a>
+        		                            </td>
+        		                          </tr>
+        		                        </table>
+        		                      </td>
+        		                    </tr>
+        		                  </table>
 
-          <!-- Actions -->
-          <div style="text-align:center">
-            <a href="%s" target="_blank"
-               style="display:inline-block;width:100%%;max-width:320px;padding:14px 18px;border-radius:12px;
-                      background:linear-gradient(135deg,#667eea 0%%,#764ba2 100%%);color:#fff;text-decoration:none;
-                      font-weight:600;margin-bottom:12px">📍 Theo dõi đơn hàng</a>
-            <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center; text-align:center;padding:10px">
-              <a href="%s" target="_blank"
-                 style="display:inline-block;padding:10px 16px;border:2px solid #e5e7eb;border-radius:12px;
-                        color:#374151;text-decoration:none;font-weight:600">📞 Liên hệ hỗ trợ</a>
-              <a href="%s" target="_blank"
-                 style="display:inline-block;padding:10px 16px;border:2px solid #e5e7eb;border-radius:12px;
-                        color:#374151;text-decoration:none;font-weight:600">🛍️ Tiếp tục mua sắm</a>
-            </div>
-          </div>
+        		                  <hr class="hr" style="border:none;border-top:1px solid #e5e7eb;margin:20px 0;">
+        		                  <!-- Footer -->
+        		                  <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%%" style="color:#6b7280;font-size:13px;">
+        		                    <tr>
+        		                      <td align="center" style="padding:8px 12px;">
+        		                        <div style="font-weight:700;color:#111827;">Cảm ơn bạn đã mua sắm!</div>
+        		                        <div class="muted" style="color:#9ca3af;margin-top:6px;">Nếu có bất kỳ thắc mắc nào, vui lòng liên hệ với chúng tôi</div>
+        		                        <div style="margin-top:8px;color:#374151;">
+        		                          <span>📧 support@tech-store.io.vn</span> &nbsp;|&nbsp;
+        		                          <span>📞 1900 123 456</span> &nbsp;|&nbsp;
+        		                          <span>🌐 tech-store.io.vn</span>
+        		                        </div>
+        		                        <div class="muted" style="margin-top:10px;color:#9ca3af;font-size:12px;">
+        		                          © %s TechStore. Tất cả quyền được bảo lưu.
+        		                        </div>
+        		                      </td>
+        		                    </tr>
+        		                  </table>
 
-        </div>
+        		                </td>
+        		              </tr>
 
-        <!-- Footer -->
-        <div style="background:#1f2937;color:#fff;padding:20px;text-align:center">
-          <div style="font-weight:600;margin-bottom:6px">Cảm ơn bạn đã mua sắm!</div>
-          <div style="color:#d1d5db;font-size:13px;margin-bottom:10px">Nếu có bất kỳ thắc mắc nào, vui lòng liên hệ với chúng tôi</div>
-          <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;color:#e5e7eb;font-size:13px">
-            <span>📧 support@tech-store.io.vn</span>
-            <span>📞 1900 123 456</span>
-            <span>🌐 tech-store.io.vn</span>
-          </div>
-          <div style="margin-top:12px;padding-top:12px;border-top:1px solid #374151;color:#9ca3af;font-size:12px">
-            © %s TechStore. Tất cả quyền được bảo lưu.
-          </div>
-        </div>
+        		            </table>
+        		            <!-- /Container -->
+        		          </td>
+        		        </tr>
+        		      </table>
+        		    </center>
+        		  </body>
+        		</html>
+        		""".formatted(
+        		    headerTitle,
+        		    maDon,
+        		    createdAt,
+        		    statusBadge,
+        		    escape(toEmail),
+        		    escape(o.getDiaChiGiaoHang()),
+        		    itemsBlock,
+        		    escape(etaRange),
+        		    payBlock,
+        		    escape(trackingUrl),
+        		    escape(trackingUrl), // cho VML + anchor non-MSO
+        		    escape(supportUrl),
+        		    escape(shopHomeUrl),
+        		    String.valueOf(java.time.Year.now())
+        		);
 
-      </div>
-    </div>
-  </body>
-</html>
-        """.formatted(
-                headerTitle,
-                maDon,
-                createdAt,
-                statusBadge,
-                escape(toEmail),
-                escape(o.getDiaChiGiaoHang()),
-                itemsBlock,
-                escape(etaRange),
-                payBlock,
-                escape(trackingUrl),
-                escape(supportUrl),
-                escape(shopHomeUrl),
-                String.valueOf(java.time.Year.now())
-        );
     }
 
     private String buildItemsTable(DonHangResponseDTO o) {
@@ -321,20 +430,20 @@ public class OrderMailService {
             </table>
 
             <div style="background:#f9fafb;padding:12px">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;color:#374151">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;color:#374151;padding:5px">
                 <span>Tạm tính:</span>
                 <span style="font-weight:600">%s₫</span>
               </div>
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;color:#374151">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;color:#374151;padding:5px">
                 <span>Vận chuyển:</span>
                 <span style="font-weight:600;color:#059669">%s</span>
               </div>
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;color:#dc2626">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;color:#dc2626;padding:5px">
                 <span>Giảm giá:</span>
                 <span style="font-weight:700">-%s₫</span>
               </div>
               <hr style="border:none;border-top:1px solid #e5e7eb;margin:10px 0"/>
-              <div style="display:flex;justify-content:space-between;align-items:center">
+              <div style="display:flex;justify-content:space-between;align-items:center; padding:5px">
                 <span style="font-size:16px;font-weight:700;color:#111827">Tổng cộng:</span>
                 <span style="font-size:22px;font-weight:800;color:#16a34a">%s₫</span>
               </div>
