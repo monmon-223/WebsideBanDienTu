@@ -38,12 +38,29 @@ public class KhuyenMaiServiceImpl implements KhuyenMaiService {
     public KhuyenMaiEntity updateKhuyenMai(String maKhuyenMai, KhuyenMaiEntity khuyenMai) {
         KhuyenMaiEntity existing = khuyenMaiRepository.findById(maKhuyenMai)
                 .orElseThrow(() -> new RuntimeException("Khuyến mãi không tồn tại"));
+
+        // Chuẩn hoá: chỉ giữ 1 loại giảm, loại còn lại set null
+        BigDecimal pt = khuyenMai.getPhanTramGiam();
+        Long st = khuyenMai.getSoTienGiam();
+        boolean hasPercent = pt != null && pt.compareTo(BigDecimal.ZERO) > 0;
+        boolean hasAmount  = st != null && st > 0;
+
+        if (hasPercent) {
+            khuyenMai.setSoTienGiam(null);
+        } else if (hasAmount) {
+            khuyenMai.setPhanTramGiam(null);
+        }
+        // Validate rule “chỉ 1 trong 2”
+        validateDiscountType(khuyenMai);
+
         existing.setTenKhuyenMai(khuyenMai.getTenKhuyenMai());
-        existing.setPhanTramGiam(khuyenMai.getPhanTramGiam());
+        existing.setPhanTramGiam(khuyenMai.getPhanTramGiam()); // <- có thể null
+        existing.setSoTienGiam(khuyenMai.getSoTienGiam());      // <- thêm dòng này để lưu số tiền giảm
         existing.setNgayBatDau(khuyenMai.getNgayBatDau());
         existing.setNgayKetThuc(khuyenMai.getNgayKetThuc());
         existing.setGioiHanSuDung(khuyenMai.getGioiHanSuDung());
         existing.setLaHoatDong(khuyenMai.isLaHoatDong());
+
         TaiKhoanEntity currentUser = getCurrentUser();
         if (currentUser != null) {
             existing.setNguoiCapNhat(currentUser);
@@ -51,6 +68,7 @@ public class KhuyenMaiServiceImpl implements KhuyenMaiService {
         existing.setNgayCapNhat(LocalDateTime.now());
         return khuyenMaiRepository.save(existing);
     }
+
     
     @Override
     public void validateDiscountType(KhuyenMaiEntity khuyenMai) {

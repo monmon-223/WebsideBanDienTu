@@ -97,6 +97,15 @@ public class TaiKhoanEntity {
 	public void setMaTaiKhoan(String maTaiKhoan) {
 		this.maTaiKhoan = maTaiKhoan;
 	}
+	
+	public String getMaNguoiGioiThieu() {
+		return maNguoiGioiThieu;
+	}
+
+	public void setMaNguoiGioiThieu(String maNguoiGioiThieu) {
+		this.maNguoiGioiThieu = maNguoiGioiThieu;
+	}
+
 
 	public String getMatKhau() {
 		return matKhau;

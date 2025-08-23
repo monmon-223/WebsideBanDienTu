@@ -83,7 +83,7 @@
         <table class="table table-striped">
           <thead>
             <tr>
-              <th>Mã Khuyến Mãi</th>
+              <!-- <th style="width: 10px;">Mã Khuyến Mãi</th> -->
               <th>Tên Khuyến Mãi</th>
               <th>Mã Giảm Giá</th>
               <th>Phần Trăm Giảm (%)</th>
@@ -97,7 +97,7 @@
           </thead>
           <tbody>
             <tr v-for="item in filteredList" :key="item.maKhuyenMai">
-              <td>{{ item.maKhuyenMai }}</td>
+              <!-- <td>{{ item.maKhuyenMai }}</td> -->
               <td>{{ item.tenKhuyenMai }}</td>
               <td>{{ item.maGiamGia }}</td>
               <td>{{ item.phanTramGiam ? item.phanTramGiam.toLocaleString() + ' %' : '—' }}</td>
