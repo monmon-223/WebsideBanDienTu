@@ -5,6 +5,8 @@ import lombok.*;
 
 import java.time.LocalDateTime;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 @Entity
 @Table(name = "ThongSoSanPham")
 @Data
@@ -39,17 +41,17 @@ public class ThongSoSanPhamEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "nguoiTao")
-    @com.fasterxml.jackson.annotation.JsonIgnore
+    @JsonIgnore
     private TaiKhoanEntity nguoiTao;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "nguoiCapNhat")
-    @com.fasterxml.jackson.annotation.JsonIgnore
+    @JsonIgnore
     private TaiKhoanEntity nguoiCapNhat;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "nguoiXoa")
-    @com.fasterxml.jackson.annotation.JsonIgnore
+    @JsonIgnore
     private TaiKhoanEntity nguoiXoa;
 
 

@@ -1,5 +1,6 @@
 package com.webbandientu.server.Entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
@@ -12,7 +13,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
+//@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 public class DanhMucThongSoEntity {
 
     @Id
@@ -30,14 +31,14 @@ public class DanhMucThongSoEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "nguoiTao")
-    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
+    @JsonIgnore
     private TaiKhoanEntity nguoiTao;
 
     private LocalDateTime ngayCapNhat;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "nguoiCapNhat")
-    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
+    @JsonIgnore
     private TaiKhoanEntity nguoiCapNhat;
 
     @Column(nullable = false)
@@ -47,7 +48,7 @@ public class DanhMucThongSoEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "nguoiXoa")
-    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
+    @JsonIgnore
     private TaiKhoanEntity nguoiXoa;
 
     @PrePersist
