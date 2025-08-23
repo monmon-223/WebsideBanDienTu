@@ -73,6 +73,7 @@ import DanhMuc_Sections from "./DanhMuc_Section.vue";
 import SanPhamBanChay from "./SanPhamBanChay.vue";
 import SanPhamMoi from "./SanPhamMoi.vue";
 import SanPhamKhuyenMai from "./SanPhamKhuyenMai.vue";
+import VoucherIntro from "./VoucherIntro.vue";
 
 
 const productsHot = ref([]);

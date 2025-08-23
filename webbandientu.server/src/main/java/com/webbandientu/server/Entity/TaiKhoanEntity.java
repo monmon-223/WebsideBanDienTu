@@ -39,6 +39,9 @@ public class TaiKhoanEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "nguoiTao", referencedColumnName = "maTaiKhoan")
     private TaiKhoanEntity nguoiTao;
+    
+    @Column(name = "maNguoiGioiThieu", length = 255, nullable = true)
+    private String maNguoiGioiThieu;
 
     @Column(name = "ngayCapNhat")
     private LocalDateTime ngayCapNhat;

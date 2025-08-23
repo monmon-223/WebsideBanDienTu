@@ -4,6 +4,7 @@ import lombok.Data;
 
 @Data
 public class ThongTinNguoiDungDTO {
+	private String maTaiKhoan;
     private String maThongTin;
     private String email;
     private String hoTen;
@@ -12,6 +13,9 @@ public class ThongTinNguoiDungDTO {
     private String ngaySinh;
     private String anhDaiDien;
     private String role; // ✅ Thêm trường role
+    private String maNguoiGioiThieu;
+    private String emailNguoiGioiThieu;
+    private Boolean nguoiGioiThieuDaNhap; 
 
     public String getMaThongTin() {
         return maThongTin;

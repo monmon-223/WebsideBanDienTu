@@ -15,6 +15,11 @@ import org.springframework.stereotype.Service;
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.text.NumberFormat;
+import java.util.Locale;
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.MimeMessage;
+import org.springframework.mail.javamail.MimeMessageHelper;
 import java.util.Optional;
 
 @Service
@@ -33,6 +38,8 @@ public class OTPServiceImpl implements OTPService {
         SecureRandom random = new SecureRandom();
         return String.format("%06d", random.nextInt(1_000_000));
     }
+    
+    
 
     private void sendEmail(String to, String subject, String otp, LocalDateTime expiryTime, String customMessage) {
         try {
@@ -64,6 +71,61 @@ public class OTPServiceImpl implements OTPService {
             throw new RuntimeException("Không thể gửi email OTP: " + e.getMessage());
         }
     }
+    
+ // import bổ sung
+    
+
+    // ...
+
+    /** Gửi email voucher referral (50.000đ / hạn 1 tháng / 1 lần dùng) */
+    @Override
+    public void sendReferralVoucherEmail(String to,
+                                         String voucherCode,
+                                         long discountAmount,
+                                         LocalDateTime expiryTime,
+                                         String referrerDisplayName) {
+        try {
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+
+            String currency = NumberFormat.getCurrencyInstance(new Locale("vi", "VN"))
+                                          .format(discountAmount);
+            String formattedExpiry = expiryTime.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm dd/MM/yyyy"));
+
+            String content = """
+                <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; border: 1px solid #eee; padding: 20px; border-radius: 10px;">
+                    <h2 style="color: #2d8cf0;">🎁 Bạn nhận được voucher từ chương trình giới thiệu</h2>
+                    <p>Xin chào,</p>
+                    <p>Bạn vừa nhận được voucher trị giá <strong>%s</strong> từ chương trình giới thiệu bởi <strong>%s</strong>.</p>
+
+                    <p style="font-size: 18px; margin-bottom: 8px;">Mã voucher:</p>
+                    <div style="font-size: 24px; font-weight: bold; background: #f1f1f1; padding: 10px 15px; display: inline-block; border-radius: 6px; color: #333; letter-spacing: 2px;">
+                        %s
+                    </div>
+
+                    <ul style="color: #555; margin-top: 12px; line-height: 1.6;">
+                        <li>Giá trị: <strong>%s</strong></li>
+                        <li>Hạn sử dụng: <strong>%s</strong></li>
+                        <li>Số lần dùng: <strong>1</strong></li>
+                    </ul>
+
+                    <hr style="margin: 20px 0;">
+                    <p style="font-size: 13px; color: #888;">Nếu bạn không mong đợi email này, vui lòng bỏ qua.</p>
+                    <p style="font-size: 13px; color: #aaa;">Trân trọng,<br>Đội ngũ Tech Store</p>
+                </div>
+            """.formatted(currency, (referrerDisplayName == null ? "" : referrerDisplayName),
+                          voucherCode, currency, formattedExpiry);
+
+            helper.setTo(to);
+            helper.setSubject("🎁 Voucher " + currency + " từ chương trình giới thiệu - Tech Store");
+            helper.setText(content, true); // true = HTML
+
+            mailSender.send(message);
+        } catch (MessagingException e) {
+            throw new RuntimeException("Không thể gửi email voucher: " + e.getMessage());
+        }
+    }
+
 
     @Override
     public boolean sendOTP(String email, String customMessage) {

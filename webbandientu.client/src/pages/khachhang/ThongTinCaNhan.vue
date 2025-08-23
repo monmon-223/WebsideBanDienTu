@@ -89,6 +89,56 @@
                 </div>
               </div>
 
+              <h6 class="border-bottom pb-2 mb-3">Người giới thiệu</h6>
+              <div class="row mb-3">
+                <div class="col-md-8">
+                  <p class="mb-1"><small class="text-muted">Email người giới thiệu</small></p>
+
+                  <!-- Chưa nhập: cho phép nhập & xác nhận -->
+                  <div v-if="!originalInfo.nguoiGioiThieuDaNhap" class="input-group">
+                    <input
+                      v-model="referralEmail"
+                      type="email"
+                      class="form-control"
+                      placeholder="Nhập email người giới thiệu"
+                      :disabled="applyingReferral"
+                      @keyup.enter="applyReferral"
+                    />
+                    <button
+                      class="btn btn-outline-success"
+                      @click="applyReferral"
+                      :disabled="applyingReferral"
+                    >
+                      <span v-if="applyingReferral" class="spinner-border spinner-border-sm me-2"></span>
+                      {{ applyingReferral ? 'Đang xử lý...' : 'Xác nhận' }}
+                    </button>
+                  </div>
+
+                  <!-- Đã nhập: hiển thị email (readonly) & khóa -->
+                  <div v-else class="input-group">
+                    <input
+                      :value="originalInfo.emailNguoiGioiThieu || referralEmail"
+                      type="email"
+                      class="form-control"
+                      disabled
+                    />
+                    <button class="btn btn-outline-secondary" disabled>Đã khóa</button>
+                  </div>
+
+                  <!-- Thông báo -->
+                  <div v-if="referralNotice" class="mt-2" :class="['alert', `alert-${referralNoticeType}`]">
+                    {{ referralNotice }}
+                  </div>
+
+                  <small v-if="originalInfo.nguoiGioiThieuDaNhap" class="text-success d-block mt-1">
+                    Bạn đã nhập người giới thiệu: <strong>{{ originalInfo.emailNguoiGioiThieu }}</strong>
+                  </small>
+                </div>
+              </div>
+
+
+
+
               <h6 class="border-bottom pb-2 mb-3">Ghi chú</h6>
               <p class="text-muted">
                 Đây là hồ sơ chi tiết của bạn. Hãy cập nhật thông tin đầy đủ để sử dụng các tính năng tốt nhất.
@@ -242,6 +292,10 @@ import { api } from '../../services/api';
 const toast = useToast();
 const API_BASE = import.meta.env.VITE_IMAGE_BASE_URL || 'http://localhost:8080';
 const activeTab = ref('profile');
+const referralEmail = ref("");
+const applyingReferral = ref(false);               //  trạng thái đang xử lý
+const referralNotice = ref("");                    // nội dung alert
+const referralNoticeType = ref("success");     
 
 const originalInfo = ref({
   hoTen: '',
@@ -251,7 +305,9 @@ const originalInfo = ref({
   email: '',
   anhDaiDien: '',
   maTaiKhoan: '',
-  role: ''
+  role: '',
+  nguoiGioiThieuDaNhap: false,     
+  emailNguoiGioiThieu: ''       
 });
 
 const form = ref({});
@@ -280,10 +336,13 @@ async function loadUserInfo() {
       email: data.email || '',
       anhDaiDien: data.anhDaiDien || '',
       maTaiKhoan: data.maTaiKhoan || '',
-      role: data.role || 'KhachHang'
+      role: data.role || 'KhachHang',
+      nguoiGioiThieuDaNhap: !!data.nguoiGioiThieuDaNhap,
+      emailNguoiGioiThieu: data.emailNguoiGioiThieu || ''
     };
     form.value = { ...originalInfo.value };
     avatarPreview.value = fullImageUrl(data.anhDaiDien || '');
+    referralEmail.value = originalInfo.value.emailNguoiGioiThieu || '';
 
     // 🌟 Lưu vào localStorage
     localStorage.setItem("user", JSON.stringify({
@@ -306,6 +365,59 @@ function handleAvatar(e) {
   avatarFile.value = file;
   avatarPreview.value = URL.createObjectURL(file);
 }
+
+async function applyReferral() {
+  if (applyingReferral.value) return; // 👈 chặn double click
+  referralNotice.value = "";
+  referralNoticeType.value = "info";
+
+  const email = (referralEmail.value || "").trim();
+  if (!email) {
+    referralNotice.value = "Vui lòng nhập email người giới thiệu";
+    referralNoticeType.value = "warning";
+    toast.error("Vui lòng nhập email người giới thiệu");
+    return;
+  }
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRegex.test(email)) {
+    referralNotice.value = "Email người giới thiệu không hợp lệ";
+    referralNoticeType.value = "warning";
+    toast.error("Email người giới thiệu không hợp lệ");
+    return;
+  }
+
+  applyingReferral.value = true;
+  try {
+    const res = await api.post("/user/referral/apply", { referralEmail: email });
+
+    const msgOk = res?.message || res?.data?.message || "Áp dụng người giới thiệu thành công";
+    const code  = res?.voucherCode || res?.data?.voucherCode;
+    const amount = res?.discountAmount || res?.data?.discountAmount;
+    const expires = res?.expiresAt || res?.data?.expiresAt;
+
+    // Cập nhật UI: khóa input + lưu email
+    originalInfo.value.nguoiGioiThieuDaNhap = true;
+    originalInfo.value.emailNguoiGioiThieu = email;
+
+    // Thông báo
+    let detail = msgOk;
+    if (code) {
+      const vnd = new Intl.NumberFormat('vi-VN').format(amount || 0);
+      detail += ` — Voucher (giảm ${vnd}đ, HSD: ${expires})`;
+    }
+    referralNotice.value = detail;
+    referralNoticeType.value = "success";
+    toast.success(detail);
+  } catch (err) {
+    const msg = err?.response?.data?.error || err?.message || "Lỗi áp dụng giới thiệu";
+    referralNotice.value = msg;
+    referralNoticeType.value = "danger";
+    toast.error(msg);
+  } finally {
+    applyingReferral.value = false;
+  }
+}
+
 
 async function saveInfo() {
 
@@ -333,7 +445,8 @@ async function saveInfo() {
       email: updatedUser.email || '',
       anhDaiDien: updatedUser.anhDaiDien || '',
       maTaiKhoan: updatedUser.maTaiKhoan || '',
-      role: updatedUser.role || 'KhachHang'
+      role: updatedUser.role || 'KhachHang',
+      
     };
 
     // Lưu lại localStorage
