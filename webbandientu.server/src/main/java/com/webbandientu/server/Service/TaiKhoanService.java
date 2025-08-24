@@ -6,6 +6,7 @@ import com.webbandientu.server.Entity.TaiKhoanEntity;
 import com.webbandientu.server.Entity.ThongTinNguoiDungEntity;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -26,6 +27,11 @@ public interface TaiKhoanService {
     
     ThongTinNguoiDungEntity convertToEntity(ThongTinNguoiDungDTO dto, ThongTinNguoiDungEntity entity) ;
     TaiKhoanEntity getCurrentUser();
+    
+    
+    long countNewUsersToday();
+    List<TaiKhoanDTO> getNewUsersToday();
+    void updateLoginInfo(String maTaiKhoan, String token, LocalDateTime lastLoginAt);
 
 
 }

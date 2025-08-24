@@ -323,6 +323,18 @@ const calculateSoldQuantities = async (orders) => {
   return soldQuantities
 }
 
+const isSameLocalDay = (dateLike, ref = new Date()) => {
+  const d1 = new Date(dateLike)
+  const d2 = new Date(ref)
+  return (
+    d1.getFullYear() === d2.getFullYear() &&
+    d1.getMonth() === d2.getMonth() &&
+    d1.getDate() === d2.getDate()
+  )
+}
+
+
+
 const fetchDashboardData = async () => {
   try {
     // Fetch products
@@ -335,6 +347,18 @@ const fetchDashboardData = async () => {
     recentOrders.value = orders
       .sort((a, b) => new Date(b.ngayTao) - new Date(a.ngayTao))
       .slice(0, 3)
+
+    // Lấy các đơn trong ngày (theo giờ máy client)
+    const ordersToday = orders.filter(o => isSameLocalDay(o.ngayTao))
+
+    // Doanh thu hôm nay: chỉ tính đơn ĐÃ GIAO trong ngày
+    const revenueToday = orders
+      .filter(o => isSameLocalDay(o.ngayCapNhat))
+      .filter(o => o.trangThai === 'DaGiao')
+      .reduce((sum, o) => sum + (o.tongTienSauGiam || 0), 0)
+
+    
+
 
     // Preload images
     const imagePromises = products.map(product => fetchMainImage(product.maSanPham))
@@ -354,23 +378,40 @@ const fetchDashboardData = async () => {
       .sort((a, b) => b.soLuongBan - a.soLuongBan)
       .slice(0, 3)
 
+      const res = await axios.get(`${API_BASE_URL}/taikhoan/new-today`)
+const newUsersToday = res.data.count
     // Calculate stats
     statsCards.value = [
-      { title: 'Tổng sản phẩm', value: products.length, icon: 'fas fa-box text-primary', iconContainer: 'rounded-circle bg-primary bg-opacity-10 d-flex align-items-center justify-content-center mx-auto mb-2' },
-      { title: 'Đơn hàng mới', value: orders.length, icon: 'fas fa-shopping-cart text-success', iconContainer: 'rounded-circle bg-success bg-opacity-10 d-flex align-items-center justify-content-center mx-auto mb-2' },
       {
-        title: 'Doanh thu',
-        value: formatCurrency(
-          orders
-            .filter(order => order.trangThai === 'DaGiao') // chỉ lấy đơn đã giao
-            .reduce((sum, order) => sum + (order.tongTienSauGiam || 0), 0)
-        ),
-        icon: 'fas fa-dollar-sign text-warning',
-        iconContainer: 'rounded-circle bg-warning bg-opacity-10 d-flex align-items-center justify-content-center mx-auto mb-2'
+        title: 'Tổng sản phẩm',
+        value: products.length,
+        icon: 'fas fa-box text-primary',
+        iconContainer:
+          'rounded-circle bg-primary bg-opacity-10 d-flex align-items-center justify-content-center mx-auto mb-2'
       },
-
-      { title: 'Khách hàng mới', value: new Set(orders.map(order => order.nguoiTaoId)).size, icon: 'fas fa-users text-info', iconContainer: 'rounded-circle bg-info bg-opacity-10 d-flex align-items-center justify-content-center mx-auto mb-2' }
+      {
+        title: 'Đơn hàng hôm nay',
+        value: ordersToday.length,
+        icon: 'fas fa-shopping-bag text-success',
+        iconContainer:
+          'rounded-circle bg-success bg-opacity-10 d-flex align-items-center justify-content-center mx-auto mb-2'
+      },
+      {
+        title: 'Doanh thu hôm nay',
+        value: formatCurrency(revenueToday),
+        icon: 'fas fa-sack-dollar text-warning',
+        iconContainer:
+          'rounded-circle bg-warning bg-opacity-10 d-flex align-items-center justify-content-center mx-auto mb-2'
+      },
+      {
+        title: 'Người dùng mới hôm nay',
+        value: newUsersToday,
+        icon: 'fas fa-user-plus text-info',
+        iconContainer:
+          'rounded-circle bg-info bg-opacity-10 d-flex align-items-center justify-content-center mx-auto mb-2'
+      }
     ]
+
 
     // Generate recent activities
     recentActivities.value = orders

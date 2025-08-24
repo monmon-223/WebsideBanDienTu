@@ -23,6 +23,20 @@ public class TaiKhoanController {
     public List<TaiKhoanDTO> getAll() {
         return taiKhoanService.getAll();
     }
+    
+    
+ // TaiKhoanController.java (bổ sung)
+    @GetMapping("/new-today")
+    public ResponseEntity<?> getNewUsersToday() {
+        long count = taiKhoanService.countNewUsersToday();
+        List<TaiKhoanDTO> users = taiKhoanService.getNewUsersToday();
+
+        return ResponseEntity.ok(new java.util.HashMap<String, Object>() {{
+            put("count", count);
+            put("users", users);
+        }});
+    }
+
 
     @GetMapping("/{id}")
     public ResponseEntity<TaiKhoanDTO> getById(@PathVariable String id) {

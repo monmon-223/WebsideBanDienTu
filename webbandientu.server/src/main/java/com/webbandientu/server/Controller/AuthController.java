@@ -78,7 +78,7 @@ public class AuthController {
         String token = jwtTokenUtil.generateToken(tk.getMaTaiKhoan(), tk.getEmail(), tk.getVaiTro());
         tk.setToken(token);
         tk.setLastLoginAt(LocalDateTime.now());
-        taiKhoanService.save(tk);
+        taiKhoanService.updateLoginInfo(tk.getMaTaiKhoan(), token, LocalDateTime.now());
 
         // ✅ Lấy thông tin người dùng kèm theo
         ThongTinNguoiDungEntity thongTin = taiKhoanService.getThongTinByTaiKhoanId(tk.getMaTaiKhoan()).orElse(null);
@@ -146,7 +146,8 @@ public class AuthController {
             String token = jwtTokenUtil.generateToken(tk.getMaTaiKhoan(), tk.getEmail(), tk.getVaiTro());
             tk.setToken(token);
             tk.setLastLoginAt(LocalDateTime.now());
-            taiKhoanService.save(tk);
+            taiKhoanService.updateLoginInfo(tk.getMaTaiKhoan(), token, LocalDateTime.now());
+
 
             ThongTinNguoiDungEntity thongTin = taiKhoanService.getThongTinByTaiKhoanId(tk.getMaTaiKhoan()).orElse(null);
 
@@ -227,7 +228,8 @@ public class AuthController {
             String token = jwtTokenUtil.generateToken(tk.getMaTaiKhoan(), tk.getEmail(), tk.getVaiTro());
             tk.setToken(token);
             tk.setLastLoginAt(LocalDateTime.now());
-            taiKhoanService.save(tk);
+            taiKhoanService.updateLoginInfo(tk.getMaTaiKhoan(), token, LocalDateTime.now());
+
 
             ThongTinNguoiDungEntity thongTin = taiKhoanService.getThongTinByTaiKhoanId(tk.getMaTaiKhoan()).orElse(null);
 

@@ -16,7 +16,9 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
 import java.io.IOException;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -33,6 +35,35 @@ public class TaiKhoanServiceImpl implements TaiKhoanService {
 
     @Autowired
     private PasswordEncoder passwordEncoder;
+    
+    
+    @Override
+    public long countNewUsersToday() {
+        ZoneId zone = ZoneId.of("Asia/Ho_Chi_Minh");
+        LocalDate today = LocalDate.now(zone);
+        LocalDateTime start = today.atStartOfDay();
+        LocalDateTime end = today.plusDays(1).atStartOfDay();
+        return taiKhoanRepository.countByNgayTaoBetween(start, end);
+    }
+    
+    @Override
+    @Transactional
+    public void updateLoginInfo(String maTaiKhoan, String token, LocalDateTime lastLoginAt) {
+        taiKhoanRepository.updateLoginInfo(maTaiKhoan, token, lastLoginAt);
+    }
+    
+    @Override
+    public List<TaiKhoanDTO> getNewUsersToday() {
+        ZoneId zone = ZoneId.of("Asia/Ho_Chi_Minh");
+        LocalDate today = LocalDate.now(zone);
+        LocalDateTime start = today.atStartOfDay();
+        LocalDateTime end = today.plusDays(1).atStartOfDay();
+
+        return taiKhoanRepository.findByNgayTaoBetween(start, end)
+                .stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
+    }
 
     @Override
     @Transactional(readOnly = true)
